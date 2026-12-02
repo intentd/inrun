@@ -11,13 +11,6 @@ spec:
   crd: ./crd.yaml
   cr: ./cr.yaml
 
-  # --- Cluster --------------------------------------------------------------
-  environment:
-    cluster:
-      provider: kind       # kind (default) | existing
-      name: inrun-e2e
-      reuse: false         # false = clean cluster every run
-
   # --- Setup (optional) -----------------------------------------------------
   # Apply prerequisite resources before the operator starts.
   # Shorthand: prepare: - ./prereqs.yaml   (backward compatible)
