@@ -9,12 +9,13 @@ import (
 	"github.com/intentd/inrun/pkg/blueprint"
 	"github.com/intentd/inrun/pkg/blueprint/validate"
 	"github.com/intentd/inrun/pkg/types"
+	"github.com/intentd/tools/structured"
 )
 
 func TestCycleDetection_TwoNodeCycle(t *testing.T) {
 	bp := blueprint.NewBlueprintForTest(map[string]types.CRDEntry{
-		"a": {Name: "a", DependsOn: types.DependsOnMap{"b": {}}},
-		"b": {Name: "b", DependsOn: types.DependsOnMap{"a": {}}},
+		"a": {Name: "a", DependsOn: structured.DependsOnMap{"b": {}}},
+		"b": {Name: "b", DependsOn: structured.DependsOnMap{"a": {}}},
 	})
 	if err := validate.DetectCycles(bp); err == nil {
 		t.Error("expected cycle error for a ↔ b")
@@ -23,9 +24,9 @@ func TestCycleDetection_TwoNodeCycle(t *testing.T) {
 
 func TestCycleDetection_ThreeNodeCycle(t *testing.T) {
 	bp := blueprint.NewBlueprintForTest(map[string]types.CRDEntry{
-		"a": {Name: "a", DependsOn: types.DependsOnMap{"c": {}}},
-		"b": {Name: "b", DependsOn: types.DependsOnMap{"a": {}}},
-		"c": {Name: "c", DependsOn: types.DependsOnMap{"b": {}}},
+		"a": {Name: "a", DependsOn: structured.DependsOnMap{"c": {}}},
+		"b": {Name: "b", DependsOn: structured.DependsOnMap{"a": {}}},
+		"c": {Name: "c", DependsOn: structured.DependsOnMap{"b": {}}},
 	})
 	if err := validate.DetectCycles(bp); err == nil {
 		t.Error("expected cycle error for a → c → b → a")
@@ -34,7 +35,7 @@ func TestCycleDetection_ThreeNodeCycle(t *testing.T) {
 
 func TestCycleDetection_SelfLoop(t *testing.T) {
 	bp := blueprint.NewBlueprintForTest(map[string]types.CRDEntry{
-		"a": {Name: "a", DependsOn: types.DependsOnMap{"a": {}}},
+		"a": {Name: "a", DependsOn: structured.DependsOnMap{"a": {}}},
 	})
 	if err := validate.DetectCycles(bp); err == nil {
 		t.Error("expected cycle error for self-loop")
@@ -45,7 +46,7 @@ func TestCycleDetection_AcyclicGraph_NoError(t *testing.T) {
 	bp := blueprint.NewBlueprintForTest(map[string]types.CRDEntry{
 		"db":    {Name: "db"},
 		"cache": {Name: "cache"},
-		"app":   {Name: "app", DependsOn: types.DependsOnMap{"db": {}, "cache": {}}},
+		"app":   {Name: "app", DependsOn: structured.DependsOnMap{"db": {}, "cache": {}}},
 	})
 	if err := validate.DetectCycles(bp); err != nil {
 		t.Errorf("acyclic graph must not produce cycle error: %v", err)
