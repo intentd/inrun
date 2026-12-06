@@ -3,8 +3,9 @@
 # gateway images are built from the checkout and loaded into kind, the chart
 # is installed from charts/inrun, and --set points every suite at the built
 # images. --set reaches every imported suite and wins over each suite's
-# values.yaml, so no file is edited. Too slow for each push: nightly and on
-# demand. The cluster-less suites run in checks.yml.
+# values.yaml, so no file is edited. Too slow for each push: on the pull
+# request from develop to main, weekly, and on demand. The cluster-less suites
+# run in checks.yml.
 name: E2E
 
 on:
@@ -20,6 +21,8 @@ on:
         required: false
         type: string
         default: 'kubeclient,resources,typed,templates,env'
+  pull_request:
+    branches: [main]
   schedule:
     - cron: '0 2 * * 0'
 
@@ -32,6 +35,7 @@ env:
 jobs:
   e2e:
     name: E2E in kind
+    if: github.event_name != 'pull_request' || github.head_ref == 'develop'
     runs-on: ubuntu-latest
     timeout-minutes: 180
     steps:
