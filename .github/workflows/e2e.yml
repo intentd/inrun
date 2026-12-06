@@ -23,6 +23,11 @@ on:
         default: 'kubeclient,resources,typed,templates,env'
   pull_request:
     branches: [main]
+    # A commit of docs alone doesn't run it.
+    paths-ignore:
+      - '**.md'
+      - 'docs/**'
+      - 'website/**'
   schedule:
     - cron: '0 2 * * 0'
 
