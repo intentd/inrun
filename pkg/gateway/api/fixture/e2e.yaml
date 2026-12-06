@@ -41,18 +41,6 @@ spec:
         include: ./include/helm/kube-prometheus-stack.yaml
 
   checks:
-    - name: The admission webhook is registered
-      timeout: 60s
-      onFailure:
-        stop: true
-      resources:
-        - kind: Deployment
-          name: inrun-gateway
-          namespace: inrun-system
-          ready: true
-        - kind: ValidatingWebhookConfiguration
-          name: inrun-admission-validation
-
     - include: ./include/happy-path.yaml
     - include: ./include/admission.yaml
     - include: ./include/appgroup.yaml

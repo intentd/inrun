@@ -1,16 +1,21 @@
 package e2e
 
 import (
+	"bytes"
 	"context"
+	"errors"
 	"fmt"
+	"io"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 
 	"gopkg.in/yaml.v3"
 
 	"github.com/intentd/inrun/pkg/tools/inruncluster"
 	"github.com/intentd/inrun/pkg/types"
+	"github.com/intentd/inrun/pkg/util/inrunmeta"
 	"github.com/intentd/jig"
 )
 
@@ -22,8 +27,8 @@ import (
 // and prints what Map returns; ToJig makes it runnable.
 //
 // The steps, in order: the CRDs; the bundle; the e2e prepare's manifests and
-// charts; the dev server; Inrun, installed or upgraded; the CRs (cr); their
-// deletion (cr-deleted). A server dry run installs nothing, so it gets only
+// charts; the dev server; Inrun, installed or upgraded; the wait for its
+// admission webhooks; the CRs (cr); their deletion (cr-deleted). A server dry run installs nothing, so it gets only
 // the CR steps. Expectations after setup-complete run after the step before
 // cr, cr-applied after cr, cr-deleted after cr-deleted.
 func (r *Runner) Map() (*jig.Declaration, error) {
@@ -93,6 +98,13 @@ func (r *Runner) Map() (*jig.Declaration, error) {
 				return nil, err
 			}
 			d.Steps = append(d.Steps, step)
+			probe, ok, err := r.admissionProbeStep()
+			if err != nil {
+				return nil, err
+			}
+			if ok {
+				d.Steps = append(d.Steps, probe)
+			}
 		}
 	}
 
@@ -138,6 +150,7 @@ const (
 	stepBundle    = "bundle"
 	stepDevServer = "dev-server"
 	stepInrun     = "inrun"
+	stepAdmission = "admission-webhooks"
 	stepCR        = "cr"
 	stepCRDeleted = "cr-deleted"
 )
@@ -376,4 +389,119 @@ func errorsJoin(problems []error) error {
 		msg[i] = "  - " + p.Error()
 	}
 	return fmt.Errorf("\n%s", strings.Join(msg, "\n"))
+}
+
+// admissionProbeTimeout is how long the admission probe step waits for the
+// gateway to answer.
+const admissionProbeTimeout = 120
+
+// admissionProbeStep waits until the admission webhooks serve, as the dev
+// server step waits for its Deployment. The gateway is Ready before it
+// registers them, and the API server picks a configuration up a moment
+// later, so a CR applied right after Inrun can pass unchecked under
+// failurePolicy: Ignore. The step server-side dry-runs a probe
+// (admissionProbe) until the gateway answers it. ok is false without a
+// gateway or an admitted kind.
+func (r *Runner) admissionProbeStep() (step jig.Step, ok bool, err error) {
+	if len(r.admittedKinds) == 0 {
+		return jig.Step{}, false, nil
+	}
+	gateway, err := resolveGatewayEnabled(r.blueprintFile)
+	if err != nil || !gateway {
+		return jig.Step{}, false, err
+	}
+	probe, err := r.admissionProbe()
+	if err != nil || probe == nil {
+		return jig.Step{}, false, err
+	}
+	manifest, err := yaml.Marshal(probe)
+	if err != nil {
+		return jig.Step{}, false, err
+	}
+	run := fmt.Sprintf(`probe=$(mktemp)
+trap 'rm -f "$probe"' EXIT
+cat >"$probe" <<'INRUN_PROBE'
+%sINRUN_PROBE
+deadline=$(( $(date +%%s) + %d ))
+until out=$(kubectl apply --dry-run=server -f "$probe" 2>&1); printf '%%s' "$out" | grep -qF '%s'; do
+  if [ "$(date +%%s)" -ge "$deadline" ]; then
+    printf '%%s\n' "$out"
+    echo "the admission webhooks did not answer within %ds" >&2
+    exit 1
+  fi
+  sleep 2
+done
+`, manifest, admissionProbeTimeout, inrunmeta.AdmissionProbeMessage, admissionProbeTimeout)
+	return jig.Step{Name: stepAdmission, Commands: jig.Commands{{Run: run}}}, true, nil
+}
+
+// admissionProbe is the probe admissionProbeStep sends, named
+// inrun-admission-probe and annotated as a probe, in inrun-system when
+// namespaced (its own namespace may not exist yet): the first document in
+// the CR files with an admitted kind, with its spec. Without one, as when
+// the CR is a placeholder, it is an admitted kind with an empty spec, which
+// a mutating webhook answers before the CRD's schema is checked; a
+// validating one only after, so a required field fails the step with the
+// schema's error.
+func (r *Runner) admissionProbe() (map[string]interface{}, error) {
+	doc, err := r.admittedCR()
+	if err != nil {
+		return nil, err
+	}
+	if doc == nil {
+		keys := make([]string, 0, len(r.admittedKinds))
+		for k := range r.admittedKinds {
+			keys = append(keys, k)
+		}
+		if len(keys) == 0 {
+			return nil, nil
+		}
+		slices.Sort(keys)
+		k := r.admittedKinds[keys[0]]
+		doc = map[string]interface{}{"apiVersion": k.APIVersion, "kind": k.Kind, "spec": map[string]interface{}{}}
+	}
+	group, _, _ := strings.Cut(doc["apiVersion"].(string), "/")
+	meta := map[string]interface{}{
+		"name":        "inrun-admission-probe",
+		"annotations": map[string]interface{}{inrunmeta.AnnotationAdmissionProbe: "true"},
+	}
+	if r.admittedKinds[group+"/"+doc["kind"].(string)].Namespaced {
+		meta["namespace"] = inruncluster.InrunNamespace
+	}
+	probe := map[string]interface{}{"apiVersion": doc["apiVersion"], "kind": doc["kind"], "metadata": meta}
+	if spec, ok := doc["spec"]; ok {
+		probe["spec"] = spec
+	}
+	return probe, nil
+}
+
+// admittedCR is the first document in the CR files with an admitted kind;
+// nil when there is none.
+func (r *Runner) admittedCR() (map[string]interface{}, error) {
+	for _, f := range r.crFiles {
+		data, err := readLocal(f)
+		if err != nil {
+			return nil, err
+		}
+		dec := yaml.NewDecoder(bytes.NewReader(data))
+		for {
+			var doc map[string]interface{}
+			if err := dec.Decode(&doc); err != nil {
+				if errors.Is(err, io.EOF) {
+					break
+				}
+				return nil, fmt.Errorf("%s: %w", r.rel(f), err)
+			}
+			apiVersion, _ := doc["apiVersion"].(string)
+			kind, _ := doc["kind"].(string)
+			group := ""
+			if g, _, ok := strings.Cut(apiVersion, "/"); ok {
+				group = g
+			}
+			if _, ok := r.admittedKinds[group+"/"+kind]; ok {
+				return doc, nil
+			}
+		}
+	}
+	return nil, nil
 }

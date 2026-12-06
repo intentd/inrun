@@ -4,8 +4,12 @@ import (
 	"context"
 	"path/filepath"
 	"reflect"
+	"slices"
+	"strings"
 	"testing"
 
+	"github.com/intentd/inrun/pkg/blueprint"
+	"github.com/intentd/inrun/pkg/util/inrunmeta"
 	"github.com/intentd/jig"
 	"github.com/intentd/tools/structured/structuredtest"
 )
@@ -213,5 +217,112 @@ func TestSetValues_NestsAtTheDots(t *testing.T) {
 	}
 	if !reflect.DeepEqual(got, want) {
 		t.Errorf("setValues = %v, want %v", got, want)
+	}
+}
+
+// With admission webhooks, a step after Inrun waits for them, before the
+// CR: the probe is the CR renamed, in inrun-system and annotated, sent as a
+// server-side dry run until the gateway answers it.
+func TestMap_AdmissionProbeBeforeTheCR(t *testing.T) {
+	r, err := New("fixture/unique/e2e.yaml", Options{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, ok := r.admittedKinds["testground.inrun.dev/Website"]; !ok {
+		t.Fatalf("admitted kinds = %v, want testground.inrun.dev/Website", r.admittedKinds)
+	}
+	s, err := r.Map()
+	if err != nil {
+		t.Fatal(err)
+	}
+	var names []string
+	for _, st := range s.Steps {
+		names = append(names, st.Name)
+	}
+	probe, cr := slices.Index(names, stepAdmission), slices.Index(names, stepCR)
+	if probe < 0 || probe != slices.Index(names, stepInrun)+1 || cr != probe+1 {
+		t.Fatalf("steps = %v, want %s right after %s and before %s", names, stepAdmission, stepInrun, stepCR)
+	}
+	run := s.Steps[probe].Commands[0].Run
+	for _, want := range []string{
+		"kubectl apply --dry-run=server",
+		inrunmeta.AdmissionProbeMessage,
+		"name: inrun-admission-probe",
+		"namespace: inrun-system",
+		inrunmeta.AnnotationAdmissionProbe,
+		"domain: a.example.com",
+	} {
+		if !strings.Contains(run, want) {
+			t.Errorf("probe step lacks %q:\n%s", want, run)
+		}
+	}
+}
+
+// The probe is the first document of an admitted kind: others in the CR
+// files are skipped, and none of the CR's own metadata or status is kept.
+func TestAdmissionProbe_FirstAdmittedDocument(t *testing.T) {
+	dir := t.TempDir()
+	cr := write(t, dir, "cr.yaml", `apiVersion: v1
+kind: Namespace
+metadata:
+  name: team-a
+---
+apiVersion: example.com/v1
+kind: Site
+metadata:
+  name: site
+  namespace: team-a
+  labels:
+    a: b
+spec:
+  domain: a.example.com
+status:
+  phase: Ready
+`)
+	site := blueprint.AdmittedKind{APIVersion: "example.com/v1", Kind: "Site", Namespaced: true}
+	r := &Runner{crFiles: []string{cr}, admittedKinds: map[string]blueprint.AdmittedKind{"example.com/Site": site}}
+	got, err := r.admissionProbe()
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := map[string]interface{}{
+		"apiVersion": "example.com/v1",
+		"kind":       "Site",
+		"metadata": map[string]interface{}{
+			"name":        "inrun-admission-probe",
+			"namespace":   "inrun-system",
+			"annotations": map[string]interface{}{inrunmeta.AnnotationAdmissionProbe: "true"},
+		},
+		"spec": map[string]interface{}{"domain": "a.example.com"},
+	}
+	if !reflect.DeepEqual(got, want) {
+		t.Fatalf("probe = %v, want %v", got, want)
+	}
+}
+
+// When no CR document has an admitted kind, as when the CR is a
+// placeholder, the probe is an admitted kind with an empty spec, in
+// inrun-system only when namespaced.
+func TestAdmissionProbe_EmptySpecWithoutAnAdmittedCR(t *testing.T) {
+	dir := t.TempDir()
+	cr := write(t, dir, "cr.yaml", "apiVersion: v1\nkind: Namespace\nmetadata:\n  name: placeholder\n")
+	r := &Runner{crFiles: []string{cr}, admittedKinds: map[string]blueprint.AdmittedKind{
+		"example.com/Cluster": {APIVersion: "example.com/v1", Kind: "Cluster"},
+	}}
+	got, err := r.admissionProbe()
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := map[string]interface{}{
+		"apiVersion": "example.com/v1",
+		"kind":       "Cluster",
+		"metadata": map[string]interface{}{
+			"name":        "inrun-admission-probe",
+			"annotations": map[string]interface{}{inrunmeta.AnnotationAdmissionProbe: "true"},
+		},
+		"spec": map[string]interface{}{},
+	}
+	if !reflect.DeepEqual(got, want) {
+		t.Fatalf("probe = %v, want %v", got, want)
 	}
 }

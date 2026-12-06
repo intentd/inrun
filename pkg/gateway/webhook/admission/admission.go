@@ -24,7 +24,7 @@ func (h *Handler) Validate(w http.ResponseWriter, r *http.Request) {
 	start := time.Now()
 
 	rv := Decode(w, r, "admission/validate")
-	if rv == nil {
+	if rv == nil || answerProbe(w, rv) {
 		return
 	}
 
@@ -145,7 +145,7 @@ func (h *Handler) Mutate(w http.ResponseWriter, r *http.Request) {
 	start := time.Now()
 
 	rv := Decode(w, r, "admission/mutate")
-	if rv == nil {
+	if rv == nil || answerProbe(w, rv) {
 		return
 	}
 

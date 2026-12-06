@@ -12,18 +12,6 @@ spec:
   cr: ./cr-valid.yaml
 
   checks:
-    - name: The admission webhook is registered
-      timeout: 60s
-      onFailure:
-        stop: true
-      resources:
-        - kind: Deployment
-          name: inrun-gateway
-          namespace: inrun-system
-          ready: true
-        - kind: ValidatingWebhookConfiguration
-          name: inrun-admission-validation
-
     - name: Valid CR accepted — deployment created
       after: cr-applied
       timeout: 90s

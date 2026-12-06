@@ -220,6 +220,15 @@ const (
 	// surface orphan cleanup so that the next reconcile can detect a surface switch
 	// and clean up resources from the previous surface.
 	AnnotationLastSurface = "inrun.dev/last-surface"
+
+	// AnnotationAdmissionProbe marks a server-side dry run that asks whether
+	// the admission webhooks are serving: the gateway denies it with
+	// AdmissionProbeMessage, whatever the rules say. inrun e2e sends one
+	// before the CR is applied.
+	AnnotationAdmissionProbe = "inrun.dev/admission-probe"
+
+	// AdmissionProbeMessage is the gateway's answer to an admission probe.
+	AdmissionProbeMessage = "inrun admission probe: the webhook is serving"
 )
 
 // EffectiveOwnerKey returns the ownership identity to stamp on child resources

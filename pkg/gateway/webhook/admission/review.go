@@ -6,6 +6,7 @@ import (
 
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 
+	"github.com/intentd/inrun/pkg/util/inrunmeta"
 	"github.com/intentd/tools/logger"
 )
 
@@ -99,4 +100,27 @@ func Deny(w http.ResponseWriter, rv *Review, message string) {
 		Allowed: false,
 		Status:  &Status{Message: message, Code: http.StatusForbidden},
 	})
+}
+
+// answerProbe denies an admission probe, a server-side dry run annotated
+// inrunmeta.AnnotationAdmissionProbe, with inrunmeta.AdmissionProbeMessage,
+// and reports whether rv was one. Nothing is written for a dry run.
+func answerProbe(w http.ResponseWriter, rv *Review) bool {
+	req := rv.Request
+	if req.DryRun == nil || !*req.DryRun {
+		return false
+	}
+	var obj struct {
+		Metadata struct {
+			Annotations map[string]string `json:"annotations"`
+		} `json:"metadata"`
+	}
+	if err := json.Unmarshal(req.Object, &obj); err != nil {
+		return false
+	}
+	if _, ok := obj.Metadata.Annotations[inrunmeta.AnnotationAdmissionProbe]; !ok {
+		return false
+	}
+	Deny(w, rv, inrunmeta.AdmissionProbeMessage)
+	return true
 }

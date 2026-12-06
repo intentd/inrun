@@ -3,6 +3,7 @@ package e2e
 import (
 	"text/template"
 
+	"github.com/intentd/inrun/pkg/blueprint"
 	"github.com/intentd/inrun/pkg/types"
 )
 
@@ -19,6 +20,9 @@ type Runner struct {
 	helmArgs      []string
 	devServer     bool // deploy the mock dev server before Inrun
 	noRuntime     bool // Inrun without its runtime: gateway only, no CR steps
+	// admittedKinds are the Blueprint's CRDs with an admission webhook,
+	// keyed group/Kind: the admission probe step waits on one of them.
+	admittedKinds map[string]blueprint.AdmittedKind
 	// opts are the options the runner was made with: the run's, and where
 	// imports start from.
 	opts Options

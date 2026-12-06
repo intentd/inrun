@@ -76,6 +76,7 @@ func New(e2eFile string, opts Options) (*Runner, error) {
 			return nil, fmt.Errorf("merging blueprint functions: %w", err)
 		}
 		r.e2e.Spec.Functions = merged
+		r.admittedKinds = bp.AdmittedKinds()
 	}
 
 	return r, nil
