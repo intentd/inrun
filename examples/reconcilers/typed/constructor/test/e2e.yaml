@@ -10,7 +10,7 @@ spec:
   crd: ../manifests/crd.yaml
   cr: ../manifests/cr.yaml
 
-  expect:
+  checks:
     - name: Pipeline jobs created
       after: cr-applied
       timeout: 90s

@@ -23,7 +23,7 @@ spec:
       - name: inBusinessHours
         expression: '{{ and weekday (timeInWindow "09:00" "18:00") }}'
 
-  expect:
+  checks:
     - name: The dev server is running (run with --dev-server)
       timeout: 30s
       onFailure:

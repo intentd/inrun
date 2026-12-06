@@ -98,7 +98,7 @@ func (dc *DependencyCoordinator) retryMissingCRDs(ctx context.Context) {
 					deps := dc.depGraph.GetDependents(entry.Name)
 					for _, dep := range deps {
 						crd := dc.depGraph.GetNode(dep).CRD
-						if crd.DependsOn[entry.Name].Condition == string(structured.DependencyConditionHealthy) {
+						if crd.DependsOn[entry.Name].Condition == structured.DependencyConditionHealthy {
 							if h := dc.crdHealthMap[crd.GVKString()]; h != nil {
 								h.SetDegraded()
 							}

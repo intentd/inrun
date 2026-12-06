@@ -126,6 +126,17 @@
     "E2ESpec": {
       "additionalProperties": false,
       "properties": {
+        "apply": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/spec.ApplyEntries"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Apply is an ordered list of manifests to kubectl-apply.\nEach entry is either a plain path string or a {path, wait} struct."
+        },
         "blueprint": {
           "description": "Blueprint is the path to the blueprint.yaml file. Without one the test\nis plain Kubernetes: Inrun generates no bundle and installs nothing.",
           "type": [
@@ -134,6 +145,28 @@
             "boolean",
             "null"
           ]
+        },
+        "checks": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/spec.Checks"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Checks are what proves the test, each after a lifecycle event\n(after: cr-applied, cr-deleted, or a step's name)."
+        },
+        "cluster": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/spec.Cluster"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Cluster is the cluster the run executes against (kind by default;\nprovider none runs commands only)."
         },
         "cr": {
           "description": "CR is the path to the CR YAML file to apply during the test.",
@@ -181,6 +214,17 @@
             "null"
           ]
         },
+        "data": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/data.Spec"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Data is the data services the test needs (Postgres, RabbitMQ, Redis,\n…), each from its operator, installed before anything else."
+        },
         "env": {
           "additionalProperties": {
             "type": [
@@ -194,28 +238,6 @@
             "object",
             "null"
           ]
-        },
-        "environment": {
-          "anyOf": [
-            {
-              "$ref": "#/$defs/spec.Environment"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "description": "Environment is the cluster the run executes against and the\ninfrastructure it needs before the test's own dependencies are\ninstalled: the cluster itself, the images to build and load, and\ncluster furniture (namespaces, an ingress controller, a storage class)\nthat the prepare phase's charts and manifests expect to exist."
-        },
-        "expect": {
-          "anyOf": [
-            {
-              "$ref": "#/$defs/spec.Expectations"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "description": "Expect is the list of expectations to check after each lifecycle event."
         },
         "finally": {
           "anyOf": [
@@ -239,6 +261,17 @@
           ],
           "description": "Functions declares user-defined functions available in when:/or: expressions.\nSame syntax as a Blueprint functions block — same FuncMap registration, same functions."
         },
+        "helm": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/spec.HelmInstalls"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Helm is an ordered list of Helm charts to install.\nExecuted as helm upgrade --install."
+        },
         "init": {
           "anyOf": [
             {
@@ -261,17 +294,6 @@
           ],
           "description": "OnFailure declares operations to run once for the suite when any\nexpectation, or the setup before them, fails. It is a post block: the\nsame commands, kubectl and external as a step, run once, with output\nprinted and failures reported as warnings."
         },
-        "prepare": {
-          "anyOf": [
-            {
-              "$ref": "#/$defs/Prepare"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "description": "Prepare is the test's own dependencies and the workload under test:\necosystem infrastructure (Postgres, RabbitMQ, Redis) and the manifests\nand charts that install the workload."
-        },
         "runtime": {
           "anyOf": [
             {
@@ -282,6 +304,28 @@
             }
           ],
           "description": "Runtime controls runtime-specific behavior during the e2e test."
+        },
+        "services": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/cluster.Services"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Services are images to run beside the workload, as Docker Compose\nwrites them."
+        },
+        "steps": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/spec.Steps"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Steps are the test's own steps, in order, after the CRDs and the\nInrun bundle are installed and before the CR is applied: the manifests\nand charts that install the workload under test."
         },
         "valuesFiles": {
           "description": "ValuesFiles is a list of Helm values files passed to the Inrun chart\ninstallation during e2e. Paths are relative to the e2e.yaml file.\nUse this to configure custom runtime images or any other Helm values\nwithout requiring --values flags on the command line — useful when e2e\nruns automatically during inrun push.",
@@ -296,6 +340,17 @@
             "array",
             "null"
           ]
+        },
+        "wait": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/spec.Waits"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Wait blocks until all listed resources exist and satisfy conditions.\nRuns after all apply and helm steps. Use per-entry wait for ordered checks."
         }
       },
       "type": "object"
@@ -326,74 +381,6 @@
         }
       },
       "type": "object"
-    },
-    "Prepare": {
-      "anyOf": [
-        {
-          "description": "Shorthand for apply",
-          "items": {
-            "description": "Path to a manifest",
-            "type": [
-              "string",
-              "number",
-              "boolean"
-            ]
-          },
-          "type": "array"
-        },
-        {
-          "additionalProperties": false,
-          "description": "Prepare is the second phase of a run: the test's own dependencies and the workload under test.",
-          "properties": {
-            "apply": {
-              "anyOf": [
-                {
-                  "$ref": "#/$defs/spec.ApplyEntries"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "description": "Apply is an ordered list of manifests to kubectl-apply.\nEach entry is either a plain path string or a {path, wait} struct."
-            },
-            "ecosystem": {
-              "anyOf": [
-                {
-                  "$ref": "#/$defs/spec.Ecosystem"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "description": "Ecosystem declares infrastructure dependencies and their Secrets."
-            },
-            "helm": {
-              "anyOf": [
-                {
-                  "$ref": "#/$defs/spec.HelmInstalls"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "description": "Helm is an ordered list of Helm charts to install.\nExecuted as helm upgrade --install."
-            },
-            "wait": {
-              "anyOf": [
-                {
-                  "$ref": "#/$defs/spec.Waits"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "description": "Wait blocks until all listed resources exist and satisfy conditions.\nRuns after all apply and helm steps. Use per-entry wait for ordered checks."
-            }
-          },
-          "type": "object"
-        }
-      ],
-      "description": "Prepare is the second phase of a run: the test's own dependencies and the workload under test."
     },
     "UserDefinedFunction": {
       "additionalProperties": false,
@@ -481,13 +468,15 @@
           ]
         },
         "expr": {
-          "description": "Expr — an expression that must come out true: ${ … } is CEL, {{ … }}\na template, both with KEL's functions. value is what is asserted on\n(a number, boolean, list or map when it is JSON, else the text) and,\nunder json:, object is the whole document.",
-          "type": [
-            "string",
-            "number",
-            "boolean",
-            "null"
-          ]
+          "anyOf": [
+            {
+              "$ref": "#/$defs/assert.Exprs"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Expr — expressions that must each come out true (one line, or a\nlist): ${ … } is CEL, {{ … }} a template, both with KEL's functions.\nvalue is what is asserted on (a number, boolean, list or map when it\nis JSON, else the text); object is the whole document, when there is\none."
         },
         "greaterThan": {
           "description": "GreaterThan — the output, as a number, is above this one (strict).",
@@ -654,6 +643,27 @@
       },
       "type": "object"
     },
+    "assert.Exprs": {
+      "oneOf": [
+        {
+          "type": [
+            "string",
+            "number",
+            "boolean"
+          ]
+        },
+        {
+          "items": {
+            "type": [
+              "string",
+              "number",
+              "boolean"
+            ]
+          },
+          "type": "array"
+        }
+      ]
+    },
     "assert.JSONAssertion": {
       "additionalProperties": false,
       "description": "JSONAssertion asserts on one value in a JSON document.",
@@ -702,13 +712,15 @@
           ]
         },
         "expr": {
-          "description": "Expr — an expression that must come out true: ${ … } is CEL, {{ … }}\na template, both with KEL's functions. value is what is asserted on\n(a number, boolean, list or map when it is JSON, else the text) and,\nunder json:, object is the whole document.",
-          "type": [
-            "string",
-            "number",
-            "boolean",
-            "null"
-          ]
+          "anyOf": [
+            {
+              "$ref": "#/$defs/assert.Exprs"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Expr — expressions that must each come out true (one line, or a\nlist): ${ … } is CEL, {{ … }} a template, both with KEL's functions.\nvalue is what is asserted on (a number, boolean, list or map when it\nis JSON, else the text); object is the whole document, when there is\none."
         },
         "greaterThan": {
           "description": "GreaterThan — the output, as a number, is above this one (strict).",
@@ -861,6 +873,27 @@
       },
       "type": "array"
     },
+    "assert.Patterns": {
+      "oneOf": [
+        {
+          "type": [
+            "string",
+            "number",
+            "boolean"
+          ]
+        },
+        {
+          "items": {
+            "type": [
+              "string",
+              "number",
+              "boolean"
+            ]
+          },
+          "type": "array"
+        }
+      ]
+    },
     "assert.TextAssertion": {
       "additionalProperties": false,
       "description": "TextAssertion compares an output, trimmed, by the condition operators.",
@@ -900,13 +933,15 @@
           ]
         },
         "expr": {
-          "description": "Expr — an expression that must come out true: ${ … } is CEL, {{ … }}\na template, both with KEL's functions. value is what is asserted on\n(a number, boolean, list or map when it is JSON, else the text) and,\nunder json:, object is the whole document.",
-          "type": [
-            "string",
-            "number",
-            "boolean",
-            "null"
-          ]
+          "anyOf": [
+            {
+              "$ref": "#/$defs/assert.Exprs"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Expr — expressions that must each come out true (one line, or a\nlist): ${ … } is CEL, {{ … }} a template, both with KEL's functions.\nvalue is what is asserted on (a number, boolean, list or map when it\nis JSON, else the text); object is the whole document, when there is\none."
         },
         "greaterThan": {
           "description": "GreaterThan — the output, as a number, is above this one (strict).",
@@ -1099,33 +1134,9 @@
       },
       "type": "object"
     },
-    "cluster.EnvFiles": {
-      "anyOf": [
-        {
-          "description": "Path to a .env file",
-          "type": [
-            "string",
-            "number",
-            "boolean"
-          ]
-        },
-        {
-          "description": "EnvFiles are .env file paths: one, or a list.",
-          "items": {
-            "type": [
-              "string",
-              "number",
-              "boolean"
-            ]
-          },
-          "type": "array"
-        }
-      ],
-      "description": "EnvFiles are .env file paths: one, or a list."
-    },
     "cluster.Git": {
       "additionalProperties": false,
-      "description": "Git is where an image's build comes from: a remote repository, cloned, or a local one, used as it is or at a branch or ref.",
+      "description": "Git is where a service's build comes from: a remote repository, cloned, or a local one, used as it is or at a branch or ref.",
       "properties": {
         "branch": {
           "description": "Branch or Ref picks what to build; neither is the default branch\n(remote) or the working tree as it is (local).",
@@ -1165,173 +1176,47 @@
       },
       "type": "object"
     },
-    "cluster.Healthcheck": {
-      "additionalProperties": false,
-      "description": "Healthcheck is one check, written as Docker Compose writes it, and the Kubernetes probes it becomes.",
-      "properties": {
-        "as": {
-          "anyOf": [
-            {
-              "$ref": "#/$defs/cluster.Probes"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "description": "As names the probes this check becomes. Default: [readiness]."
-        },
-        "interval": {
-          "description": "Interval, Timeout, Retries and StartPeriod are Compose's fields.",
-          "type": [
-            "string",
-            "number",
-            "boolean",
-            "null"
-          ]
-        },
-        "retries": {
-          "description": "→ failureThreshold",
-          "type": [
-            "integer",
-            "null"
-          ]
-        },
-        "start_period": {
-          "description": "→ initialDelaySeconds",
-          "type": [
-            "string",
-            "number",
-            "boolean",
-            "null"
-          ]
-        },
-        "test": {
-          "description": "Test is the check, as Compose writes it: [\"CMD\", ...] or\n[\"CMD-SHELL\", \"...\"]. A CMD form that is a single HTTP GET is\ntranslated to httpGet; anything else is translated to exec.",
+    "cluster.KeyValues": {
+      "anyOf": [
+        {
           "items": {
+            "description": "key=value",
             "type": [
               "string",
               "number",
               "boolean"
             ]
           },
-          "type": [
-            "array",
-            "null"
-          ]
+          "type": "array"
         },
-        "timeout": {
-          "description": "→ timeoutSeconds",
-          "type": [
-            "string",
-            "number",
-            "boolean",
-            "null"
-          ]
-        }
-      },
-      "type": "object"
-    },
-    "cluster.Healthchecks": {
-      "additionalProperties": false,
-      "description": "Healthchecks is an image's health check: one check for the probes its as names (the flat form), or one check per probe (the named form), not both.",
-      "properties": {
-        "as": {
-          "anyOf": [
-            {
-              "$ref": "#/$defs/cluster.Probes"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "description": "As names the probes this check becomes. Default: [readiness]."
-        },
-        "interval": {
-          "description": "Interval, Timeout, Retries and StartPeriod are Compose's fields.",
-          "type": [
-            "string",
-            "number",
-            "boolean",
-            "null"
-          ]
-        },
-        "liveness": {
-          "anyOf": [
-            {
-              "$ref": "#/$defs/cluster.Healthcheck"
-            },
-            {
-              "type": "null"
-            }
-          ]
-        },
-        "readiness": {
-          "anyOf": [
-            {
-              "$ref": "#/$defs/cluster.Healthcheck"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "description": "Named form: one check per probe."
-        },
-        "retries": {
-          "description": "→ failureThreshold",
-          "type": [
-            "integer",
-            "null"
-          ]
-        },
-        "start_period": {
-          "description": "→ initialDelaySeconds",
-          "type": [
-            "string",
-            "number",
-            "boolean",
-            "null"
-          ]
-        },
-        "startup": {
-          "anyOf": [
-            {
-              "$ref": "#/$defs/cluster.Healthcheck"
-            },
-            {
-              "type": "null"
-            }
-          ]
-        },
-        "test": {
-          "description": "Test is the check, as Compose writes it: [\"CMD\", ...] or\n[\"CMD-SHELL\", \"...\"]. A CMD form that is a single HTTP GET is\ntranslated to httpGet; anything else is translated to exec.",
-          "items": {
+        {
+          "additionalProperties": {
             "type": [
               "string",
               "number",
               "boolean"
             ]
           },
-          "type": [
-            "array",
-            "null"
+          "description": "KeyValues are a service's labels or annotations, written as Compose writes them: a map, or a list of key=value.",
+          "type": "object"
+        }
+      ],
+      "description": "KeyValues are a service's labels or annotations, written as Compose writes them: a map, or a list of key=value."
+    },
+    "cluster.Service": {
+      "additionalProperties": false,
+      "description": "Service is one of Services, as Compose's: its image, a reference (the short form) or a build that produces it, deployed when it declares deploy.",
+      "properties": {
+        "annotations": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/cluster.KeyValues"
+            },
+            {
+              "type": "null"
+            }
           ]
         },
-        "timeout": {
-          "description": "→ timeoutSeconds",
-          "type": [
-            "string",
-            "number",
-            "boolean",
-            "null"
-          ]
-        }
-      },
-      "type": "object"
-    },
-    "cluster.Image": {
-      "additionalProperties": false,
-      "description": "Image is one entry in Images.",
-      "properties": {
         "build": {
           "anyOf": [
             {
@@ -1343,16 +1228,16 @@
           ],
           "description": "Build, when set, builds the image before loading it."
         },
-        "deploy": {
+        "dependsOn": {
           "anyOf": [
             {
-              "$ref": "#/$defs/cluster.ImageDeploy"
+              "$ref": "#/$defs/structured.DependsOnMap"
             },
             {
               "type": "null"
             }
           ],
-          "description": "Deploy, when set, deploys this image as a Kubernetes Deployment\nand exposes it through a ClusterIP Service."
+          "description": "DependsOn are the services this one's Deployment comes after, as Docker\nCompose's depends_on: each started (its Deployment applied, the\ndefault) or healthy (its pods ready) first. A forEach entry's base\nname is every row."
         },
         "forEach": {
           "anyOf": [
@@ -1363,7 +1248,7 @@
               "type": "null"
             }
           ],
-          "description": "ForEach repeats the entry once per row (Images.ExpandForEach): until\nthen its other values are templates that read .item, kept as written."
+          "description": "ForEach repeats the entry once per row (Services.ExpandForEach): until\nthen its other values are templates that read .item, kept as written."
         },
         "git": {
           "anyOf": [
@@ -1374,10 +1259,10 @@
               "type": "null"
             }
           ],
-          "description": "Git is the repository the build comes from: build.context and\ndockerfile resolve inside its checkout. Without it, they resolve\nfrom the file that declares the image."
+          "description": "Git is the repository the build comes from: build.context and\ndockerfile resolve inside its checkout. Without it, they resolve\nfrom the file that declares the service."
         },
         "image": {
-          "description": "Image is the reference the entry loads or deploys.\nFor a build, it is also the reference the build produces.\nDefaults to jig-\u003cname\u003e-\u003cindex\u003e or jig-image-\u003cindex\u003e when omitted on a build.",
+          "description": "Image is the reference the service loads or deploys.\nFor a build, it is also the reference the build produces.\nDefaults to jig-\u003cname\u003e-\u003cindex\u003e or jig-image-\u003cindex\u003e when omitted on a build.",
           "type": [
             "string",
             "number",
@@ -1386,16 +1271,27 @@
           ]
         },
         "include": {
-          "description": "Include names a file whose images replace this entry, with their\nbuild paths resolved from that file. It stands alone: an entry with\ninclude sets nothing else. The caller expands it before using the list.",
+          "description": "Include names a file whose services replace this entry, with their\nbuild paths resolved from that file. It stands alone: an entry with\ninclude sets nothing else. The caller expands it before using the list.",
           "type": [
             "string",
             "number",
             "boolean",
             "null"
           ]
+        },
+        "labels": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/cluster.KeyValues"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Labels and Annotations are the service's own, as Compose's: stamped\non what deploying it makes (the Deployment, its pods, the Service,\nthe env files' Secrets), the caller's labels winning over these."
         },
         "name": {
-          "description": "Name is how other images' needs refer to this one. Defaults to its\nDeployment's name.",
+          "description": "Name is how other services' dependsOn refers to this one: its key in\nServices.",
           "type": [
             "string",
             "number",
@@ -1403,8 +1299,8 @@
             "null"
           ]
         },
-        "needs": {
-          "description": "Needs are the images this one's Deployment comes after: each is\ndeployed and ready first, as GitHub Actions jobs need others.",
+        "networks": {
+          "description": "Networks are the networks the service is on, as Compose's: services\nreach each other only on a network they share. The caller turns them\ninto pod labels and NetworkPolicies (see NetworkPolicy).",
           "items": {
             "type": [
               "string",
@@ -1420,274 +1316,41 @@
       },
       "type": "object"
     },
-    "cluster.ImageDeploy": {
-      "additionalProperties": false,
-      "description": "ImageDeploy configures a Kubernetes Deployment and Service for an image.",
+    "cluster.Services": {
+      "additionalProperties": {
+        "$ref": "#/$defs/cluster.Service"
+      },
+      "description": "Services are the services a run builds, loads and deploys, as Docker Compose's: a map keyed by name, in the order written.",
       "properties": {
-        "env": {
-          "additionalProperties": {
-            "type": [
-              "string",
-              "number",
-              "boolean"
-            ]
-          },
-          "description": "Env are the container's environment variables, as Compose's\nenvironment: the caller resolves their values before deploying.",
-          "type": [
-            "object",
-            "null"
-          ]
-        },
-        "envFile": {
+        "include": {
           "anyOf": [
             {
-              "$ref": "#/$defs/cluster.EnvFiles"
+              "description": "Path to a file",
+              "type": [
+                "string",
+                "number",
+                "boolean"
+              ]
+            },
+            {
+              "items": {
+                "description": "Path to a file",
+                "type": [
+                  "string",
+                  "number",
+                  "boolean"
+                ]
+              },
+              "type": "array"
             },
             {
               "type": "null"
             }
           ],
-          "description": "EnvFile are .env files, as Compose's env_file: their variables become\na Secret (\u003cname\u003e-env), loaded with envFrom; a later file wins."
-        },
-        "envFrom": {
-          "description": "EnvFrom are Secrets the container loads whole, each key a variable,\nin the Deployment's namespace.",
-          "items": {
-            "type": [
-              "string",
-              "number",
-              "boolean"
-            ]
-          },
-          "type": [
-            "array",
-            "null"
-          ]
-        },
-        "healthcheck": {
-          "anyOf": [
-            {
-              "$ref": "#/$defs/cluster.Healthchecks"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "description": "Healthcheck is the container's check, as Docker Compose writes it,\nand the probes it becomes."
-        },
-        "init": {
-          "description": "Init are containers run to completion, in order, before the app's\nstarts: Kubernetes' initContainers, in the same pod (its network, its\nenv), for what Compose does with a separate service and depends_on\n(a migration, waiting for a dependency).",
-          "items": {
-            "$ref": "#/$defs/cluster.InitContainer"
-          },
-          "type": [
-            "array",
-            "null"
-          ]
-        },
-        "name": {
-          "description": "Name is the Deployment and Service name.\nDefaults to the image name without its tag or digest.",
-          "type": [
-            "string",
-            "number",
-            "boolean",
-            "null"
-          ]
-        },
-        "namespace": {
-          "description": "Namespace is the target namespace.\nDefaults to \"default\".",
-          "type": [
-            "string",
-            "number",
-            "boolean",
-            "null"
-          ]
-        },
-        "ports": {
-          "anyOf": [
-            {
-              "$ref": "#/$defs/cluster.Ports"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "description": "Ports are the container's ports, each with a Service port and a\nforward to localhost (Port). At least one. TCP is used."
-        },
-        "replicas": {
-          "description": "Replicas is the desired number of Deployment replicas.\nDefaults to 1.",
-          "type": [
-            "integer",
-            "null"
-          ]
+          "description": "Files whose services: maps merge in here."
         }
       },
       "type": "object"
-    },
-    "cluster.Images": {
-      "description": "Images is the ordered list of container images a run loads into the cluster.",
-      "items": {
-        "$ref": "#/$defs/cluster.Image"
-      },
-      "type": "array"
-    },
-    "cluster.InitContainer": {
-      "additionalProperties": false,
-      "description": "InitContainer is one entry in deploy.init.",
-      "properties": {
-        "args": {
-          "items": {
-            "type": [
-              "string",
-              "number",
-              "boolean"
-            ]
-          },
-          "type": [
-            "array",
-            "null"
-          ]
-        },
-        "command": {
-          "description": "Command must exit: an init that runs an app's entrypoint never\nfinishes, and the pod never starts.",
-          "items": {
-            "type": [
-              "string",
-              "number",
-              "boolean"
-            ]
-          },
-          "type": [
-            "array",
-            "null"
-          ]
-        },
-        "env": {
-          "additionalProperties": {
-            "type": [
-              "string",
-              "number",
-              "boolean"
-            ]
-          },
-          "description": "Env, EnvFrom and EnvFile are as the app's container has them; an\ninit's EnvFile is a Secret of its own (\u003cname\u003e-\u003cinit\u003e-env).",
-          "type": [
-            "object",
-            "null"
-          ]
-        },
-        "envFile": {
-          "anyOf": [
-            {
-              "$ref": "#/$defs/cluster.EnvFiles"
-            },
-            {
-              "type": "null"
-            }
-          ]
-        },
-        "envFrom": {
-          "items": {
-            "type": [
-              "string",
-              "number",
-              "boolean"
-            ]
-          },
-          "type": [
-            "array",
-            "null"
-          ]
-        },
-        "image": {
-          "description": "Image defaults to the app's image. It is a reference: an image built\nby an images entry, or one the cluster pulls; never built here.",
-          "type": [
-            "string",
-            "number",
-            "boolean",
-            "null"
-          ]
-        },
-        "name": {
-          "description": "Name is the container's name. Defaults to init-\u003cindex\u003e.",
-          "type": [
-            "string",
-            "number",
-            "boolean",
-            "null"
-          ]
-        }
-      },
-      "type": "object"
-    },
-    "cluster.Port": {
-      "anyOf": [
-        {
-          "description": "The container port, forwarded on the same localhost port",
-          "type": "integer"
-        },
-        {
-          "description": "host:container, e.g. 8081:8080",
-          "pattern": "^\\d+(:\\d+)?$",
-          "type": [
-            "string",
-            "number",
-            "boolean"
-          ]
-        },
-        {
-          "additionalProperties": false,
-          "description": "Port is one entry in deploy.ports.",
-          "properties": {
-            "expose": {
-              "description": "Expose reports whether the Service has this port. Default true; false\nis a container port only: no Service port, no forward.",
-              "type": [
-                "boolean",
-                "null"
-              ]
-            },
-            "forward": {
-              "description": "Forward reports whether jig forwards this port to localhost. Default\ntrue. Set false for a port reachable in-cluster but not needed on the\ndeveloper's machine.",
-              "type": [
-                "boolean",
-                "null"
-              ]
-            },
-            "host": {
-              "description": "Host is the localhost port the forward listens on. Defaults to Port\nwhen omitted.",
-              "type": [
-                "integer",
-                "null"
-              ]
-            },
-            "port": {
-              "description": "Port is the container port. The Service targets it, and the\nDeployment's containerPort is it.",
-              "type": [
-                "integer",
-                "null"
-              ]
-            }
-          },
-          "type": "object"
-        }
-      ],
-      "description": "Port is one entry in deploy.ports."
-    },
-    "cluster.Ports": {
-      "items": {
-        "$ref": "#/$defs/cluster.Port"
-      },
-      "type": "array"
-    },
-    "cluster.Probes": {
-      "description": "Probes is the set of Kubernetes probes a healthcheck becomes.",
-      "items": {
-        "type": [
-          "string",
-          "number",
-          "boolean"
-        ]
-      },
-      "type": "array"
     },
     "condition.Condition": {
       "additionalProperties": false,
@@ -2017,6 +1680,453 @@
       },
       "type": "object"
     },
+    "data.DefineSpec": {
+      "additionalProperties": false,
+      "properties": {
+        "keys": {
+          "additionalProperties": {
+            "type": [
+              "string",
+              "number",
+              "boolean"
+            ]
+          },
+          "type": [
+            "object",
+            "null"
+          ]
+        },
+        "namespace": {
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "null"
+          ]
+        }
+      },
+      "type": "object"
+    },
+    "data.ExportSpec": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "null"
+          ]
+        },
+        "namespace": {
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "null"
+          ]
+        },
+        "tools": {
+          "items": {
+            "type": [
+              "string",
+              "number",
+              "boolean"
+            ]
+          },
+          "type": [
+            "array",
+            "null"
+          ]
+        }
+      },
+      "type": "object"
+    },
+    "data.KafkaSpec": {
+      "additionalProperties": false,
+      "properties": {
+        "database": {
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "null"
+          ]
+        },
+        "namespace": {
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "null"
+          ]
+        },
+        "password": {
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "null"
+          ]
+        },
+        "replicas": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "storage": {
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "null"
+          ]
+        },
+        "topics": {
+          "items": {
+            "type": [
+              "string",
+              "number",
+              "boolean"
+            ]
+          },
+          "type": [
+            "array",
+            "null"
+          ]
+        },
+        "user": {
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "null"
+          ]
+        }
+      },
+      "type": "object"
+    },
+    "data.MariadbSpec": {
+      "additionalProperties": false,
+      "properties": {
+        "database": {
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "null"
+          ]
+        },
+        "namespace": {
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "null"
+          ]
+        },
+        "password": {
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "null"
+          ]
+        },
+        "replicas": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "storage": {
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "null"
+          ]
+        },
+        "user": {
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "null"
+          ]
+        }
+      },
+      "type": "object"
+    },
+    "data.PostgresSpec": {
+      "additionalProperties": false,
+      "properties": {
+        "database": {
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "null"
+          ]
+        },
+        "namespace": {
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "null"
+          ]
+        },
+        "password": {
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "null"
+          ]
+        },
+        "replicas": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "storage": {
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "null"
+          ]
+        },
+        "user": {
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "null"
+          ]
+        }
+      },
+      "type": "object"
+    },
+    "data.RabbitmqSpec": {
+      "additionalProperties": false,
+      "properties": {
+        "database": {
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "null"
+          ]
+        },
+        "namespace": {
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "null"
+          ]
+        },
+        "password": {
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "null"
+          ]
+        },
+        "replicas": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "storage": {
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "null"
+          ]
+        },
+        "user": {
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "null"
+          ]
+        },
+        "vhosts": {
+          "items": {
+            "type": [
+              "string",
+              "number",
+              "boolean"
+            ]
+          },
+          "type": [
+            "array",
+            "null"
+          ]
+        }
+      },
+      "type": "object"
+    },
+    "data.RedisSpec": {
+      "additionalProperties": false,
+      "properties": {
+        "database": {
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "null"
+          ]
+        },
+        "namespace": {
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "null"
+          ]
+        },
+        "password": {
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "null"
+          ]
+        },
+        "replicas": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "storage": {
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "null"
+          ]
+        },
+        "user": {
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "null"
+          ]
+        }
+      },
+      "type": "object"
+    },
+    "data.SecretsSpec": {
+      "additionalProperties": false,
+      "properties": {
+        "define": {
+          "additionalProperties": {
+            "$ref": "#/$defs/data.DefineSpec"
+          },
+          "type": [
+            "object",
+            "null"
+          ]
+        },
+        "export": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/data.ExportSpec"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "type": "object"
+    },
+    "data.Spec": {
+      "additionalProperties": false,
+      "properties": {
+        "kafka": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/data.KafkaSpec"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "mariadb": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/data.MariadbSpec"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "namespace": {
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "null"
+          ]
+        },
+        "postgres": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/data.PostgresSpec"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "rabbitmq": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/data.RabbitmqSpec"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "redis": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/data.RedisSpec"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "secrets": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/data.SecretsSpec"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "type": "object"
+    },
     "duration.Duration": {
       "description": "A duration: Go units (15s, 2m, 1h) or d, w, mo, y",
       "type": [
@@ -2059,6 +2169,15 @@
           "additionalProperties": false,
           "description": "ApplyEntry is a single manifest to kubectl-apply during setup.",
           "properties": {
+            "description": {
+              "description": "Description explains the purpose of the applied resources.",
+              "type": [
+                "string",
+                "number",
+                "boolean",
+                "null"
+              ]
+            },
             "include": {
               "description": "Include names a file whose apply entries replace this one, their\npaths resolved from that file. It stands alone.",
               "type": [
@@ -2093,6 +2212,192 @@
         }
       ],
       "description": "ApplyEntry is a single manifest to kubectl-apply during setup."
+    },
+    "spec.Check": {
+      "additionalProperties": false,
+      "description": "Check is one named assertion block.",
+      "properties": {
+        "after": {
+          "description": "After is the lifecycle event that triggers this check.\nValid values: \"setup-complete\", \"cr-applied\", \"cr-deleted\".",
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "null"
+          ]
+        },
+        "commands": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/spec.Commands"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Commands are shell commands checked in the same polling loop as resources."
+        },
+        "env": {
+          "additionalProperties": {
+            "type": [
+              "string",
+              "number",
+              "boolean"
+            ]
+          },
+          "description": "Env declares environment variables available to this check.\nOverrides variables declared in the parent E2E spec. ${NAME} in every\nother field of the check resolves through it.",
+          "type": [
+            "object",
+            "null"
+          ]
+        },
+        "external": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/spec.ExternalChecks"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "External makes the calls a Blueprint's external: makes — HTTP,\nPrometheus, Postgres, Redis, Mongo, Kafka — from the machine running the\ntest, and asserts on what they return. The step passes when every call\nsucceeds and its assertions hold."
+        },
+        "finally": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/spec.Finally"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Finally declares operations to run after this check completes —\nwhether it passed, failed or was skipped — before the next check\nruns. It is a post block (see SideEffects): its failures are\nwarnings, never the case's result. Use it to undo what the step changed\nin files or cluster state."
+        },
+        "include": {
+          "description": "Include is a path to a YAML file containing a list of Check entries.\nWhen set, the file is loaded and its entries are expanded in place of this entry.\nAll other fields must be empty when include is set.\nRelative paths resolve from the e2e.yaml directory.",
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "null"
+          ]
+        },
+        "kubectl": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/spec.Kubectl"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Kubectl is the structured kubectl DSL block.\nAn alternative to commands: for common kubectl operations — get, logs,\ndescribe, exec, port-forward. Compiles to kubectl invocations internally.\nUse commands: for anything that doesn't fit a subcommand."
+        },
+        "name": {
+          "description": "Name is printed in the results table.",
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "null"
+          ]
+        },
+        "onFailure": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/spec.OnFailure"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "OnFailure declares diagnostic operations to run immediately when this\nspecific check fails. Runs before moving to the next check."
+        },
+        "or": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/condition.Conditions"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Or — at least one condition must pass, alongside When if declared..\nFunctions declared in spec.functions are available as\ntemplate expressions: field: '{{ inBusinessHours }}'."
+        },
+        "order": {
+          "description": "Order asserts that the objects' timestamps come in the order listed:\neach later than the one before.",
+          "items": {
+            "$ref": "#/$defs/spec.OrderEntry"
+          },
+          "type": [
+            "array",
+            "null"
+          ]
+        },
+        "resources": {
+          "description": "Resources is a unified list of resource checks across any kind.",
+          "items": {
+            "$ref": "#/$defs/spec.ResourceCheck"
+          },
+          "type": [
+            "array",
+            "null"
+          ]
+        },
+        "retry": {
+          "description": "Retry is the maximum retry count for one check.",
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "stays": {
+          "description": "Stays is how long the checks must then go on passing, polled: a\nwindow in which the first failure fails the check (\"no\nrestarts for 2m\"). Empty: passing once is enough.",
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "null"
+          ]
+        },
+        "timeout": {
+          "description": "Timeout is the maximum time to wait for the check to pass.",
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "null"
+          ]
+        },
+        "wait": {
+          "description": "Wait is an optional duration to sleep before the polling loop starts.\nUseful when the previous step needs time to take effect before assertions\nshould begin — e.g. waiting for enough reconcile cycles to accumulate.\nMust be a valid Go duration string (e.g. \"10s\", \"30s\").",
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "null"
+          ]
+        },
+        "when": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/condition.Conditions"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "When — all conditions must pass for this check to run (AND).\nEmpty means unconditional. Functions declared in spec.functions are available as\ntemplate expressions: field: '{{ inBusinessHours }}'."
+        }
+      },
+      "type": "object"
+    },
+    "spec.Checks": {
+      "description": "Checks is a suite's expect list, or an include file's.",
+      "items": {
+        "$ref": "#/$defs/spec.Check"
+      },
+      "type": "array"
     },
     "spec.Cluster": {
       "additionalProperties": false,
@@ -2159,6 +2464,17 @@
             "null"
           ]
         },
+        "countLines": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/assert.Patterns"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "CountLines makes the value the number of output lines that match any\nof these patterns, for equals:, min:, max: and the other number checks.\nPlain text works as it is; RE2 symbols (^, $, |) are there when needed."
+        },
         "equals": {
           "description": "Equals — the output is exactly this text.",
           "type": [
@@ -2183,13 +2499,15 @@
           ]
         },
         "expr": {
-          "description": "Expr — an expression that must come out true: ${ … } is CEL, {{ … }}\na template, both with KEL's functions. value is what is asserted on\n(a number, boolean, list or map when it is JSON, else the text) and,\nunder json:, object is the whole document.",
-          "type": [
-            "string",
-            "number",
-            "boolean",
-            "null"
-          ]
+          "anyOf": [
+            {
+              "$ref": "#/$defs/assert.Exprs"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Expr — expressions that must each come out true (one line, or a\nlist): ${ … } is CEL, {{ … }} a template, both with KEL's functions.\nvalue is what is asserted on (a number, boolean, list or map when it\nis JSON, else the text); object is the whole document, when there is\none."
         },
         "greaterThan": {
           "description": "GreaterThan — the output, as a number, is above this one (strict).",
@@ -2381,763 +2699,6 @@
       },
       "type": "array"
     },
-    "spec.Ecosystem": {
-      "additionalProperties": false,
-      "description": "Ecosystem declares the data services a run needs and the Secrets that carry their connection details to the workload.",
-      "properties": {
-        "kafka": {
-          "anyOf": [
-            {
-              "$ref": "#/$defs/spec.EcosystemKafka"
-            },
-            {
-              "type": "null"
-            }
-          ]
-        },
-        "mariadb": {
-          "anyOf": [
-            {
-              "$ref": "#/$defs/spec.EcosystemMariadb"
-            },
-            {
-              "type": "null"
-            }
-          ]
-        },
-        "namespace": {
-          "description": "Namespace is where the instances live. Default: \"data\".",
-          "type": [
-            "string",
-            "number",
-            "boolean",
-            "null"
-          ]
-        },
-        "postgres": {
-          "anyOf": [
-            {
-              "$ref": "#/$defs/spec.EcosystemPostgres"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "description": "Postgres, MariaDB (MySQL protocol), RabbitMQ, Redis and Kafka declare\nthe services. Each is optional; only what is declared is installed."
-        },
-        "rabbitmq": {
-          "anyOf": [
-            {
-              "$ref": "#/$defs/spec.EcosystemRabbitmq"
-            },
-            {
-              "type": "null"
-            }
-          ]
-        },
-        "redis": {
-          "anyOf": [
-            {
-              "$ref": "#/$defs/spec.EcosystemRedis"
-            },
-            {
-              "type": "null"
-            }
-          ]
-        },
-        "secrets": {
-          "anyOf": [
-            {
-              "$ref": "#/$defs/spec.EcosystemSecrets"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "description": "Secrets declares how the resolved connection details reach the\nworkload: export writes the tool's canonical variables, define writes\nSecrets the test names with the app's own keys."
-        }
-      },
-      "type": "object"
-    },
-    "spec.EcosystemDefine": {
-      "additionalProperties": false,
-      "description": "EcosystemDefine is a Secret the test names.",
-      "properties": {
-        "keys": {
-          "additionalProperties": {
-            "type": [
-              "string",
-              "number",
-              "boolean"
-            ]
-          },
-          "description": "Keys maps the app's variable names to connection details, each\ntool.field:\n\n\tkeys:\n\t  DATABASE_URL: postgres.url\n\t  KAFKA_BOOTSTRAP: kafka.bootstrap",
-          "type": [
-            "object",
-            "null"
-          ]
-        },
-        "namespace": {
-          "description": "Namespace is the Secret namespace. Default: \"default\".",
-          "type": [
-            "string",
-            "number",
-            "boolean",
-            "null"
-          ]
-        }
-      },
-      "type": "object"
-    },
-    "spec.EcosystemExport": {
-      "additionalProperties": false,
-      "description": "EcosystemExport writes the canonical variables for the named tools.",
-      "properties": {
-        "name": {
-          "description": "Name is the Secret name. Default: \"ecosystem\".",
-          "type": [
-            "string",
-            "number",
-            "boolean",
-            "null"
-          ]
-        },
-        "namespace": {
-          "description": "Namespace is the Secret namespace. Default: \"default\".",
-          "type": [
-            "string",
-            "number",
-            "boolean",
-            "null"
-          ]
-        },
-        "tools": {
-          "description": "Tools names the dependencies to export. Omitted: all declared.",
-          "items": {
-            "type": [
-              "string",
-              "number",
-              "boolean"
-            ]
-          },
-          "type": [
-            "array",
-            "null"
-          ]
-        }
-      },
-      "type": "object"
-    },
-    "spec.EcosystemKafka": {
-      "additionalProperties": false,
-      "description": "EcosystemKafka declares a Kafka instance.",
-      "properties": {
-        "database": {
-          "description": "Database is the user's database. Default: \"app\".",
-          "type": [
-            "string",
-            "number",
-            "boolean",
-            "null"
-          ]
-        },
-        "namespace": {
-          "description": "Namespace for this instance. Default: the ecosystem's namespace.",
-          "type": [
-            "string",
-            "number",
-            "boolean",
-            "null"
-          ]
-        },
-        "password": {
-          "description": "Password is the user's (or Redis's) password. Default: generated per\nrun.",
-          "type": [
-            "string",
-            "number",
-            "boolean",
-            "null"
-          ]
-        },
-        "replicas": {
-          "description": "Replicas is the replica count. Default: 1.",
-          "type": [
-            "integer",
-            "null"
-          ]
-        },
-        "storage": {
-          "description": "Storage is the volume size. Default: \"1Gi\".",
-          "type": [
-            "string",
-            "number",
-            "boolean",
-            "null"
-          ]
-        },
-        "topics": {
-          "description": "Topics lists the topics to create.",
-          "items": {
-            "type": [
-              "string",
-              "number",
-              "boolean"
-            ]
-          },
-          "type": [
-            "array",
-            "null"
-          ]
-        },
-        "user": {
-          "description": "User is the application user (a login role for Postgres). Default: \"app\".",
-          "type": [
-            "string",
-            "number",
-            "boolean",
-            "null"
-          ]
-        }
-      },
-      "type": "object"
-    },
-    "spec.EcosystemMariadb": {
-      "additionalProperties": false,
-      "description": "EcosystemMariadb declares a MariaDB instance; it speaks the MySQL protocol.",
-      "properties": {
-        "database": {
-          "description": "Database is the user's database. Default: \"app\".",
-          "type": [
-            "string",
-            "number",
-            "boolean",
-            "null"
-          ]
-        },
-        "namespace": {
-          "description": "Namespace for this instance. Default: the ecosystem's namespace.",
-          "type": [
-            "string",
-            "number",
-            "boolean",
-            "null"
-          ]
-        },
-        "password": {
-          "description": "Password is the user's (or Redis's) password. Default: generated per\nrun.",
-          "type": [
-            "string",
-            "number",
-            "boolean",
-            "null"
-          ]
-        },
-        "replicas": {
-          "description": "Replicas is the replica count. Default: 1.",
-          "type": [
-            "integer",
-            "null"
-          ]
-        },
-        "storage": {
-          "description": "Storage is the volume size. Default: \"1Gi\".",
-          "type": [
-            "string",
-            "number",
-            "boolean",
-            "null"
-          ]
-        },
-        "user": {
-          "description": "User is the application user (a login role for Postgres). Default: \"app\".",
-          "type": [
-            "string",
-            "number",
-            "boolean",
-            "null"
-          ]
-        }
-      },
-      "type": "object"
-    },
-    "spec.EcosystemPostgres": {
-      "additionalProperties": false,
-      "description": "EcosystemPostgres declares a Postgres instance.",
-      "properties": {
-        "database": {
-          "description": "Database is the user's database. Default: \"app\".",
-          "type": [
-            "string",
-            "number",
-            "boolean",
-            "null"
-          ]
-        },
-        "namespace": {
-          "description": "Namespace for this instance. Default: the ecosystem's namespace.",
-          "type": [
-            "string",
-            "number",
-            "boolean",
-            "null"
-          ]
-        },
-        "password": {
-          "description": "Password is the user's (or Redis's) password. Default: generated per\nrun.",
-          "type": [
-            "string",
-            "number",
-            "boolean",
-            "null"
-          ]
-        },
-        "replicas": {
-          "description": "Replicas is the replica count. Default: 1.",
-          "type": [
-            "integer",
-            "null"
-          ]
-        },
-        "storage": {
-          "description": "Storage is the volume size. Default: \"1Gi\".",
-          "type": [
-            "string",
-            "number",
-            "boolean",
-            "null"
-          ]
-        },
-        "user": {
-          "description": "User is the application user (a login role for Postgres). Default: \"app\".",
-          "type": [
-            "string",
-            "number",
-            "boolean",
-            "null"
-          ]
-        }
-      },
-      "type": "object"
-    },
-    "spec.EcosystemRabbitmq": {
-      "additionalProperties": false,
-      "description": "EcosystemRabbitmq declares a RabbitMQ instance.",
-      "properties": {
-        "database": {
-          "description": "Database is the user's database. Default: \"app\".",
-          "type": [
-            "string",
-            "number",
-            "boolean",
-            "null"
-          ]
-        },
-        "namespace": {
-          "description": "Namespace for this instance. Default: the ecosystem's namespace.",
-          "type": [
-            "string",
-            "number",
-            "boolean",
-            "null"
-          ]
-        },
-        "password": {
-          "description": "Password is the user's (or Redis's) password. Default: generated per\nrun.",
-          "type": [
-            "string",
-            "number",
-            "boolean",
-            "null"
-          ]
-        },
-        "replicas": {
-          "description": "Replicas is the replica count. Default: 1.",
-          "type": [
-            "integer",
-            "null"
-          ]
-        },
-        "storage": {
-          "description": "Storage is the volume size. Default: \"1Gi\".",
-          "type": [
-            "string",
-            "number",
-            "boolean",
-            "null"
-          ]
-        },
-        "user": {
-          "description": "User is the application user (a login role for Postgres). Default: \"app\".",
-          "type": [
-            "string",
-            "number",
-            "boolean",
-            "null"
-          ]
-        },
-        "vhosts": {
-          "description": "Vhosts lists the vhosts to create, the user with full permissions on\neach. Default: [app].",
-          "items": {
-            "type": [
-              "string",
-              "number",
-              "boolean"
-            ]
-          },
-          "type": [
-            "array",
-            "null"
-          ]
-        }
-      },
-      "type": "object"
-    },
-    "spec.EcosystemRedis": {
-      "additionalProperties": false,
-      "description": "EcosystemRedis declares a Redis instance.",
-      "properties": {
-        "database": {
-          "description": "Database is the user's database. Default: \"app\".",
-          "type": [
-            "string",
-            "number",
-            "boolean",
-            "null"
-          ]
-        },
-        "namespace": {
-          "description": "Namespace for this instance. Default: the ecosystem's namespace.",
-          "type": [
-            "string",
-            "number",
-            "boolean",
-            "null"
-          ]
-        },
-        "password": {
-          "description": "Password is the user's (or Redis's) password. Default: generated per\nrun.",
-          "type": [
-            "string",
-            "number",
-            "boolean",
-            "null"
-          ]
-        },
-        "replicas": {
-          "description": "Replicas is the replica count. Default: 1.",
-          "type": [
-            "integer",
-            "null"
-          ]
-        },
-        "storage": {
-          "description": "Storage is the volume size. Default: \"1Gi\".",
-          "type": [
-            "string",
-            "number",
-            "boolean",
-            "null"
-          ]
-        },
-        "user": {
-          "description": "User is the application user (a login role for Postgres). Default: \"app\".",
-          "type": [
-            "string",
-            "number",
-            "boolean",
-            "null"
-          ]
-        }
-      },
-      "type": "object"
-    },
-    "spec.EcosystemSecrets": {
-      "additionalProperties": false,
-      "description": "EcosystemSecrets declares how dependency connection details reach the workload.",
-      "properties": {
-        "define": {
-          "additionalProperties": {
-            "$ref": "#/$defs/spec.EcosystemDefine"
-          },
-          "description": "Define writes Secrets the test names, with the app's own keys and\nresolver paths.",
-          "type": [
-            "object",
-            "null"
-          ]
-        },
-        "export": {
-          "anyOf": [
-            {
-              "$ref": "#/$defs/spec.EcosystemExport"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "description": "Export writes the tool's canonical variables (POSTGRES_URL, REDIS_HOST,\n…) for the named tools into one Secret."
-        }
-      },
-      "type": "object"
-    },
-    "spec.Environment": {
-      "additionalProperties": false,
-      "description": "Environment is the first phase of a run: the cluster it executes against and the infrastructure it needs before the jig's own dependencies are installed.",
-      "properties": {
-        "apply": {
-          "anyOf": [
-            {
-              "$ref": "#/$defs/spec.ApplyEntries"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "description": "Apply is an ordered list of manifests to kubectl-apply.\nEach entry is either a plain path string or a {path, wait} struct."
-        },
-        "cluster": {
-          "anyOf": [
-            {
-              "$ref": "#/$defs/spec.Cluster"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "description": "Cluster controls which cluster to use and how it is provisioned."
-        },
-        "ecosystem": {
-          "anyOf": [
-            {
-              "$ref": "#/$defs/spec.Ecosystem"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "description": "Ecosystem is the data services the workload uses (Postgres, MariaDB,\nRabbitMQ, Redis, Kafka) and the Secrets with their connection details,\ninstalled after the images and before apply, helm and wait."
-        },
-        "helm": {
-          "anyOf": [
-            {
-              "$ref": "#/$defs/spec.HelmInstalls"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "description": "Helm is an ordered list of Helm charts to install.\nExecuted as helm upgrade --install."
-        },
-        "images": {
-          "anyOf": [
-            {
-              "$ref": "#/$defs/cluster.Images"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "description": "Images lists container images to build and load into the cluster before\nthe test runs. Kind-only: each image is loaded with `kind load`.\n\nManifests that reference these images must set imagePullPolicy to\nIfNotPresent or Never. A manifest with imagePullPolicy: Always ignores\nthe loaded image and pulls from the registry instead.\n\nThe CLI flag --images narrows this list; it cannot add images the\nschema does not declare. When this list is empty, the CLI flag is the\nonly source — the CI case, where the just-built image is the point."
-        },
-        "wait": {
-          "anyOf": [
-            {
-              "$ref": "#/$defs/spec.Waits"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "description": "Wait blocks until all listed resources exist and satisfy conditions.\nRuns after all apply and helm steps. Use per-entry wait for ordered checks."
-        }
-      },
-      "type": "object"
-    },
-    "spec.Expectation": {
-      "additionalProperties": false,
-      "description": "Expectation is one named assertion block.",
-      "properties": {
-        "after": {
-          "description": "After is the lifecycle event that triggers this expectation.\nValid values: \"setup-complete\", \"cr-applied\", \"cr-deleted\".",
-          "type": [
-            "string",
-            "number",
-            "boolean",
-            "null"
-          ]
-        },
-        "commands": {
-          "anyOf": [
-            {
-              "$ref": "#/$defs/spec.Commands"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "description": "Commands are shell commands checked in the same polling loop as resources."
-        },
-        "env": {
-          "additionalProperties": {
-            "type": [
-              "string",
-              "number",
-              "boolean"
-            ]
-          },
-          "description": "Env declares environment variables available to this expectation.\nOverrides variables declared in the parent E2E spec. ${NAME} in every\nother field of the expectation resolves through it.",
-          "type": [
-            "object",
-            "null"
-          ]
-        },
-        "external": {
-          "anyOf": [
-            {
-              "$ref": "#/$defs/spec.ExternalChecks"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "description": "External makes the calls a Blueprint's external: makes — HTTP,\nPrometheus, Postgres, Redis, Mongo, Kafka — from the machine running the\ntest, and asserts on what they return. The step passes when every call\nsucceeds and its assertions hold."
-        },
-        "finally": {
-          "anyOf": [
-            {
-              "$ref": "#/$defs/spec.Finally"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "description": "Finally declares operations to run after this expectation completes —\nwhether it passed, failed or was skipped — before the next expectation\nruns. It is a post block (see SideEffects): its failures are\nwarnings, never the case's result. Use it to undo what the step changed\nin files or cluster state."
-        },
-        "include": {
-          "description": "Include is a path to a YAML file containing a list of Expectation entries.\nWhen set, the file is loaded and its entries are expanded in place of this entry.\nAll other fields must be empty when include is set.\nRelative paths resolve from the e2e.yaml directory.",
-          "type": [
-            "string",
-            "number",
-            "boolean",
-            "null"
-          ]
-        },
-        "kubectl": {
-          "anyOf": [
-            {
-              "$ref": "#/$defs/spec.Kubectl"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "description": "Kubectl is the structured kubectl DSL block.\nAn alternative to commands: for common kubectl operations — get, logs,\ndescribe, exec, port-forward. Compiles to kubectl invocations internally.\nUse commands: for anything that doesn't fit a subcommand."
-        },
-        "name": {
-          "description": "Name is printed in the results table.",
-          "type": [
-            "string",
-            "number",
-            "boolean",
-            "null"
-          ]
-        },
-        "onFailure": {
-          "anyOf": [
-            {
-              "$ref": "#/$defs/spec.OnFailure"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "description": "OnFailure declares diagnostic operations to run immediately when this\nspecific expectation fails. Runs before moving to the next expectation."
-        },
-        "or": {
-          "anyOf": [
-            {
-              "$ref": "#/$defs/condition.Conditions"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "description": "Or — at least one condition must pass, alongside When if declared..\nFunctions declared in spec.functions are available as\ntemplate expressions: field: '{{ inBusinessHours }}'."
-        },
-        "order": {
-          "description": "Order asserts that the objects' timestamps come in the order listed:\neach later than the one before.",
-          "items": {
-            "$ref": "#/$defs/spec.OrderEntry"
-          },
-          "type": [
-            "array",
-            "null"
-          ]
-        },
-        "resources": {
-          "description": "Resources is a unified list of resource checks across any kind.",
-          "items": {
-            "$ref": "#/$defs/spec.ResourceCheck"
-          },
-          "type": [
-            "array",
-            "null"
-          ]
-        },
-        "retry": {
-          "description": "Retry is the maximum retry count for one expectation.",
-          "type": [
-            "integer",
-            "null"
-          ]
-        },
-        "stays": {
-          "description": "Stays is how long the checks must then go on passing, polled: a\nwindow in which the first failure fails the expectation (\"no\nrestarts for 2m\"). Empty: passing once is enough.",
-          "type": [
-            "string",
-            "number",
-            "boolean",
-            "null"
-          ]
-        },
-        "timeout": {
-          "description": "Timeout is the maximum time to wait for the expectation to pass.",
-          "type": [
-            "string",
-            "number",
-            "boolean",
-            "null"
-          ]
-        },
-        "wait": {
-          "description": "Wait is an optional duration to sleep before the polling loop starts.\nUseful when the previous step needs time to take effect before assertions\nshould begin — e.g. waiting for enough reconcile cycles to accumulate.\nMust be a valid Go duration string (e.g. \"10s\", \"30s\").",
-          "type": [
-            "string",
-            "number",
-            "boolean",
-            "null"
-          ]
-        },
-        "when": {
-          "anyOf": [
-            {
-              "$ref": "#/$defs/condition.Conditions"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "description": "When — all conditions must pass for this expectation to run (AND).\nEmpty means unconditional. Functions declared in spec.functions are available as\ntemplate expressions: field: '{{ inBusinessHours }}'."
-        }
-      },
-      "type": "object"
-    },
-    "spec.Expectations": {
-      "description": "Expectations is a suite's expect list, or an include file's.",
-      "items": {
-        "$ref": "#/$defs/spec.Expectation"
-      },
-      "type": "array"
-    },
     "spec.ExternalAuth": {
       "additionalProperties": false,
       "description": "ExternalAuth is where an external call's bearer token comes from: a Secret or an environment variable, exactly one.",
@@ -3241,6 +2802,17 @@
             "null"
           ]
         },
+        "countLines": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/assert.Patterns"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "CountLines makes the value the number of output lines that match any\nof these patterns, for equals:, min:, max: and the other number checks.\nPlain text works as it is; RE2 symbols (^, $, |) are there when needed."
+        },
         "equals": {
           "description": "Equals — the output is exactly this text.",
           "type": [
@@ -3268,13 +2840,15 @@
           ]
         },
         "expr": {
-          "description": "Expr — an expression that must come out true: ${ … } is CEL, {{ … }}\na template, both with KEL's functions. value is what is asserted on\n(a number, boolean, list or map when it is JSON, else the text) and,\nunder json:, object is the whole document.",
-          "type": [
-            "string",
-            "number",
-            "boolean",
-            "null"
-          ]
+          "anyOf": [
+            {
+              "$ref": "#/$defs/assert.Exprs"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Expr — expressions that must each come out true (one line, or a\nlist): ${ … } is CEL, {{ … }} a template, both with KEL's functions.\nvalue is what is asserted on (a number, boolean, list or map when it\nis JSON, else the text); object is the whole document, when there is\none."
         },
         "greaterThan": {
           "description": "GreaterThan — the output, as a number, is above this one (strict).",
@@ -3552,7 +3126,7 @@
     },
     "spec.Finally": {
       "additionalProperties": false,
-      "description": "Finally declares operations to run after an expectation completes — whether it passed, failed or was skipped — before the next expectation runs.",
+      "description": "Finally declares operations to run after a check completes — whether it passed, failed or was skipped — before the next check runs.",
       "properties": {
         "commands": {
           "anyOf": [
@@ -3606,6 +3180,15 @@
         "createNamespace": {
           "description": "CreateNamespace passes --create-namespace to helm.",
           "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "description": {
+          "description": "Description explains the purpose of the Helm installation.",
+          "type": [
+            "string",
+            "number",
             "boolean",
             "null"
           ]
@@ -3965,13 +3548,15 @@
               ]
             },
             "expr": {
-              "description": "Expr — an expression that must come out true: ${ … } is CEL, {{ … }}\na template, both with KEL's functions. value is what is asserted on\n(a number, boolean, list or map when it is JSON, else the text) and,\nunder json:, object is the whole document.",
-              "type": [
-                "string",
-                "number",
-                "boolean",
-                "null"
-              ]
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/assert.Exprs"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Expr — expressions that must each come out true (one line, or a\nlist): ${ … } is CEL, {{ … }} a template, both with KEL's functions.\nvalue is what is asserted on (a number, boolean, list or map when it\nis JSON, else the text); object is the whole document, when there is\none."
             },
             "file": {
               "description": "File is a path to a manifest file. Relative paths resolve from the\ndirectory of the file that declares the step: an include file's own.\nGenerates: kubectl apply -f \u003cfile\u003e",
@@ -3993,6 +3578,15 @@
             },
             "in": {
               "description": "In — the output is one of a comma-separated list.",
+              "type": [
+                "string",
+                "number",
+                "boolean",
+                "null"
+              ]
+            },
+            "include": {
+              "description": "Include names a file whose entries under the same key replace this\none (see KubectlInclude). It stands alone.",
               "type": [
                 "string",
                 "number",
@@ -4198,13 +3792,15 @@
           ]
         },
         "expr": {
-          "description": "Expr — an expression that must come out true: ${ … } is CEL, {{ … }}\na template, both with KEL's functions. value is what is asserted on\n(a number, boolean, list or map when it is JSON, else the text) and,\nunder json:, object is the whole document.",
-          "type": [
-            "string",
-            "number",
-            "boolean",
-            "null"
-          ]
+          "anyOf": [
+            {
+              "$ref": "#/$defs/assert.Exprs"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Expr — expressions that must each come out true (one line, or a\nlist): ${ … } is CEL, {{ … }} a template, both with KEL's functions.\nvalue is what is asserted on (a number, boolean, list or map when it\nis JSON, else the text); object is the whole document, when there is\none."
         },
         "greaterThan": {
           "description": "GreaterThan — the output, as a number, is above this one (strict).",
@@ -4217,6 +3813,15 @@
         },
         "in": {
           "description": "In — the output is one of a comma-separated list.",
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "null"
+          ]
+        },
+        "include": {
+          "description": "Include names a file whose entries under the same key replace this\none (see KubectlInclude). It stands alone.",
           "type": [
             "string",
             "number",
@@ -4411,6 +4016,17 @@
             "null"
           ]
         },
+        "countLines": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/assert.Patterns"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "CountLines makes the value the number of output lines that match any\nof these patterns, for equals:, min:, max: and the other number checks.\nPlain text works as it is; RE2 symbols (^, $, |) are there when needed."
+        },
         "equals": {
           "description": "Equals — the output is exactly this text.",
           "type": [
@@ -4428,13 +4044,15 @@
           ]
         },
         "expr": {
-          "description": "Expr — an expression that must come out true: ${ … } is CEL, {{ … }}\na template, both with KEL's functions. value is what is asserted on\n(a number, boolean, list or map when it is JSON, else the text) and,\nunder json:, object is the whole document.",
-          "type": [
-            "string",
-            "number",
-            "boolean",
-            "null"
-          ]
+          "anyOf": [
+            {
+              "$ref": "#/$defs/assert.Exprs"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Expr — expressions that must each come out true (one line, or a\nlist): ${ … } is CEL, {{ … }} a template, both with KEL's functions.\nvalue is what is asserted on (a number, boolean, list or map when it\nis JSON, else the text); object is the whole document, when there is\none."
         },
         "greaterThan": {
           "description": "GreaterThan — the output, as a number, is above this one (strict).",
@@ -4447,6 +4065,15 @@
         },
         "in": {
           "description": "In — the output is one of a comma-separated list.",
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "null"
+          ]
+        },
+        "include": {
+          "description": "Include names a file whose entries under the same key replace this\none (see KubectlInclude). It stands alone.",
           "type": [
             "string",
             "number",
@@ -4681,6 +4308,15 @@
                 "null"
               ]
             },
+            "include": {
+              "description": "Include names a file whose entries under the same key replace this\none (see KubectlInclude). It stands alone.",
+              "type": [
+                "string",
+                "number",
+                "boolean",
+                "null"
+              ]
+            },
             "kind": {
               "description": "Kind is the Kubernetes resource kind. Used with name for single-resource deletion.",
               "type": [
@@ -4775,13 +4411,15 @@
           ]
         },
         "expr": {
-          "description": "Expr — an expression that must come out true: ${ … } is CEL, {{ … }}\na template, both with KEL's functions. value is what is asserted on\n(a number, boolean, list or map when it is JSON, else the text) and,\nunder json:, object is the whole document.",
-          "type": [
-            "string",
-            "number",
-            "boolean",
-            "null"
-          ]
+          "anyOf": [
+            {
+              "$ref": "#/$defs/assert.Exprs"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Expr — expressions that must each come out true (one line, or a\nlist): ${ … } is CEL, {{ … }} a template, both with KEL's functions.\nvalue is what is asserted on (a number, boolean, list or map when it\nis JSON, else the text); object is the whole document, when there is\none."
         },
         "greaterThan": {
           "description": "GreaterThan — the output, as a number, is above this one (strict).",
@@ -4794,6 +4432,15 @@
         },
         "in": {
           "description": "In — the output is one of a comma-separated list.",
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "null"
+          ]
+        },
+        "include": {
+          "description": "Include names a file whose entries under the same key replace this\none (see KubectlInclude). It stands alone.",
           "type": [
             "string",
             "number",
@@ -5005,13 +4652,15 @@
           ]
         },
         "expr": {
-          "description": "Expr — an expression that must come out true: ${ … } is CEL, {{ … }}\na template, both with KEL's functions. value is what is asserted on\n(a number, boolean, list or map when it is JSON, else the text) and,\nunder json:, object is the whole document.",
-          "type": [
-            "string",
-            "number",
-            "boolean",
-            "null"
-          ]
+          "anyOf": [
+            {
+              "$ref": "#/$defs/assert.Exprs"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Expr — expressions that must each come out true (one line, or a\nlist): ${ … } is CEL, {{ … }} a template, both with KEL's functions.\nvalue is what is asserted on (a number, boolean, list or map when it\nis JSON, else the text); object is the whole document, when there is\none."
         },
         "greaterThan": {
           "description": "GreaterThan — the output, as a number, is above this one (strict).",
@@ -5024,6 +4673,15 @@
         },
         "in": {
           "description": "In — the output is one of a comma-separated list.",
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "null"
+          ]
+        },
+        "include": {
+          "description": "Include names a file whose entries under the same key replace this\none (see KubectlInclude). It stands alone.",
           "type": [
             "string",
             "number",
@@ -5232,6 +4890,17 @@
             "null"
           ]
         },
+        "countLines": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/assert.Patterns"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "CountLines makes the value the number of output lines that match any\nof these patterns, for equals:, min:, max: and the other number checks.\nPlain text works as it is; RE2 symbols (^, $, |) are there when needed."
+        },
         "equals": {
           "description": "Equals — the output is exactly this text.",
           "type": [
@@ -5249,13 +4918,15 @@
           ]
         },
         "expr": {
-          "description": "Expr — an expression that must come out true: ${ … } is CEL, {{ … }}\na template, both with KEL's functions. value is what is asserted on\n(a number, boolean, list or map when it is JSON, else the text) and,\nunder json:, object is the whole document.",
-          "type": [
-            "string",
-            "number",
-            "boolean",
-            "null"
-          ]
+          "anyOf": [
+            {
+              "$ref": "#/$defs/assert.Exprs"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Expr — expressions that must each come out true (one line, or a\nlist): ${ … } is CEL, {{ … }} a template, both with KEL's functions.\nvalue is what is asserted on (a number, boolean, list or map when it\nis JSON, else the text); object is the whole document, when there is\none."
         },
         "greaterThan": {
           "description": "GreaterThan — the output, as a number, is above this one (strict).",
@@ -5268,6 +4939,15 @@
         },
         "in": {
           "description": "In — the output is one of a comma-separated list.",
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "null"
+          ]
+        },
+        "include": {
+          "description": "Include names a file whose entries under the same key replace this\none (see KubectlInclude). It stands alone.",
           "type": [
             "string",
             "number",
@@ -5491,6 +5171,17 @@
             "null"
           ]
         },
+        "countLines": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/assert.Patterns"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "CountLines makes the value the number of output lines that match any\nof these patterns, for equals:, min:, max: and the other number checks.\nPlain text works as it is; RE2 symbols (^, $, |) are there when needed."
+        },
         "equals": {
           "description": "Equals — the output is exactly this text.",
           "type": [
@@ -5508,13 +5199,15 @@
           ]
         },
         "expr": {
-          "description": "Expr — an expression that must come out true: ${ … } is CEL, {{ … }}\na template, both with KEL's functions. value is what is asserted on\n(a number, boolean, list or map when it is JSON, else the text) and,\nunder json:, object is the whole document.",
-          "type": [
-            "string",
-            "number",
-            "boolean",
-            "null"
-          ]
+          "anyOf": [
+            {
+              "$ref": "#/$defs/assert.Exprs"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Expr — expressions that must each come out true (one line, or a\nlist): ${ … } is CEL, {{ … }} a template, both with KEL's functions.\nvalue is what is asserted on (a number, boolean, list or map when it\nis JSON, else the text); object is the whole document, when there is\none."
         },
         "field": {
           "description": "Field is a jsonpath expression to extract before asserting.\ne.g. .spec.template.spec.containers[0].resources.requests.cpu",
@@ -5545,6 +5238,15 @@
         },
         "in": {
           "description": "In — the output is one of a comma-separated list.",
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "null"
+          ]
+        },
+        "include": {
+          "description": "Include names a file whose entries under the same key replace this\none (see KubectlInclude). It stands alone.",
           "type": [
             "string",
             "number",
@@ -5847,6 +5549,17 @@
             "null"
           ]
         },
+        "countLines": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/assert.Patterns"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "CountLines makes the value the number of output lines that match any\nof these patterns, for equals:, min:, max: and the other number checks.\nPlain text works as it is; RE2 symbols (^, $, |) are there when needed."
+        },
         "equals": {
           "description": "Equals — the output is exactly this text.",
           "type": [
@@ -5864,13 +5577,15 @@
           ]
         },
         "expr": {
-          "description": "Expr — an expression that must come out true: ${ … } is CEL, {{ … }}\na template, both with KEL's functions. value is what is asserted on\n(a number, boolean, list or map when it is JSON, else the text) and,\nunder json:, object is the whole document.",
-          "type": [
-            "string",
-            "number",
-            "boolean",
-            "null"
-          ]
+          "anyOf": [
+            {
+              "$ref": "#/$defs/assert.Exprs"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Expr — expressions that must each come out true (one line, or a\nlist): ${ … } is CEL, {{ … }} a template, both with KEL's functions.\nvalue is what is asserted on (a number, boolean, list or map when it\nis JSON, else the text); object is the whole document, when there is\none."
         },
         "greaterThan": {
           "description": "GreaterThan — the output, as a number, is above this one (strict).",
@@ -5883,6 +5598,15 @@
         },
         "in": {
           "description": "In — the output is one of a comma-separated list.",
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "null"
+          ]
+        },
+        "include": {
+          "description": "Include names a file whose entries under the same key replace this\none (see KubectlInclude). It stands alone.",
           "type": [
             "string",
             "number",
@@ -6079,6 +5803,13 @@
             "null"
           ]
         },
+        "tail": {
+          "description": "Tail keeps only the last N lines of each pod\\'s log, as kubectl logs\n--tail. Empty or 0: the whole log.",
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
         "yq": {
           "description": "YQ selects one value from YAML output with a yq expression (requires format: yaml yq).",
           "type": [
@@ -6107,6 +5838,15 @@
           "properties": {
             "file": {
               "description": "File is a manifest whose objects are all patched, each in the namespace\nit declares. Relative paths resolve from the directory of the file that\ndeclares the step. Mutually exclusive with kind and name.\nGenerates: kubectl patch -f \u003cfile\u003e",
+              "type": [
+                "string",
+                "number",
+                "boolean",
+                "null"
+              ]
+            },
+            "include": {
+              "description": "Include names a file whose entries under the same key replace this\none (see KubectlInclude). It stands alone.",
               "type": [
                 "string",
                 "number",
@@ -6225,6 +5965,17 @@
             "null"
           ]
         },
+        "countLines": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/assert.Patterns"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "CountLines makes the value the number of output lines that match any\nof these patterns, for equals:, min:, max: and the other number checks.\nPlain text works as it is; RE2 symbols (^, $, |) are there when needed."
+        },
         "equals": {
           "description": "Equals — the output is exactly this text.",
           "type": [
@@ -6242,13 +5993,15 @@
           ]
         },
         "expr": {
-          "description": "Expr — an expression that must come out true: ${ … } is CEL, {{ … }}\na template, both with KEL's functions. value is what is asserted on\n(a number, boolean, list or map when it is JSON, else the text) and,\nunder json:, object is the whole document.",
-          "type": [
-            "string",
-            "number",
-            "boolean",
-            "null"
-          ]
+          "anyOf": [
+            {
+              "$ref": "#/$defs/assert.Exprs"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Expr — expressions that must each come out true (one line, or a\nlist): ${ … } is CEL, {{ … }} a template, both with KEL's functions.\nvalue is what is asserted on (a number, boolean, list or map when it\nis JSON, else the text); object is the whole document, when there is\none."
         },
         "greaterThan": {
           "description": "GreaterThan — the output, as a number, is above this one (strict).",
@@ -6275,6 +6028,15 @@
         },
         "in": {
           "description": "In — the output is one of a comma-separated list.",
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "null"
+          ]
+        },
+        "include": {
+          "description": "Include names a file whose entries under the same key replace this\none (see KubectlInclude). It stands alone.",
           "type": [
             "string",
             "number",
@@ -6510,6 +6272,15 @@
       "additionalProperties": false,
       "description": "KubectlRestart triggers a rollout restart of a Deployment, StatefulSet, or DaemonSet.",
       "properties": {
+        "include": {
+          "description": "Include names a file whose entries under the same key replace this\none (see KubectlInclude). It stands alone.",
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "null"
+          ]
+        },
         "kind": {
           "description": "Kind is the resource kind: Deployment, StatefulSet, or DaemonSet.",
           "type": [
@@ -6551,6 +6322,15 @@
       "additionalProperties": false,
       "description": "KubectlScale sets the replica count on a Deployment, StatefulSet, or ReplicaSet.",
       "properties": {
+        "include": {
+          "description": "Include names a file whose entries under the same key replace this\none (see KubectlInclude). It stands alone.",
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "null"
+          ]
+        },
         "kind": {
           "description": "Kind is the resource kind: Deployment, StatefulSet, or ReplicaSet.",
           "type": [
@@ -6652,13 +6432,15 @@
           ]
         },
         "expr": {
-          "description": "Expr — an expression that must come out true: ${ … } is CEL, {{ … }}\na template, both with KEL's functions. value is what is asserted on\n(a number, boolean, list or map when it is JSON, else the text) and,\nunder json:, object is the whole document.",
-          "type": [
-            "string",
-            "number",
-            "boolean",
-            "null"
-          ]
+          "anyOf": [
+            {
+              "$ref": "#/$defs/assert.Exprs"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Expr — expressions that must each come out true (one line, or a\nlist): ${ … } is CEL, {{ … }} a template, both with KEL's functions.\nvalue is what is asserted on (a number, boolean, list or map when it\nis JSON, else the text); object is the whole document, when there is\none."
         },
         "greaterThan": {
           "description": "GreaterThan — the output, as a number, is above this one (strict).",
@@ -6671,6 +6453,15 @@
         },
         "in": {
           "description": "In — the output is one of a comma-separated list.",
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "null"
+          ]
+        },
+        "include": {
+          "description": "Include names a file whose entries under the same key replace this\none (see KubectlInclude). It stands alone.",
           "type": [
             "string",
             "number",
@@ -6834,7 +6625,7 @@
     },
     "spec.OnFailure": {
       "additionalProperties": false,
-      "description": "OnFailure declares operations to run when an expectation fails.",
+      "description": "OnFailure declares operations to run when a check fails.",
       "properties": {
         "commands": {
           "anyOf": [
@@ -6870,7 +6661,7 @@
           "description": "Kubectl — the same block as a step's: writes (apply, patch, restart,\nscale, delete), then reads (get, logs, describe, …)."
         },
         "stop": {
-          "description": "Stop halts the run after the diagnostics for this failure. At spec\nlevel it applies to any expectation that fails; at expectation level it\napplies only to that one. The failure is still recorded and reported;\nStop only decides whether later expectations run.",
+          "description": "Stop halts the run after the diagnostics for this failure. At spec\nlevel it applies to any check that fails; at check level it\napplies only to that one. The failure is still recorded and reported;\nStop only decides whether later checks run.",
           "type": [
             "boolean",
             "null"
@@ -6919,6 +6710,30 @@
       },
       "type": "object"
     },
+    "spec.Paths": {
+      "anyOf": [
+        {
+          "description": "Path to a manifest",
+          "type": [
+            "string",
+            "number",
+            "boolean"
+          ]
+        },
+        {
+          "description": "Paths are manifest paths: written as one path or a list.",
+          "items": {
+            "type": [
+              "string",
+              "number",
+              "boolean"
+            ]
+          },
+          "type": "array"
+        }
+      ],
+      "description": "Paths are manifest paths: written as one path or a list."
+    },
     "spec.ResourceCheck": {
       "additionalProperties": false,
       "description": "ResourceCheck asserts the state of any Kubernetes resource.",
@@ -6966,6 +6781,46 @@
         }
       },
       "type": "object"
+    },
+    "spec.Restart": {
+      "additionalProperties": false,
+      "description": "Restart is a workload to roll out.",
+      "properties": {
+        "kind": {
+          "description": "Kind is Deployment, StatefulSet or DaemonSet.",
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "null"
+          ]
+        },
+        "name": {
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "null"
+          ]
+        },
+        "namespace": {
+          "description": "Namespace defaults to \"default\".",
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "null"
+          ]
+        }
+      },
+      "type": "object"
+    },
+    "spec.Restarts": {
+      "description": "Restarts are workloads to roll out.",
+      "items": {
+        "$ref": "#/$defs/spec.Restart"
+      },
+      "type": "array"
     },
     "spec.SecretRef": {
       "additionalProperties": false,
@@ -7018,6 +6873,102 @@
         }
       },
       "type": "object"
+    },
+    "spec.Step": {
+      "additionalProperties": false,
+      "description": "Step is one step: exactly one action, then its waits and restarts.",
+      "properties": {
+        "apply": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/spec.ApplyEntries"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Apply server-side applies manifests, in order: a path, a list of\npaths, or entries with their own waits."
+        },
+        "commands": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/spec.Commands"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Commands run in order; a non-zero exit fails the step."
+        },
+        "delete": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/spec.Paths"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Delete deletes what manifests declare: a path or a list of paths. It\ndoesn't wait for finalizers; the checks after the step wait for\nwhat the deletion brings about."
+        },
+        "helm": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/spec.HelmInstall"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Helm runs helm upgrade --install: a first run installs, a later one\nupgrades."
+        },
+        "keep": {
+          "description": "Keep leaves what the step applied, and the Helm release it installed,\nfor the imports after this test when it runs as an import on its\nparent's cluster: later imports upgrade the release, and the parent\nremoves it all after its last import. Run on its own, the test tears\nthe step down as usual. Default false: an import undoes everything it\ndid.",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "name": {
+          "description": "Name is how checks refer to the step (after: \u003cname\u003e).",
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "null"
+          ]
+        },
+        "restart": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/spec.Restarts"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Restart rolls out workloads after the action and waits for the\nrollout: for a workload reading a ConfigMap or Secret the step changed,\nwhich neither apply nor helm upgrade restarts."
+        },
+        "wait": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/spec.Waits"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Wait waits for resources after the action."
+        }
+      },
+      "type": "object"
+    },
+    "spec.Steps": {
+      "description": "Steps are steps, run in order.",
+      "items": {
+        "$ref": "#/$defs/spec.Step"
+      },
+      "type": "array"
     },
     "spec.Wait": {
       "additionalProperties": false,
@@ -7075,6 +7026,77 @@
         "$ref": "#/$defs/spec.Wait"
       },
       "type": "array"
+    },
+    "structured.DependsOnCondition": {
+      "anyOf": [
+        {
+          "description": "started or healthy",
+          "type": [
+            "string",
+            "number",
+            "boolean"
+          ]
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "condition": {
+              "type": [
+                "string",
+                "number",
+                "boolean",
+                "null"
+              ]
+            }
+          },
+          "type": "object"
+        }
+      ]
+    },
+    "structured.DependsOnMap": {
+      "anyOf": [
+        {
+          "items": {
+            "description": "A name; waited for until it has started",
+            "type": [
+              "string",
+              "number",
+              "boolean"
+            ]
+          },
+          "type": "array"
+        },
+        {
+          "additionalProperties": {
+            "anyOf": [
+              {
+                "description": "The condition: started or healthy (where it is used says which apply)",
+                "type": [
+                  "string",
+                  "number",
+                  "boolean"
+                ]
+              },
+              {
+                "additionalProperties": false,
+                "properties": {
+                  "condition": {
+                    "description": "started or healthy",
+                    "type": [
+                      "string",
+                      "number",
+                      "boolean",
+                      "null"
+                    ]
+                  }
+                },
+                "type": "object"
+              }
+            ]
+          },
+          "type": "object"
+        }
+      ]
     },
     "structured.ForEach": {
       "additionalProperties": false,

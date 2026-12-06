@@ -3,6 +3,7 @@ package e2e
 import (
 	"context"
 	"path/filepath"
+	"reflect"
 	"testing"
 
 	"github.com/intentd/jig"
@@ -28,7 +29,7 @@ metadata:
   name: plain
 spec:
   cr: cr.yaml
-  expect:
+  checks:
     - name: setup
       commands:
         - run: "true"
@@ -51,14 +52,14 @@ spec:
 		t.Fatal(err)
 	}
 	var names []string
-	for _, st := range s.Prepare {
+	for _, st := range s.Steps {
 		names = append(names, st.Name)
 	}
 	if len(names) != 2 || names[0] != "cr" || names[1] != "cr-deleted" {
 		t.Fatalf("steps = %v, want [cr cr-deleted]", names)
 	}
-	want := map[string]jig.After{"setup": jig.AfterEnvironment, "applied": "cr", "deleted": "cr-deleted"}
-	for _, x := range s.Expect {
+	want := map[string]jig.After{"setup": jig.AfterStart, "applied": "cr", "deleted": "cr-deleted"}
+	for _, x := range s.Checks {
 		if x.After != want[x.Name] {
 			t.Errorf("%s: after = %q, want %q", x.Name, x.After, want[x.Name])
 		}
@@ -70,10 +71,9 @@ func TestRunFromFile_PlainJigTest(t *testing.T) {
 	dir := t.TempDir()
 	marker := filepath.Join(dir, "ran")
 	path := write(t, dir, "jig.yaml", `name: plain-jig
-environment:
-  cluster:
-    provider: none
-expect:
+cluster:
+  provider: none
+checks:
   - name: runs
     timeout: 5s
     commands:
@@ -101,9 +101,9 @@ func TestMap_NoDevServerWithoutBlueprint(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, st := range s.Prepare {
+	for _, st := range s.Steps {
 		if st.Name == stepDevServer {
-			t.Fatalf("the aggregator got a %s step: %+v", stepDevServer, s.Prepare)
+			t.Fatalf("the aggregator got a %s step: %+v", stepDevServer, s.Steps)
 		}
 	}
 }
@@ -120,7 +120,7 @@ metadata:
   name: order
 spec:
   cr: cr.yaml
-  expect:
+  checks:
     - name: before
       commands: [{run: "true"}]
     - name: applied
@@ -146,19 +146,19 @@ spec:
 		t.Fatal(err)
 	}
 	want := map[string]jig.After{
-		"before": jig.AfterEnvironment, "applied": "cr", "still applied": "cr",
+		"before": jig.AfterStart, "applied": "cr", "still applied": "cr",
 		"setup again": "cr", "deleted": "cr-deleted", "after deleted": "cr-deleted",
 	}
-	for _, x := range s.Expect {
+	for _, x := range s.Checks {
 		if x.After != want[x.Name] {
 			t.Errorf("%s: after = %q, want %q", x.Name, x.After, want[x.Name])
 		}
 	}
 }
 
-// prepare's apply and helm expand their includes through jig's types, each
-// path resolved from the file that holds it, before they become steps.
-func TestMap_PrepareIncludes(t *testing.T) {
+// A step's apply and helm expand their includes through jig's types, each
+// path resolved from the file that holds it.
+func TestMap_StepIncludes(t *testing.T) {
 	dir := t.TempDir()
 	write(t, dir, "include/helm/cert-manager.yaml", "helm:\n  - { repo: https://charts.jetstack.io, chart: cert-manager, valueFiles: [./values.yaml] }\n")
 	write(t, dir, "include/setup.yaml", "apply:\n  - ./namespaces.yaml\n")
@@ -167,12 +167,14 @@ kind: E2E
 metadata:
   name: includes
 spec:
-  prepare:
-    apply:
-      - include: ./include/setup.yaml
-    helm:
-      - include: ./include/helm/cert-manager.yaml
-  expect:
+  steps:
+    - name: install
+      apply:
+        - include: ./include/setup.yaml
+    - name: cert-manager
+      helm:
+        include: ./include/helm/cert-manager.yaml
+  checks:
     - name: e
       commands: [{run: "true"}]
 `)
@@ -185,15 +187,31 @@ spec:
 		t.Fatal(err)
 	}
 	steps := map[string]jig.Step{}
-	for _, st := range s.Prepare {
+	for _, st := range s.Steps {
 		steps[st.Name] = st
 	}
-	apply := steps["prepare-apply"].Apply
+	apply := steps["install"].Apply
 	if len(apply) != 1 || apply[0].Path != filepath.Join(dir, "include", "namespaces.yaml") {
-		t.Fatalf("prepare-apply: %+v", apply)
+		t.Fatalf("install: %+v", apply)
 	}
-	helm := steps["prepare-helm-1"].Helm
+	helm := steps["cert-manager"].Helm
 	if helm == nil || helm.Chart != "cert-manager" || helm.ValueFiles[0] != filepath.Join(dir, "include", "helm", "values.yaml") {
-		t.Fatalf("prepare-helm-1: %+v", helm)
+		t.Fatalf("cert-manager: %+v", helm)
+	}
+}
+
+// --set keys nest at their dots, as helm --set nests them: the chart's
+// values go to Helm as a values file.
+func TestSetValues_NestsAtTheDots(t *testing.T) {
+	got, err := setValues([]string{"--set", "image.tag=dev", "--set=image.pullPolicy=Never", "--set", "replicas=2"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := map[string]interface{}{
+		"image":    map[string]interface{}{"tag": "dev", "pullPolicy": "Never"},
+		"replicas": "2",
+	}
+	if !reflect.DeepEqual(got, want) {
+		t.Errorf("setValues = %v, want %v", got, want)
 	}
 }

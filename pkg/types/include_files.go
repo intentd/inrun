@@ -159,7 +159,7 @@ var IncludeSchemas = map[string]any{
 	"include/simulate-ops-rule.json": SimulateOpsRuleInclude{},
 	"include/e2e-expect.json":        E2EExpectInclude{},
 	"include/e2e-external.json":      E2EExternalInclude{},
-	"include/e2e-images.json":        E2EImagesInclude{},
+	"include/e2e-services.json":      E2EServicesInclude{},
 	"include/e2e-apply.json":         E2EApplyInclude{},
 	"include/e2e-helm.json":          E2EHelmInclude{},
 }

@@ -1,5 +1,5 @@
 # yaml-language-server: $schema=https://inrun.dev/schema/v1/include/e2e-expect.json
-expect:
+checks:
   - name: Service list shows apifixture target
     after: cr-applied
     timeout: 30s
@@ -41,7 +41,7 @@ expect:
           headers:
             Authorization: "Bearer ${FIXTURE_CONSOLE_TOKEN}"
           assert:
-            contains: "unknown target"
+            contains: "target not found"
 
   - name: Schema endpoint rejects unauthenticated request
     after: cr-applied

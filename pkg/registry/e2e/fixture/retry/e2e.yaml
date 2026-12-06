@@ -10,13 +10,12 @@ metadata:
     finally deletes it so the next run starts clean.
 
 spec:
-  environment:
-    cluster:
-      provider: none
+  cluster:
+    provider: none
   env:
     SPEC_TOKEN: from-spec
 
-  expect:
+  checks:
     - name: passes first attempt
       timeout: 5s
       commands:

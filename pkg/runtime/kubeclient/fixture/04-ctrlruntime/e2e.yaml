@@ -15,7 +15,7 @@ spec:
   crd: ./crd-webapp.yaml
   cr: ./cr-webapp.yaml
 
-  expect:
+  checks:
     - name: Deployment created and ready
       after: cr-applied
       timeout: 90s

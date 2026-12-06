@@ -17,7 +17,7 @@ spec:
   valuesFiles:
     - ./values.yaml
 
-  expect:
+  checks:
     - include: ./include/01-resources.yaml
     - include: ./include/02-cleanup.yaml
 

@@ -12,7 +12,7 @@ spec:
   crd: ./crd.yaml
   cr: ./e2e-cr.yaml
 
-  expect:
+  checks:
     - include: ./include/01-kafka-deploy.yaml
     - include: ./include/02-assertions.yaml
     - include: ./include/03-cleanup.yaml

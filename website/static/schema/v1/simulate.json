@@ -457,7 +457,7 @@
             "ecosystem": {
               "anyOf": [
                 {
-                  "$ref": "#/$defs/spec.Ecosystem"
+                  "$ref": "#/$defs/data.Spec"
                 },
                 {
                   "type": "null"
@@ -728,13 +728,15 @@
           ]
         },
         "expr": {
-          "description": "Expr — an expression that must come out true: ${ … } is CEL, {{ … }}\na template, both with KEL's functions. value is what is asserted on\n(a number, boolean, list or map when it is JSON, else the text) and,\nunder json:, object is the whole document.",
-          "type": [
-            "string",
-            "number",
-            "boolean",
-            "null"
-          ]
+          "anyOf": [
+            {
+              "$ref": "#/$defs/assert.Exprs"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Expr — expressions that must each come out true (one line, or a\nlist): ${ … } is CEL, {{ … }} a template, both with KEL's functions.\nvalue is what is asserted on (a number, boolean, list or map when it\nis JSON, else the text); object is the whole document, when there is\none."
         },
         "greaterThan": {
           "description": "GreaterThan — the output, as a number, is above this one (strict).",
@@ -1166,13 +1168,15 @@
           ]
         },
         "expr": {
-          "description": "Expr — an expression that must come out true: ${ … } is CEL, {{ … }}\na template, both with KEL's functions. value is what is asserted on\n(a number, boolean, list or map when it is JSON, else the text) and,\nunder json:, object is the whole document.",
-          "type": [
-            "string",
-            "number",
-            "boolean",
-            "null"
-          ]
+          "anyOf": [
+            {
+              "$ref": "#/$defs/assert.Exprs"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Expr — expressions that must each come out true (one line, or a\nlist): ${ … } is CEL, {{ … }} a template, both with KEL's functions.\nvalue is what is asserted on (a number, boolean, list or map when it\nis JSON, else the text); object is the whole document, when there is\none."
         },
         "greaterThan": {
           "description": "GreaterThan — the output, as a number, is above this one (strict).",
@@ -1339,6 +1343,27 @@
       },
       "type": "object"
     },
+    "assert.Exprs": {
+      "oneOf": [
+        {
+          "type": [
+            "string",
+            "number",
+            "boolean"
+          ]
+        },
+        {
+          "items": {
+            "type": [
+              "string",
+              "number",
+              "boolean"
+            ]
+          },
+          "type": "array"
+        }
+      ]
+    },
     "assert.JSONAssertion": {
       "additionalProperties": false,
       "description": "JSONAssertion asserts on one value in a JSON document.",
@@ -1387,13 +1412,15 @@
           ]
         },
         "expr": {
-          "description": "Expr — an expression that must come out true: ${ … } is CEL, {{ … }}\na template, both with KEL's functions. value is what is asserted on\n(a number, boolean, list or map when it is JSON, else the text) and,\nunder json:, object is the whole document.",
-          "type": [
-            "string",
-            "number",
-            "boolean",
-            "null"
-          ]
+          "anyOf": [
+            {
+              "$ref": "#/$defs/assert.Exprs"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Expr — expressions that must each come out true (one line, or a\nlist): ${ … } is CEL, {{ … }} a template, both with KEL's functions.\nvalue is what is asserted on (a number, boolean, list or map when it\nis JSON, else the text); object is the whole document, when there is\none."
         },
         "greaterThan": {
           "description": "GreaterThan — the output, as a number, is above this one (strict).",
@@ -1585,13 +1612,15 @@
           ]
         },
         "expr": {
-          "description": "Expr — an expression that must come out true: ${ … } is CEL, {{ … }}\na template, both with KEL's functions. value is what is asserted on\n(a number, boolean, list or map when it is JSON, else the text) and,\nunder json:, object is the whole document.",
-          "type": [
-            "string",
-            "number",
-            "boolean",
-            "null"
-          ]
+          "anyOf": [
+            {
+              "$ref": "#/$defs/assert.Exprs"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Expr — expressions that must each come out true (one line, or a\nlist): ${ … } is CEL, {{ … }} a template, both with KEL's functions.\nvalue is what is asserted on (a number, boolean, list or map when it\nis JSON, else the text); object is the whole document, when there is\none."
         },
         "greaterThan": {
           "description": "GreaterThan — the output, as a number, is above this one (strict).",
@@ -1810,6 +1839,453 @@
       },
       "type": "object"
     },
+    "data.DefineSpec": {
+      "additionalProperties": false,
+      "properties": {
+        "keys": {
+          "additionalProperties": {
+            "type": [
+              "string",
+              "number",
+              "boolean"
+            ]
+          },
+          "type": [
+            "object",
+            "null"
+          ]
+        },
+        "namespace": {
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "null"
+          ]
+        }
+      },
+      "type": "object"
+    },
+    "data.ExportSpec": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "null"
+          ]
+        },
+        "namespace": {
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "null"
+          ]
+        },
+        "tools": {
+          "items": {
+            "type": [
+              "string",
+              "number",
+              "boolean"
+            ]
+          },
+          "type": [
+            "array",
+            "null"
+          ]
+        }
+      },
+      "type": "object"
+    },
+    "data.KafkaSpec": {
+      "additionalProperties": false,
+      "properties": {
+        "database": {
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "null"
+          ]
+        },
+        "namespace": {
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "null"
+          ]
+        },
+        "password": {
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "null"
+          ]
+        },
+        "replicas": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "storage": {
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "null"
+          ]
+        },
+        "topics": {
+          "items": {
+            "type": [
+              "string",
+              "number",
+              "boolean"
+            ]
+          },
+          "type": [
+            "array",
+            "null"
+          ]
+        },
+        "user": {
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "null"
+          ]
+        }
+      },
+      "type": "object"
+    },
+    "data.MariadbSpec": {
+      "additionalProperties": false,
+      "properties": {
+        "database": {
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "null"
+          ]
+        },
+        "namespace": {
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "null"
+          ]
+        },
+        "password": {
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "null"
+          ]
+        },
+        "replicas": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "storage": {
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "null"
+          ]
+        },
+        "user": {
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "null"
+          ]
+        }
+      },
+      "type": "object"
+    },
+    "data.PostgresSpec": {
+      "additionalProperties": false,
+      "properties": {
+        "database": {
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "null"
+          ]
+        },
+        "namespace": {
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "null"
+          ]
+        },
+        "password": {
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "null"
+          ]
+        },
+        "replicas": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "storage": {
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "null"
+          ]
+        },
+        "user": {
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "null"
+          ]
+        }
+      },
+      "type": "object"
+    },
+    "data.RabbitmqSpec": {
+      "additionalProperties": false,
+      "properties": {
+        "database": {
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "null"
+          ]
+        },
+        "namespace": {
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "null"
+          ]
+        },
+        "password": {
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "null"
+          ]
+        },
+        "replicas": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "storage": {
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "null"
+          ]
+        },
+        "user": {
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "null"
+          ]
+        },
+        "vhosts": {
+          "items": {
+            "type": [
+              "string",
+              "number",
+              "boolean"
+            ]
+          },
+          "type": [
+            "array",
+            "null"
+          ]
+        }
+      },
+      "type": "object"
+    },
+    "data.RedisSpec": {
+      "additionalProperties": false,
+      "properties": {
+        "database": {
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "null"
+          ]
+        },
+        "namespace": {
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "null"
+          ]
+        },
+        "password": {
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "null"
+          ]
+        },
+        "replicas": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "storage": {
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "null"
+          ]
+        },
+        "user": {
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "null"
+          ]
+        }
+      },
+      "type": "object"
+    },
+    "data.SecretsSpec": {
+      "additionalProperties": false,
+      "properties": {
+        "define": {
+          "additionalProperties": {
+            "$ref": "#/$defs/data.DefineSpec"
+          },
+          "type": [
+            "object",
+            "null"
+          ]
+        },
+        "export": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/data.ExportSpec"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "type": "object"
+    },
+    "data.Spec": {
+      "additionalProperties": false,
+      "properties": {
+        "kafka": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/data.KafkaSpec"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "mariadb": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/data.MariadbSpec"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "namespace": {
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "null"
+          ]
+        },
+        "postgres": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/data.PostgresSpec"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "rabbitmq": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/data.RabbitmqSpec"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "redis": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/data.RedisSpec"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "secrets": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/data.SecretsSpec"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "type": "object"
+    },
     "duration.Duration": {
       "description": "A duration: Go units (15s, 2m, 1h) or d, w, mo, y",
       "type": [
@@ -1852,6 +2328,15 @@
           "additionalProperties": false,
           "description": "ApplyEntry is a single manifest to kubectl-apply during setup.",
           "properties": {
+            "description": {
+              "description": "Description explains the purpose of the applied resources.",
+              "type": [
+                "string",
+                "number",
+                "boolean",
+                "null"
+              ]
+            },
             "include": {
               "description": "Include names a file whose apply entries replace this one, their\npaths resolved from that file. It stands alone.",
               "type": [
@@ -1887,504 +2372,6 @@
       ],
       "description": "ApplyEntry is a single manifest to kubectl-apply during setup."
     },
-    "spec.Ecosystem": {
-      "additionalProperties": false,
-      "description": "Ecosystem declares the data services a run needs and the Secrets that carry their connection details to the workload.",
-      "properties": {
-        "kafka": {
-          "anyOf": [
-            {
-              "$ref": "#/$defs/spec.EcosystemKafka"
-            },
-            {
-              "type": "null"
-            }
-          ]
-        },
-        "mariadb": {
-          "anyOf": [
-            {
-              "$ref": "#/$defs/spec.EcosystemMariadb"
-            },
-            {
-              "type": "null"
-            }
-          ]
-        },
-        "namespace": {
-          "description": "Namespace is where the instances live. Default: \"data\".",
-          "type": [
-            "string",
-            "number",
-            "boolean",
-            "null"
-          ]
-        },
-        "postgres": {
-          "anyOf": [
-            {
-              "$ref": "#/$defs/spec.EcosystemPostgres"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "description": "Postgres, MariaDB (MySQL protocol), RabbitMQ, Redis and Kafka declare\nthe services. Each is optional; only what is declared is installed."
-        },
-        "rabbitmq": {
-          "anyOf": [
-            {
-              "$ref": "#/$defs/spec.EcosystemRabbitmq"
-            },
-            {
-              "type": "null"
-            }
-          ]
-        },
-        "redis": {
-          "anyOf": [
-            {
-              "$ref": "#/$defs/spec.EcosystemRedis"
-            },
-            {
-              "type": "null"
-            }
-          ]
-        },
-        "secrets": {
-          "anyOf": [
-            {
-              "$ref": "#/$defs/spec.EcosystemSecrets"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "description": "Secrets declares how the resolved connection details reach the\nworkload: export writes the tool's canonical variables, define writes\nSecrets the test names with the app's own keys."
-        }
-      },
-      "type": "object"
-    },
-    "spec.EcosystemDefine": {
-      "additionalProperties": false,
-      "description": "EcosystemDefine is a Secret the test names.",
-      "properties": {
-        "keys": {
-          "additionalProperties": {
-            "type": [
-              "string",
-              "number",
-              "boolean"
-            ]
-          },
-          "description": "Keys maps the app's variable names to connection details, each\ntool.field:\n\n\tkeys:\n\t  DATABASE_URL: postgres.url\n\t  KAFKA_BOOTSTRAP: kafka.bootstrap",
-          "type": [
-            "object",
-            "null"
-          ]
-        },
-        "namespace": {
-          "description": "Namespace is the Secret namespace. Default: \"default\".",
-          "type": [
-            "string",
-            "number",
-            "boolean",
-            "null"
-          ]
-        }
-      },
-      "type": "object"
-    },
-    "spec.EcosystemExport": {
-      "additionalProperties": false,
-      "description": "EcosystemExport writes the canonical variables for the named tools.",
-      "properties": {
-        "name": {
-          "description": "Name is the Secret name. Default: \"ecosystem\".",
-          "type": [
-            "string",
-            "number",
-            "boolean",
-            "null"
-          ]
-        },
-        "namespace": {
-          "description": "Namespace is the Secret namespace. Default: \"default\".",
-          "type": [
-            "string",
-            "number",
-            "boolean",
-            "null"
-          ]
-        },
-        "tools": {
-          "description": "Tools names the dependencies to export. Omitted: all declared.",
-          "items": {
-            "type": [
-              "string",
-              "number",
-              "boolean"
-            ]
-          },
-          "type": [
-            "array",
-            "null"
-          ]
-        }
-      },
-      "type": "object"
-    },
-    "spec.EcosystemKafka": {
-      "additionalProperties": false,
-      "description": "EcosystemKafka declares a Kafka instance.",
-      "properties": {
-        "database": {
-          "description": "Database is the user's database. Default: \"app\".",
-          "type": [
-            "string",
-            "number",
-            "boolean",
-            "null"
-          ]
-        },
-        "namespace": {
-          "description": "Namespace for this instance. Default: the ecosystem's namespace.",
-          "type": [
-            "string",
-            "number",
-            "boolean",
-            "null"
-          ]
-        },
-        "password": {
-          "description": "Password is the user's (or Redis's) password. Default: generated per\nrun.",
-          "type": [
-            "string",
-            "number",
-            "boolean",
-            "null"
-          ]
-        },
-        "replicas": {
-          "description": "Replicas is the replica count. Default: 1.",
-          "type": [
-            "integer",
-            "null"
-          ]
-        },
-        "storage": {
-          "description": "Storage is the volume size. Default: \"1Gi\".",
-          "type": [
-            "string",
-            "number",
-            "boolean",
-            "null"
-          ]
-        },
-        "topics": {
-          "description": "Topics lists the topics to create.",
-          "items": {
-            "type": [
-              "string",
-              "number",
-              "boolean"
-            ]
-          },
-          "type": [
-            "array",
-            "null"
-          ]
-        },
-        "user": {
-          "description": "User is the application user (a login role for Postgres). Default: \"app\".",
-          "type": [
-            "string",
-            "number",
-            "boolean",
-            "null"
-          ]
-        }
-      },
-      "type": "object"
-    },
-    "spec.EcosystemMariadb": {
-      "additionalProperties": false,
-      "description": "EcosystemMariadb declares a MariaDB instance; it speaks the MySQL protocol.",
-      "properties": {
-        "database": {
-          "description": "Database is the user's database. Default: \"app\".",
-          "type": [
-            "string",
-            "number",
-            "boolean",
-            "null"
-          ]
-        },
-        "namespace": {
-          "description": "Namespace for this instance. Default: the ecosystem's namespace.",
-          "type": [
-            "string",
-            "number",
-            "boolean",
-            "null"
-          ]
-        },
-        "password": {
-          "description": "Password is the user's (or Redis's) password. Default: generated per\nrun.",
-          "type": [
-            "string",
-            "number",
-            "boolean",
-            "null"
-          ]
-        },
-        "replicas": {
-          "description": "Replicas is the replica count. Default: 1.",
-          "type": [
-            "integer",
-            "null"
-          ]
-        },
-        "storage": {
-          "description": "Storage is the volume size. Default: \"1Gi\".",
-          "type": [
-            "string",
-            "number",
-            "boolean",
-            "null"
-          ]
-        },
-        "user": {
-          "description": "User is the application user (a login role for Postgres). Default: \"app\".",
-          "type": [
-            "string",
-            "number",
-            "boolean",
-            "null"
-          ]
-        }
-      },
-      "type": "object"
-    },
-    "spec.EcosystemPostgres": {
-      "additionalProperties": false,
-      "description": "EcosystemPostgres declares a Postgres instance.",
-      "properties": {
-        "database": {
-          "description": "Database is the user's database. Default: \"app\".",
-          "type": [
-            "string",
-            "number",
-            "boolean",
-            "null"
-          ]
-        },
-        "namespace": {
-          "description": "Namespace for this instance. Default: the ecosystem's namespace.",
-          "type": [
-            "string",
-            "number",
-            "boolean",
-            "null"
-          ]
-        },
-        "password": {
-          "description": "Password is the user's (or Redis's) password. Default: generated per\nrun.",
-          "type": [
-            "string",
-            "number",
-            "boolean",
-            "null"
-          ]
-        },
-        "replicas": {
-          "description": "Replicas is the replica count. Default: 1.",
-          "type": [
-            "integer",
-            "null"
-          ]
-        },
-        "storage": {
-          "description": "Storage is the volume size. Default: \"1Gi\".",
-          "type": [
-            "string",
-            "number",
-            "boolean",
-            "null"
-          ]
-        },
-        "user": {
-          "description": "User is the application user (a login role for Postgres). Default: \"app\".",
-          "type": [
-            "string",
-            "number",
-            "boolean",
-            "null"
-          ]
-        }
-      },
-      "type": "object"
-    },
-    "spec.EcosystemRabbitmq": {
-      "additionalProperties": false,
-      "description": "EcosystemRabbitmq declares a RabbitMQ instance.",
-      "properties": {
-        "database": {
-          "description": "Database is the user's database. Default: \"app\".",
-          "type": [
-            "string",
-            "number",
-            "boolean",
-            "null"
-          ]
-        },
-        "namespace": {
-          "description": "Namespace for this instance. Default: the ecosystem's namespace.",
-          "type": [
-            "string",
-            "number",
-            "boolean",
-            "null"
-          ]
-        },
-        "password": {
-          "description": "Password is the user's (or Redis's) password. Default: generated per\nrun.",
-          "type": [
-            "string",
-            "number",
-            "boolean",
-            "null"
-          ]
-        },
-        "replicas": {
-          "description": "Replicas is the replica count. Default: 1.",
-          "type": [
-            "integer",
-            "null"
-          ]
-        },
-        "storage": {
-          "description": "Storage is the volume size. Default: \"1Gi\".",
-          "type": [
-            "string",
-            "number",
-            "boolean",
-            "null"
-          ]
-        },
-        "user": {
-          "description": "User is the application user (a login role for Postgres). Default: \"app\".",
-          "type": [
-            "string",
-            "number",
-            "boolean",
-            "null"
-          ]
-        },
-        "vhosts": {
-          "description": "Vhosts lists the vhosts to create, the user with full permissions on\neach. Default: [app].",
-          "items": {
-            "type": [
-              "string",
-              "number",
-              "boolean"
-            ]
-          },
-          "type": [
-            "array",
-            "null"
-          ]
-        }
-      },
-      "type": "object"
-    },
-    "spec.EcosystemRedis": {
-      "additionalProperties": false,
-      "description": "EcosystemRedis declares a Redis instance.",
-      "properties": {
-        "database": {
-          "description": "Database is the user's database. Default: \"app\".",
-          "type": [
-            "string",
-            "number",
-            "boolean",
-            "null"
-          ]
-        },
-        "namespace": {
-          "description": "Namespace for this instance. Default: the ecosystem's namespace.",
-          "type": [
-            "string",
-            "number",
-            "boolean",
-            "null"
-          ]
-        },
-        "password": {
-          "description": "Password is the user's (or Redis's) password. Default: generated per\nrun.",
-          "type": [
-            "string",
-            "number",
-            "boolean",
-            "null"
-          ]
-        },
-        "replicas": {
-          "description": "Replicas is the replica count. Default: 1.",
-          "type": [
-            "integer",
-            "null"
-          ]
-        },
-        "storage": {
-          "description": "Storage is the volume size. Default: \"1Gi\".",
-          "type": [
-            "string",
-            "number",
-            "boolean",
-            "null"
-          ]
-        },
-        "user": {
-          "description": "User is the application user (a login role for Postgres). Default: \"app\".",
-          "type": [
-            "string",
-            "number",
-            "boolean",
-            "null"
-          ]
-        }
-      },
-      "type": "object"
-    },
-    "spec.EcosystemSecrets": {
-      "additionalProperties": false,
-      "description": "EcosystemSecrets declares how dependency connection details reach the workload.",
-      "properties": {
-        "define": {
-          "additionalProperties": {
-            "$ref": "#/$defs/spec.EcosystemDefine"
-          },
-          "description": "Define writes Secrets the test names, with the app's own keys and\nresolver paths.",
-          "type": [
-            "object",
-            "null"
-          ]
-        },
-        "export": {
-          "anyOf": [
-            {
-              "$ref": "#/$defs/spec.EcosystemExport"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "description": "Export writes the tool's canonical variables (POSTGRES_URL, REDIS_HOST,\n…) for the named tools into one Secret."
-        }
-      },
-      "type": "object"
-    },
     "spec.HelmInstall": {
       "additionalProperties": false,
       "description": "HelmInstall installs a Helm chart as a real release into the cluster.",
@@ -2401,6 +2388,15 @@
         "createNamespace": {
           "description": "CreateNamespace passes --create-namespace to helm.",
           "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "description": {
+          "description": "Description explains the purpose of the Helm installation.",
+          "type": [
+            "string",
+            "number",
             "boolean",
             "null"
           ]

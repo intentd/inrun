@@ -6,11 +6,11 @@ require (
 	github.com/go-jose/go-jose/v4 v4.1.4
 	github.com/go-logr/zerologr v1.2.3
 	github.com/go-playground/validator/v10 v10.30.2
-	github.com/intentd/jig v0.0.0-20261125154232-0e2a86e0c082
+	github.com/intentd/jig v0.1.1-0.20261206174636-53a4da274e9d
 	github.com/intentd/kel v0.1.3
 	github.com/intentd/kome v0.0.0-20261125154229-ed83fde0354a
 	github.com/intentd/kubewright v0.1.5
-	github.com/intentd/tools v0.0.0-20261127004055-0c7794892da7
+	github.com/intentd/tools v0.0.0-20261206145839-41d0033256d5
 	github.com/invopop/jsonschema v0.14.0
 	github.com/joho/godotenv v1.5.1
 	github.com/opencontainers/go-digest v1.0.0
@@ -162,6 +162,7 @@ require (
 	go.yaml.in/yaml/v4 v4.0.0-rc.2 // indirect
 	golang.org/x/crypto v0.57.0 // indirect
 	golang.org/x/exp v0.0.0-20260410095643-746e56fc9e2f // indirect
+	golang.org/x/mod v0.41.0 // indirect
 	golang.org/x/net v0.60.0 // indirect
 	golang.org/x/oauth2 v0.36.0 // indirect
 	golang.org/x/sync v0.23.0 // indirect

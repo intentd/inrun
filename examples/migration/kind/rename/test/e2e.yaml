@@ -15,17 +15,19 @@ spec:
   crd: ../manifests/crd-appconfig.yaml
   valuesFiles:
     - ./e2e-values.yaml
-  prepare:
-    - ../manifests/crd-newconfig.yaml      # destination CRD — both must exist
-    - ../manifests/namespaces.yaml
-    - ../manifests/crs-appconfig.yaml      # 10 AppConfigs: web/batch/internal/none
+  steps:
+    - name: install
+      apply:
+        - ../manifests/crd-newconfig.yaml      # destination CRD — both must exist
+        - ../manifests/namespaces.yaml
+        - ../manifests/crs-appconfig.yaml      # 10 AppConfigs: web/batch/internal/none
 
   runtime: 
     enabled: false
 
   env:
     DEV_TOKEN: dev-token
-  expect:
+  checks:
     # --- gateway is up, serving NewConfig, before any migration ---
 
     - include: ./include/before-migration.yaml

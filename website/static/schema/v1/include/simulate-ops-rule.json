@@ -462,13 +462,15 @@
           ]
         },
         "expr": {
-          "description": "Expr — an expression that must come out true: ${ … } is CEL, {{ … }}\na template, both with KEL's functions. value is what is asserted on\n(a number, boolean, list or map when it is JSON, else the text) and,\nunder json:, object is the whole document.",
-          "type": [
-            "string",
-            "number",
-            "boolean",
-            "null"
-          ]
+          "anyOf": [
+            {
+              "$ref": "#/$defs/assert.Exprs"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Expr — expressions that must each come out true (one line, or a\nlist): ${ … } is CEL, {{ … }} a template, both with KEL's functions.\nvalue is what is asserted on (a number, boolean, list or map when it\nis JSON, else the text); object is the whole document, when there is\none."
         },
         "greaterThan": {
           "description": "GreaterThan — the output, as a number, is above this one (strict).",
@@ -745,13 +747,15 @@
           ]
         },
         "expr": {
-          "description": "Expr — an expression that must come out true: ${ … } is CEL, {{ … }}\na template, both with KEL's functions. value is what is asserted on\n(a number, boolean, list or map when it is JSON, else the text) and,\nunder json:, object is the whole document.",
-          "type": [
-            "string",
-            "number",
-            "boolean",
-            "null"
-          ]
+          "anyOf": [
+            {
+              "$ref": "#/$defs/assert.Exprs"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Expr — expressions that must each come out true (one line, or a\nlist): ${ … } is CEL, {{ … }} a template, both with KEL's functions.\nvalue is what is asserted on (a number, boolean, list or map when it\nis JSON, else the text); object is the whole document, when there is\none."
         },
         "greaterThan": {
           "description": "GreaterThan — the output, as a number, is above this one (strict).",
@@ -918,6 +922,27 @@
       },
       "type": "object"
     },
+    "assert.Exprs": {
+      "oneOf": [
+        {
+          "type": [
+            "string",
+            "number",
+            "boolean"
+          ]
+        },
+        {
+          "items": {
+            "type": [
+              "string",
+              "number",
+              "boolean"
+            ]
+          },
+          "type": "array"
+        }
+      ]
+    },
     "assert.JSONAssertion": {
       "additionalProperties": false,
       "description": "JSONAssertion asserts on one value in a JSON document.",
@@ -966,13 +991,15 @@
           ]
         },
         "expr": {
-          "description": "Expr — an expression that must come out true: ${ … } is CEL, {{ … }}\na template, both with KEL's functions. value is what is asserted on\n(a number, boolean, list or map when it is JSON, else the text) and,\nunder json:, object is the whole document.",
-          "type": [
-            "string",
-            "number",
-            "boolean",
-            "null"
-          ]
+          "anyOf": [
+            {
+              "$ref": "#/$defs/assert.Exprs"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Expr — expressions that must each come out true (one line, or a\nlist): ${ … } is CEL, {{ … }} a template, both with KEL's functions.\nvalue is what is asserted on (a number, boolean, list or map when it\nis JSON, else the text); object is the whole document, when there is\none."
         },
         "greaterThan": {
           "description": "GreaterThan — the output, as a number, is above this one (strict).",
@@ -1164,13 +1191,15 @@
           ]
         },
         "expr": {
-          "description": "Expr — an expression that must come out true: ${ … } is CEL, {{ … }}\na template, both with KEL's functions. value is what is asserted on\n(a number, boolean, list or map when it is JSON, else the text) and,\nunder json:, object is the whole document.",
-          "type": [
-            "string",
-            "number",
-            "boolean",
-            "null"
-          ]
+          "anyOf": [
+            {
+              "$ref": "#/$defs/assert.Exprs"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Expr — expressions that must each come out true (one line, or a\nlist): ${ … } is CEL, {{ … }} a template, both with KEL's functions.\nvalue is what is asserted on (a number, boolean, list or map when it\nis JSON, else the text); object is the whole document, when there is\none."
         },
         "greaterThan": {
           "description": "GreaterThan — the output, as a number, is above this one (strict).",

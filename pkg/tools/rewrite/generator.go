@@ -226,13 +226,12 @@ spec:
   crd: ../manifests/crd.yaml
   cr: ../manifests/cr.yaml
 
-  environment:
   cluster:
-      provider: kind
-      name: inrun-e2e
-      reuse: false
+    provider: kind
+    name: inrun-e2e
+    reuse: false
 
-  expect:
+  checks:
     - name: CR created
       after: cr-applied
       timeout: 30s

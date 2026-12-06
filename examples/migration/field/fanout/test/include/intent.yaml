@@ -1,6 +1,6 @@
 # yaml-language-server: $schema=https://inrun.dev/schema/v1/include/e2e-expect.json
 # Intent: the flat cron string fans out to the structured spec, and invalid ones are refused
-expect:
+checks:
   - name: Gateway accepts flat cron string and fans out to structured spec
     timeout: 60s
     kubectl:

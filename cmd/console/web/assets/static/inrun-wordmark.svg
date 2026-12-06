@@ -6,12 +6,18 @@
     .head { fill: #ffffff; }
     .in   { fill: #4f46e5; }
     .run  { fill: #1e1b4b; }
+    .bg { fill: #FFFFFF; }
     @media (prefers-color-scheme: dark) {
+      .bg { fill: #0D1117; }
       .tile { fill: #6366f1; }
       .in   { fill: #818cf8; }
       .run  { fill: #eef2ff; }
     }
   </style>
+
+  <!-- A background of its own, so the text is readable on any page: some
+       viewers (GitHub on mobile) pick light colours on a dark page. -->
+  <rect class="bg" x="0" y="0" width="176" height="48" rx="8"/>
 
   <!-- The mark: an inrun (the ramp) that curves into a loop that keeps turning. -->
   <rect class="tile" x="0" y="4" width="40" height="40" rx="10"/>

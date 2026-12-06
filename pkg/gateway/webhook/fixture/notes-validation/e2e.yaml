@@ -14,7 +14,7 @@ spec:
   crd: ./crd.yaml
   cr: ./cr-placeholder.yaml
 
-  expect:
+  checks:
     - name: The admission webhook is registered
       timeout: 60s
       onFailure:

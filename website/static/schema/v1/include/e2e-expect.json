@@ -39,13 +39,15 @@
           ]
         },
         "expr": {
-          "description": "Expr — an expression that must come out true: ${ … } is CEL, {{ … }}\na template, both with KEL's functions. value is what is asserted on\n(a number, boolean, list or map when it is JSON, else the text) and,\nunder json:, object is the whole document.",
-          "type": [
-            "string",
-            "number",
-            "boolean",
-            "null"
-          ]
+          "anyOf": [
+            {
+              "$ref": "#/$defs/assert.Exprs"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Expr — expressions that must each come out true (one line, or a\nlist): ${ … } is CEL, {{ … }} a template, both with KEL's functions.\nvalue is what is asserted on (a number, boolean, list or map when it\nis JSON, else the text); object is the whole document, when there is\none."
         },
         "greaterThan": {
           "description": "GreaterThan — the output, as a number, is above this one (strict).",
@@ -212,6 +214,27 @@
       },
       "type": "object"
     },
+    "assert.Exprs": {
+      "oneOf": [
+        {
+          "type": [
+            "string",
+            "number",
+            "boolean"
+          ]
+        },
+        {
+          "items": {
+            "type": [
+              "string",
+              "number",
+              "boolean"
+            ]
+          },
+          "type": "array"
+        }
+      ]
+    },
     "assert.JSONAssertion": {
       "additionalProperties": false,
       "description": "JSONAssertion asserts on one value in a JSON document.",
@@ -260,13 +283,15 @@
           ]
         },
         "expr": {
-          "description": "Expr — an expression that must come out true: ${ … } is CEL, {{ … }}\na template, both with KEL's functions. value is what is asserted on\n(a number, boolean, list or map when it is JSON, else the text) and,\nunder json:, object is the whole document.",
-          "type": [
-            "string",
-            "number",
-            "boolean",
-            "null"
-          ]
+          "anyOf": [
+            {
+              "$ref": "#/$defs/assert.Exprs"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Expr — expressions that must each come out true (one line, or a\nlist): ${ … } is CEL, {{ … }} a template, both with KEL's functions.\nvalue is what is asserted on (a number, boolean, list or map when it\nis JSON, else the text); object is the whole document, when there is\none."
         },
         "greaterThan": {
           "description": "GreaterThan — the output, as a number, is above this one (strict).",
@@ -419,6 +444,27 @@
       },
       "type": "array"
     },
+    "assert.Patterns": {
+      "oneOf": [
+        {
+          "type": [
+            "string",
+            "number",
+            "boolean"
+          ]
+        },
+        {
+          "items": {
+            "type": [
+              "string",
+              "number",
+              "boolean"
+            ]
+          },
+          "type": "array"
+        }
+      ]
+    },
     "assert.TextAssertion": {
       "additionalProperties": false,
       "description": "TextAssertion compares an output, trimmed, by the condition operators.",
@@ -458,13 +504,15 @@
           ]
         },
         "expr": {
-          "description": "Expr — an expression that must come out true: ${ … } is CEL, {{ … }}\na template, both with KEL's functions. value is what is asserted on\n(a number, boolean, list or map when it is JSON, else the text) and,\nunder json:, object is the whole document.",
-          "type": [
-            "string",
-            "number",
-            "boolean",
-            "null"
-          ]
+          "anyOf": [
+            {
+              "$ref": "#/$defs/assert.Exprs"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Expr — expressions that must each come out true (one line, or a\nlist): ${ … } is CEL, {{ … }} a template, both with KEL's functions.\nvalue is what is asserted on (a number, boolean, list or map when it\nis JSON, else the text); object is the whole document, when there is\none."
         },
         "greaterThan": {
           "description": "GreaterThan — the output, as a number, is above this one (strict).",
@@ -945,6 +993,209 @@
         "boolean"
       ]
     },
+    "spec.Check": {
+      "additionalProperties": false,
+      "description": "Check is one named assertion block.",
+      "properties": {
+        "after": {
+          "description": "After is the lifecycle event that triggers this check.\nValid values: \"setup-complete\", \"cr-applied\", \"cr-deleted\".",
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "null"
+          ]
+        },
+        "commands": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/spec.Commands"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Commands are shell commands checked in the same polling loop as resources."
+        },
+        "env": {
+          "additionalProperties": {
+            "type": [
+              "string",
+              "number",
+              "boolean"
+            ]
+          },
+          "description": "Env declares environment variables available to this check.\nOverrides variables declared in the parent E2E spec. ${NAME} in every\nother field of the check resolves through it.",
+          "type": [
+            "object",
+            "null"
+          ]
+        },
+        "external": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/spec.ExternalChecks"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "External makes the calls a Blueprint's external: makes — HTTP,\nPrometheus, Postgres, Redis, Mongo, Kafka — from the machine running the\ntest, and asserts on what they return. The step passes when every call\nsucceeds and its assertions hold."
+        },
+        "finally": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/spec.Finally"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Finally declares operations to run after this check completes —\nwhether it passed, failed or was skipped — before the next check\nruns. It is a post block (see SideEffects): its failures are\nwarnings, never the case's result. Use it to undo what the step changed\nin files or cluster state."
+        },
+        "include": {
+          "description": "Include is a path to a YAML file containing a list of Check entries.\nWhen set, the file is loaded and its entries are expanded in place of this entry.\nAll other fields must be empty when include is set.\nRelative paths resolve from the e2e.yaml directory.",
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "null"
+          ]
+        },
+        "kubectl": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/spec.Kubectl"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Kubectl is the structured kubectl DSL block.\nAn alternative to commands: for common kubectl operations — get, logs,\ndescribe, exec, port-forward. Compiles to kubectl invocations internally.\nUse commands: for anything that doesn't fit a subcommand."
+        },
+        "name": {
+          "description": "Name is printed in the results table.",
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "null"
+          ]
+        },
+        "onFailure": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/spec.OnFailure"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "OnFailure declares diagnostic operations to run immediately when this\nspecific check fails. Runs before moving to the next check."
+        },
+        "or": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/condition.Conditions"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Or — at least one condition must pass, alongside When if declared..\nFunctions declared in spec.functions are available as\ntemplate expressions: field: '{{ inBusinessHours }}'."
+        },
+        "order": {
+          "description": "Order asserts that the objects' timestamps come in the order listed:\neach later than the one before.",
+          "items": {
+            "$ref": "#/$defs/spec.OrderEntry"
+          },
+          "type": [
+            "array",
+            "null"
+          ]
+        },
+        "resources": {
+          "description": "Resources is a unified list of resource checks across any kind.",
+          "items": {
+            "$ref": "#/$defs/spec.ResourceCheck"
+          },
+          "type": [
+            "array",
+            "null"
+          ]
+        },
+        "retry": {
+          "description": "Retry is the maximum retry count for one check.",
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "stays": {
+          "description": "Stays is how long the checks must then go on passing, polled: a\nwindow in which the first failure fails the check (\"no\nrestarts for 2m\"). Empty: passing once is enough.",
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "null"
+          ]
+        },
+        "timeout": {
+          "description": "Timeout is the maximum time to wait for the check to pass.",
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "null"
+          ]
+        },
+        "wait": {
+          "description": "Wait is an optional duration to sleep before the polling loop starts.\nUseful when the previous step needs time to take effect before assertions\nshould begin — e.g. waiting for enough reconcile cycles to accumulate.\nMust be a valid Go duration string (e.g. \"10s\", \"30s\").",
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "null"
+          ]
+        },
+        "when": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/condition.Conditions"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "When — all conditions must pass for this check to run (AND).\nEmpty means unconditional. Functions declared in spec.functions are available as\ntemplate expressions: field: '{{ inBusinessHours }}'."
+        }
+      },
+      "type": "object"
+    },
+    "spec.Checks": {
+      "description": "Checks is a suite's expect list, or an include file's.",
+      "items": {
+        "$ref": "#/$defs/spec.Check"
+      },
+      "type": "array"
+    },
+    "spec.ChecksInclude": {
+      "additionalProperties": false,
+      "description": "ChecksInclude is the file an include: entry in an E2E suite's expect list names: the checks that replace the entry, run from the file's directory.",
+      "properties": {
+        "checks": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/spec.Checks"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "type": "object"
+    },
     "spec.Command": {
       "additionalProperties": false,
       "description": "Command runs a shell command and asserts its result.",
@@ -978,6 +1229,17 @@
             "null"
           ]
         },
+        "countLines": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/assert.Patterns"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "CountLines makes the value the number of output lines that match any\nof these patterns, for equals:, min:, max: and the other number checks.\nPlain text works as it is; RE2 symbols (^, $, |) are there when needed."
+        },
         "equals": {
           "description": "Equals — the output is exactly this text.",
           "type": [
@@ -1002,13 +1264,15 @@
           ]
         },
         "expr": {
-          "description": "Expr — an expression that must come out true: ${ … } is CEL, {{ … }}\na template, both with KEL's functions. value is what is asserted on\n(a number, boolean, list or map when it is JSON, else the text) and,\nunder json:, object is the whole document.",
-          "type": [
-            "string",
-            "number",
-            "boolean",
-            "null"
-          ]
+          "anyOf": [
+            {
+              "$ref": "#/$defs/assert.Exprs"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Expr — expressions that must each come out true (one line, or a\nlist): ${ … } is CEL, {{ … }} a template, both with KEL's functions.\nvalue is what is asserted on (a number, boolean, list or map when it\nis JSON, else the text); object is the whole document, when there is\none."
         },
         "greaterThan": {
           "description": "GreaterThan — the output, as a number, is above this one (strict).",
@@ -1200,209 +1464,6 @@
       },
       "type": "array"
     },
-    "spec.ExpectInclude": {
-      "additionalProperties": false,
-      "description": "ExpectInclude is the file an include: entry in an E2E suite's expect list names: the expectations that replace the entry, run from the file's directory.",
-      "properties": {
-        "expect": {
-          "anyOf": [
-            {
-              "$ref": "#/$defs/spec.Expectations"
-            },
-            {
-              "type": "null"
-            }
-          ]
-        }
-      },
-      "type": "object"
-    },
-    "spec.Expectation": {
-      "additionalProperties": false,
-      "description": "Expectation is one named assertion block.",
-      "properties": {
-        "after": {
-          "description": "After is the lifecycle event that triggers this expectation.\nValid values: \"setup-complete\", \"cr-applied\", \"cr-deleted\".",
-          "type": [
-            "string",
-            "number",
-            "boolean",
-            "null"
-          ]
-        },
-        "commands": {
-          "anyOf": [
-            {
-              "$ref": "#/$defs/spec.Commands"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "description": "Commands are shell commands checked in the same polling loop as resources."
-        },
-        "env": {
-          "additionalProperties": {
-            "type": [
-              "string",
-              "number",
-              "boolean"
-            ]
-          },
-          "description": "Env declares environment variables available to this expectation.\nOverrides variables declared in the parent E2E spec. ${NAME} in every\nother field of the expectation resolves through it.",
-          "type": [
-            "object",
-            "null"
-          ]
-        },
-        "external": {
-          "anyOf": [
-            {
-              "$ref": "#/$defs/spec.ExternalChecks"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "description": "External makes the calls a Blueprint's external: makes — HTTP,\nPrometheus, Postgres, Redis, Mongo, Kafka — from the machine running the\ntest, and asserts on what they return. The step passes when every call\nsucceeds and its assertions hold."
-        },
-        "finally": {
-          "anyOf": [
-            {
-              "$ref": "#/$defs/spec.Finally"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "description": "Finally declares operations to run after this expectation completes —\nwhether it passed, failed or was skipped — before the next expectation\nruns. It is a post block (see SideEffects): its failures are\nwarnings, never the case's result. Use it to undo what the step changed\nin files or cluster state."
-        },
-        "include": {
-          "description": "Include is a path to a YAML file containing a list of Expectation entries.\nWhen set, the file is loaded and its entries are expanded in place of this entry.\nAll other fields must be empty when include is set.\nRelative paths resolve from the e2e.yaml directory.",
-          "type": [
-            "string",
-            "number",
-            "boolean",
-            "null"
-          ]
-        },
-        "kubectl": {
-          "anyOf": [
-            {
-              "$ref": "#/$defs/spec.Kubectl"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "description": "Kubectl is the structured kubectl DSL block.\nAn alternative to commands: for common kubectl operations — get, logs,\ndescribe, exec, port-forward. Compiles to kubectl invocations internally.\nUse commands: for anything that doesn't fit a subcommand."
-        },
-        "name": {
-          "description": "Name is printed in the results table.",
-          "type": [
-            "string",
-            "number",
-            "boolean",
-            "null"
-          ]
-        },
-        "onFailure": {
-          "anyOf": [
-            {
-              "$ref": "#/$defs/spec.OnFailure"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "description": "OnFailure declares diagnostic operations to run immediately when this\nspecific expectation fails. Runs before moving to the next expectation."
-        },
-        "or": {
-          "anyOf": [
-            {
-              "$ref": "#/$defs/condition.Conditions"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "description": "Or — at least one condition must pass, alongside When if declared..\nFunctions declared in spec.functions are available as\ntemplate expressions: field: '{{ inBusinessHours }}'."
-        },
-        "order": {
-          "description": "Order asserts that the objects' timestamps come in the order listed:\neach later than the one before.",
-          "items": {
-            "$ref": "#/$defs/spec.OrderEntry"
-          },
-          "type": [
-            "array",
-            "null"
-          ]
-        },
-        "resources": {
-          "description": "Resources is a unified list of resource checks across any kind.",
-          "items": {
-            "$ref": "#/$defs/spec.ResourceCheck"
-          },
-          "type": [
-            "array",
-            "null"
-          ]
-        },
-        "retry": {
-          "description": "Retry is the maximum retry count for one expectation.",
-          "type": [
-            "integer",
-            "null"
-          ]
-        },
-        "stays": {
-          "description": "Stays is how long the checks must then go on passing, polled: a\nwindow in which the first failure fails the expectation (\"no\nrestarts for 2m\"). Empty: passing once is enough.",
-          "type": [
-            "string",
-            "number",
-            "boolean",
-            "null"
-          ]
-        },
-        "timeout": {
-          "description": "Timeout is the maximum time to wait for the expectation to pass.",
-          "type": [
-            "string",
-            "number",
-            "boolean",
-            "null"
-          ]
-        },
-        "wait": {
-          "description": "Wait is an optional duration to sleep before the polling loop starts.\nUseful when the previous step needs time to take effect before assertions\nshould begin — e.g. waiting for enough reconcile cycles to accumulate.\nMust be a valid Go duration string (e.g. \"10s\", \"30s\").",
-          "type": [
-            "string",
-            "number",
-            "boolean",
-            "null"
-          ]
-        },
-        "when": {
-          "anyOf": [
-            {
-              "$ref": "#/$defs/condition.Conditions"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "description": "When — all conditions must pass for this expectation to run (AND).\nEmpty means unconditional. Functions declared in spec.functions are available as\ntemplate expressions: field: '{{ inBusinessHours }}'."
-        }
-      },
-      "type": "object"
-    },
-    "spec.Expectations": {
-      "description": "Expectations is a suite's expect list, or an include file's.",
-      "items": {
-        "$ref": "#/$defs/spec.Expectation"
-      },
-      "type": "array"
-    },
     "spec.ExternalAuth": {
       "additionalProperties": false,
       "description": "ExternalAuth is where an external call's bearer token comes from: a Secret or an environment variable, exactly one.",
@@ -1506,6 +1567,17 @@
             "null"
           ]
         },
+        "countLines": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/assert.Patterns"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "CountLines makes the value the number of output lines that match any\nof these patterns, for equals:, min:, max: and the other number checks.\nPlain text works as it is; RE2 symbols (^, $, |) are there when needed."
+        },
         "equals": {
           "description": "Equals — the output is exactly this text.",
           "type": [
@@ -1533,13 +1605,15 @@
           ]
         },
         "expr": {
-          "description": "Expr — an expression that must come out true: ${ … } is CEL, {{ … }}\na template, both with KEL's functions. value is what is asserted on\n(a number, boolean, list or map when it is JSON, else the text) and,\nunder json:, object is the whole document.",
-          "type": [
-            "string",
-            "number",
-            "boolean",
-            "null"
-          ]
+          "anyOf": [
+            {
+              "$ref": "#/$defs/assert.Exprs"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Expr — expressions that must each come out true (one line, or a\nlist): ${ … } is CEL, {{ … }} a template, both with KEL's functions.\nvalue is what is asserted on (a number, boolean, list or map when it\nis JSON, else the text); object is the whole document, when there is\none."
         },
         "greaterThan": {
           "description": "GreaterThan — the output, as a number, is above this one (strict).",
@@ -1817,7 +1891,7 @@
     },
     "spec.Finally": {
       "additionalProperties": false,
-      "description": "Finally declares operations to run after an expectation completes — whether it passed, failed or was skipped — before the next expectation runs.",
+      "description": "Finally declares operations to run after a check completes — whether it passed, failed or was skipped — before the next check runs.",
       "properties": {
         "commands": {
           "anyOf": [
@@ -2069,13 +2143,15 @@
               ]
             },
             "expr": {
-              "description": "Expr — an expression that must come out true: ${ … } is CEL, {{ … }}\na template, both with KEL's functions. value is what is asserted on\n(a number, boolean, list or map when it is JSON, else the text) and,\nunder json:, object is the whole document.",
-              "type": [
-                "string",
-                "number",
-                "boolean",
-                "null"
-              ]
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/assert.Exprs"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Expr — expressions that must each come out true (one line, or a\nlist): ${ … } is CEL, {{ … }} a template, both with KEL's functions.\nvalue is what is asserted on (a number, boolean, list or map when it\nis JSON, else the text); object is the whole document, when there is\none."
             },
             "file": {
               "description": "File is a path to a manifest file. Relative paths resolve from the\ndirectory of the file that declares the step: an include file's own.\nGenerates: kubectl apply -f \u003cfile\u003e",
@@ -2097,6 +2173,15 @@
             },
             "in": {
               "description": "In — the output is one of a comma-separated list.",
+              "type": [
+                "string",
+                "number",
+                "boolean",
+                "null"
+              ]
+            },
+            "include": {
+              "description": "Include names a file whose entries under the same key replace this\none (see KubectlInclude). It stands alone.",
               "type": [
                 "string",
                 "number",
@@ -2302,13 +2387,15 @@
           ]
         },
         "expr": {
-          "description": "Expr — an expression that must come out true: ${ … } is CEL, {{ … }}\na template, both with KEL's functions. value is what is asserted on\n(a number, boolean, list or map when it is JSON, else the text) and,\nunder json:, object is the whole document.",
-          "type": [
-            "string",
-            "number",
-            "boolean",
-            "null"
-          ]
+          "anyOf": [
+            {
+              "$ref": "#/$defs/assert.Exprs"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Expr — expressions that must each come out true (one line, or a\nlist): ${ … } is CEL, {{ … }} a template, both with KEL's functions.\nvalue is what is asserted on (a number, boolean, list or map when it\nis JSON, else the text); object is the whole document, when there is\none."
         },
         "greaterThan": {
           "description": "GreaterThan — the output, as a number, is above this one (strict).",
@@ -2321,6 +2408,15 @@
         },
         "in": {
           "description": "In — the output is one of a comma-separated list.",
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "null"
+          ]
+        },
+        "include": {
+          "description": "Include names a file whose entries under the same key replace this\none (see KubectlInclude). It stands alone.",
           "type": [
             "string",
             "number",
@@ -2515,6 +2611,17 @@
             "null"
           ]
         },
+        "countLines": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/assert.Patterns"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "CountLines makes the value the number of output lines that match any\nof these patterns, for equals:, min:, max: and the other number checks.\nPlain text works as it is; RE2 symbols (^, $, |) are there when needed."
+        },
         "equals": {
           "description": "Equals — the output is exactly this text.",
           "type": [
@@ -2532,13 +2639,15 @@
           ]
         },
         "expr": {
-          "description": "Expr — an expression that must come out true: ${ … } is CEL, {{ … }}\na template, both with KEL's functions. value is what is asserted on\n(a number, boolean, list or map when it is JSON, else the text) and,\nunder json:, object is the whole document.",
-          "type": [
-            "string",
-            "number",
-            "boolean",
-            "null"
-          ]
+          "anyOf": [
+            {
+              "$ref": "#/$defs/assert.Exprs"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Expr — expressions that must each come out true (one line, or a\nlist): ${ … } is CEL, {{ … }} a template, both with KEL's functions.\nvalue is what is asserted on (a number, boolean, list or map when it\nis JSON, else the text); object is the whole document, when there is\none."
         },
         "greaterThan": {
           "description": "GreaterThan — the output, as a number, is above this one (strict).",
@@ -2551,6 +2660,15 @@
         },
         "in": {
           "description": "In — the output is one of a comma-separated list.",
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "null"
+          ]
+        },
+        "include": {
+          "description": "Include names a file whose entries under the same key replace this\none (see KubectlInclude). It stands alone.",
           "type": [
             "string",
             "number",
@@ -2785,6 +2903,15 @@
                 "null"
               ]
             },
+            "include": {
+              "description": "Include names a file whose entries under the same key replace this\none (see KubectlInclude). It stands alone.",
+              "type": [
+                "string",
+                "number",
+                "boolean",
+                "null"
+              ]
+            },
             "kind": {
               "description": "Kind is the Kubernetes resource kind. Used with name for single-resource deletion.",
               "type": [
@@ -2879,13 +3006,15 @@
           ]
         },
         "expr": {
-          "description": "Expr — an expression that must come out true: ${ … } is CEL, {{ … }}\na template, both with KEL's functions. value is what is asserted on\n(a number, boolean, list or map when it is JSON, else the text) and,\nunder json:, object is the whole document.",
-          "type": [
-            "string",
-            "number",
-            "boolean",
-            "null"
-          ]
+          "anyOf": [
+            {
+              "$ref": "#/$defs/assert.Exprs"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Expr — expressions that must each come out true (one line, or a\nlist): ${ … } is CEL, {{ … }} a template, both with KEL's functions.\nvalue is what is asserted on (a number, boolean, list or map when it\nis JSON, else the text); object is the whole document, when there is\none."
         },
         "greaterThan": {
           "description": "GreaterThan — the output, as a number, is above this one (strict).",
@@ -2898,6 +3027,15 @@
         },
         "in": {
           "description": "In — the output is one of a comma-separated list.",
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "null"
+          ]
+        },
+        "include": {
+          "description": "Include names a file whose entries under the same key replace this\none (see KubectlInclude). It stands alone.",
           "type": [
             "string",
             "number",
@@ -3109,13 +3247,15 @@
           ]
         },
         "expr": {
-          "description": "Expr — an expression that must come out true: ${ … } is CEL, {{ … }}\na template, both with KEL's functions. value is what is asserted on\n(a number, boolean, list or map when it is JSON, else the text) and,\nunder json:, object is the whole document.",
-          "type": [
-            "string",
-            "number",
-            "boolean",
-            "null"
-          ]
+          "anyOf": [
+            {
+              "$ref": "#/$defs/assert.Exprs"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Expr — expressions that must each come out true (one line, or a\nlist): ${ … } is CEL, {{ … }} a template, both with KEL's functions.\nvalue is what is asserted on (a number, boolean, list or map when it\nis JSON, else the text); object is the whole document, when there is\none."
         },
         "greaterThan": {
           "description": "GreaterThan — the output, as a number, is above this one (strict).",
@@ -3128,6 +3268,15 @@
         },
         "in": {
           "description": "In — the output is one of a comma-separated list.",
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "null"
+          ]
+        },
+        "include": {
+          "description": "Include names a file whose entries under the same key replace this\none (see KubectlInclude). It stands alone.",
           "type": [
             "string",
             "number",
@@ -3336,6 +3485,17 @@
             "null"
           ]
         },
+        "countLines": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/assert.Patterns"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "CountLines makes the value the number of output lines that match any\nof these patterns, for equals:, min:, max: and the other number checks.\nPlain text works as it is; RE2 symbols (^, $, |) are there when needed."
+        },
         "equals": {
           "description": "Equals — the output is exactly this text.",
           "type": [
@@ -3353,13 +3513,15 @@
           ]
         },
         "expr": {
-          "description": "Expr — an expression that must come out true: ${ … } is CEL, {{ … }}\na template, both with KEL's functions. value is what is asserted on\n(a number, boolean, list or map when it is JSON, else the text) and,\nunder json:, object is the whole document.",
-          "type": [
-            "string",
-            "number",
-            "boolean",
-            "null"
-          ]
+          "anyOf": [
+            {
+              "$ref": "#/$defs/assert.Exprs"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Expr — expressions that must each come out true (one line, or a\nlist): ${ … } is CEL, {{ … }} a template, both with KEL's functions.\nvalue is what is asserted on (a number, boolean, list or map when it\nis JSON, else the text); object is the whole document, when there is\none."
         },
         "greaterThan": {
           "description": "GreaterThan — the output, as a number, is above this one (strict).",
@@ -3372,6 +3534,15 @@
         },
         "in": {
           "description": "In — the output is one of a comma-separated list.",
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "null"
+          ]
+        },
+        "include": {
+          "description": "Include names a file whose entries under the same key replace this\none (see KubectlInclude). It stands alone.",
           "type": [
             "string",
             "number",
@@ -3595,6 +3766,17 @@
             "null"
           ]
         },
+        "countLines": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/assert.Patterns"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "CountLines makes the value the number of output lines that match any\nof these patterns, for equals:, min:, max: and the other number checks.\nPlain text works as it is; RE2 symbols (^, $, |) are there when needed."
+        },
         "equals": {
           "description": "Equals — the output is exactly this text.",
           "type": [
@@ -3612,13 +3794,15 @@
           ]
         },
         "expr": {
-          "description": "Expr — an expression that must come out true: ${ … } is CEL, {{ … }}\na template, both with KEL's functions. value is what is asserted on\n(a number, boolean, list or map when it is JSON, else the text) and,\nunder json:, object is the whole document.",
-          "type": [
-            "string",
-            "number",
-            "boolean",
-            "null"
-          ]
+          "anyOf": [
+            {
+              "$ref": "#/$defs/assert.Exprs"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Expr — expressions that must each come out true (one line, or a\nlist): ${ … } is CEL, {{ … }} a template, both with KEL's functions.\nvalue is what is asserted on (a number, boolean, list or map when it\nis JSON, else the text); object is the whole document, when there is\none."
         },
         "field": {
           "description": "Field is a jsonpath expression to extract before asserting.\ne.g. .spec.template.spec.containers[0].resources.requests.cpu",
@@ -3649,6 +3833,15 @@
         },
         "in": {
           "description": "In — the output is one of a comma-separated list.",
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "null"
+          ]
+        },
+        "include": {
+          "description": "Include names a file whose entries under the same key replace this\none (see KubectlInclude). It stands alone.",
           "type": [
             "string",
             "number",
@@ -3951,6 +4144,17 @@
             "null"
           ]
         },
+        "countLines": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/assert.Patterns"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "CountLines makes the value the number of output lines that match any\nof these patterns, for equals:, min:, max: and the other number checks.\nPlain text works as it is; RE2 symbols (^, $, |) are there when needed."
+        },
         "equals": {
           "description": "Equals — the output is exactly this text.",
           "type": [
@@ -3968,13 +4172,15 @@
           ]
         },
         "expr": {
-          "description": "Expr — an expression that must come out true: ${ … } is CEL, {{ … }}\na template, both with KEL's functions. value is what is asserted on\n(a number, boolean, list or map when it is JSON, else the text) and,\nunder json:, object is the whole document.",
-          "type": [
-            "string",
-            "number",
-            "boolean",
-            "null"
-          ]
+          "anyOf": [
+            {
+              "$ref": "#/$defs/assert.Exprs"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Expr — expressions that must each come out true (one line, or a\nlist): ${ … } is CEL, {{ … }} a template, both with KEL's functions.\nvalue is what is asserted on (a number, boolean, list or map when it\nis JSON, else the text); object is the whole document, when there is\none."
         },
         "greaterThan": {
           "description": "GreaterThan — the output, as a number, is above this one (strict).",
@@ -3987,6 +4193,15 @@
         },
         "in": {
           "description": "In — the output is one of a comma-separated list.",
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "null"
+          ]
+        },
+        "include": {
+          "description": "Include names a file whose entries under the same key replace this\none (see KubectlInclude). It stands alone.",
           "type": [
             "string",
             "number",
@@ -4183,6 +4398,13 @@
             "null"
           ]
         },
+        "tail": {
+          "description": "Tail keeps only the last N lines of each pod\\'s log, as kubectl logs\n--tail. Empty or 0: the whole log.",
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
         "yq": {
           "description": "YQ selects one value from YAML output with a yq expression (requires format: yaml yq).",
           "type": [
@@ -4211,6 +4433,15 @@
           "properties": {
             "file": {
               "description": "File is a manifest whose objects are all patched, each in the namespace\nit declares. Relative paths resolve from the directory of the file that\ndeclares the step. Mutually exclusive with kind and name.\nGenerates: kubectl patch -f \u003cfile\u003e",
+              "type": [
+                "string",
+                "number",
+                "boolean",
+                "null"
+              ]
+            },
+            "include": {
+              "description": "Include names a file whose entries under the same key replace this\none (see KubectlInclude). It stands alone.",
               "type": [
                 "string",
                 "number",
@@ -4329,6 +4560,17 @@
             "null"
           ]
         },
+        "countLines": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/assert.Patterns"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "CountLines makes the value the number of output lines that match any\nof these patterns, for equals:, min:, max: and the other number checks.\nPlain text works as it is; RE2 symbols (^, $, |) are there when needed."
+        },
         "equals": {
           "description": "Equals — the output is exactly this text.",
           "type": [
@@ -4346,13 +4588,15 @@
           ]
         },
         "expr": {
-          "description": "Expr — an expression that must come out true: ${ … } is CEL, {{ … }}\na template, both with KEL's functions. value is what is asserted on\n(a number, boolean, list or map when it is JSON, else the text) and,\nunder json:, object is the whole document.",
-          "type": [
-            "string",
-            "number",
-            "boolean",
-            "null"
-          ]
+          "anyOf": [
+            {
+              "$ref": "#/$defs/assert.Exprs"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Expr — expressions that must each come out true (one line, or a\nlist): ${ … } is CEL, {{ … }} a template, both with KEL's functions.\nvalue is what is asserted on (a number, boolean, list or map when it\nis JSON, else the text); object is the whole document, when there is\none."
         },
         "greaterThan": {
           "description": "GreaterThan — the output, as a number, is above this one (strict).",
@@ -4379,6 +4623,15 @@
         },
         "in": {
           "description": "In — the output is one of a comma-separated list.",
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "null"
+          ]
+        },
+        "include": {
+          "description": "Include names a file whose entries under the same key replace this\none (see KubectlInclude). It stands alone.",
           "type": [
             "string",
             "number",
@@ -4614,6 +4867,15 @@
       "additionalProperties": false,
       "description": "KubectlRestart triggers a rollout restart of a Deployment, StatefulSet, or DaemonSet.",
       "properties": {
+        "include": {
+          "description": "Include names a file whose entries under the same key replace this\none (see KubectlInclude). It stands alone.",
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "null"
+          ]
+        },
         "kind": {
           "description": "Kind is the resource kind: Deployment, StatefulSet, or DaemonSet.",
           "type": [
@@ -4655,6 +4917,15 @@
       "additionalProperties": false,
       "description": "KubectlScale sets the replica count on a Deployment, StatefulSet, or ReplicaSet.",
       "properties": {
+        "include": {
+          "description": "Include names a file whose entries under the same key replace this\none (see KubectlInclude). It stands alone.",
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "null"
+          ]
+        },
         "kind": {
           "description": "Kind is the resource kind: Deployment, StatefulSet, or ReplicaSet.",
           "type": [
@@ -4756,13 +5027,15 @@
           ]
         },
         "expr": {
-          "description": "Expr — an expression that must come out true: ${ … } is CEL, {{ … }}\na template, both with KEL's functions. value is what is asserted on\n(a number, boolean, list or map when it is JSON, else the text) and,\nunder json:, object is the whole document.",
-          "type": [
-            "string",
-            "number",
-            "boolean",
-            "null"
-          ]
+          "anyOf": [
+            {
+              "$ref": "#/$defs/assert.Exprs"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Expr — expressions that must each come out true (one line, or a\nlist): ${ … } is CEL, {{ … }} a template, both with KEL's functions.\nvalue is what is asserted on (a number, boolean, list or map when it\nis JSON, else the text); object is the whole document, when there is\none."
         },
         "greaterThan": {
           "description": "GreaterThan — the output, as a number, is above this one (strict).",
@@ -4775,6 +5048,15 @@
         },
         "in": {
           "description": "In — the output is one of a comma-separated list.",
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "null"
+          ]
+        },
+        "include": {
+          "description": "Include names a file whose entries under the same key replace this\none (see KubectlInclude). It stands alone.",
           "type": [
             "string",
             "number",
@@ -4938,7 +5220,7 @@
     },
     "spec.OnFailure": {
       "additionalProperties": false,
-      "description": "OnFailure declares operations to run when an expectation fails.",
+      "description": "OnFailure declares operations to run when a check fails.",
       "properties": {
         "commands": {
           "anyOf": [
@@ -4974,7 +5256,7 @@
           "description": "Kubectl — the same block as a step's: writes (apply, patch, restart,\nscale, delete), then reads (get, logs, describe, …)."
         },
         "stop": {
-          "description": "Stop halts the run after the diagnostics for this failure. At spec\nlevel it applies to any expectation that fails; at expectation level it\napplies only to that one. The failure is still recorded and reported;\nStop only decides whether later expectations run.",
+          "description": "Stop halts the run after the diagnostics for this failure. At spec\nlevel it applies to any check that fails; at check level it\napplies only to that one. The failure is still recorded and reported;\nStop only decides whether later checks run.",
           "type": [
             "boolean",
             "null"
@@ -5125,7 +5407,7 @@
     }
   },
   "$id": "https://inrun.dev/schema/v1/include/e2e-expect.json",
-  "$ref": "#/$defs/spec.ExpectInclude",
+  "$ref": "#/$defs/spec.ChecksInclude",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "Inrun include: e2e-expect"
 }

@@ -1,5 +1,5 @@
 # yaml-language-server: $schema=https://inrun.dev/schema/v1/include/e2e-expect.json
-expect:
+checks:
   # --- Drift → rollback → re-migrate, in one namespace ---
   - name: Patch platform-06 after migration to create drift
     timeout: 30s
@@ -46,6 +46,8 @@ expect:
           field: .spec.scaling.min
           equals: "6"
 
+  # The snapshot is keyed by migration (the Blueprint's CRD key), then by
+  # the field's old spec path.
   - name: Snapshot retains the skipped replicas entry
     timeout: 30s
     kubectl:
@@ -54,7 +56,7 @@ expect:
           name: api-server
           namespace: platform-06
           field: '.metadata.annotations.inrun\.dev/migrate-field-snapshot'
-          jsonPath: .replicas.before.replicas
+          jsonPath: .appconfig.replicas.before.replicas
           equals: "4"
 
   - name: Re-migrate platform-06 so every CR is new-form before the final CRD

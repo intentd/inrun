@@ -10,7 +10,7 @@ spec:
   crd: ../manifests/crd.yaml
   cr: ../manifests/cr.yaml
 
-  expect:
+  checks:
     - name: CR created
       after: cr-applied
       timeout: 60s

@@ -6,14 +6,13 @@ metadata:
   description: Proves spec.env and expect.env resolve into commands:.
 
 spec:
-  environment:
-    cluster:
-      provider: none
+  cluster:
+    provider: none
   env:
     DEV_TOKEN: from-spec
     SHARED: spec-value
 
-  expect:
+  checks:
     - name: spec env reaches sh -c
       timeout: 5s
       commands:

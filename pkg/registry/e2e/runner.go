@@ -137,7 +137,7 @@ func (r *Runner) runJig(ctx context.Context, d *jig.Declaration, cleanup func())
 		KindVersion:        o.KindVersion,
 		KindBinDir:         inruncluster.BinDir(),
 		DefaultClusterName: types.DefaultE2EClusterName,
-		Images:             o.Images,
+		Services:           o.Services,
 		Functions:          o.Functions,
 		Env:                o.Env,
 		MaxFailures:        o.MaxFailures,

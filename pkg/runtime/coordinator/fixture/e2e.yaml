@@ -15,7 +15,7 @@ spec:
   crd: ./crd.yaml
   cr: ./cr.yaml
 
-  expect:
+  checks:
     - include: ./include/01-pending.yaml
     - include: ./include/02-crds-applied.yaml
     - include: ./include/03-component-healthy.yaml

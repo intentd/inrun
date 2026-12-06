@@ -3,7 +3,7 @@
 # payments, which team-a's source already is. Rename it (Kubernetes can't, so
 # re-create it under a new name, status included, and delete the old one), then
 # migrate it alone.
-expect:
+checks:
   - name: Rename the colliding source to payments-team-c
     timeout: 60s
     commands:

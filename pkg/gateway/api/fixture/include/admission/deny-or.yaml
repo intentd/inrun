@@ -1,10 +1,13 @@
 # yaml-language-server: $schema=https://inrun.dev/schema/v1/include/e2e-expect.json
-expect:
+checks:
   - name: Admission blocks app workload missing repoURL (deny or)
     after: cr-applied
     timeout: 30s
     commands:
       - run: |
+          # A fresh create each try: kubectl apply sends nothing for an
+          # unchanged CR, so admission would not run again.
+          kubectl delete platformresource app-no-repo -n team-platform --ignore-not-found --wait >/dev/null
           kubectl apply -f - <<'EOF'
           apiVersion: gateway.fixture.inrun.dev/v1alpha1
           kind: PlatformResource
@@ -26,6 +29,9 @@ expect:
     timeout: 30s
     commands:
       - run: |
+          # A fresh create each try: kubectl apply sends nothing for an
+          # unchanged CR, so admission would not run again.
+          kubectl delete platformresource monitoring-no-repo -n team-platform --ignore-not-found --wait >/dev/null
           kubectl apply -f - <<'EOF'
           apiVersion: gateway.fixture.inrun.dev/v1alpha1
           kind: PlatformResource

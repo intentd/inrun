@@ -1,6 +1,6 @@
 # yaml-language-server: $schema=https://inrun.dev/schema/v1/include/e2e-expect.json
 # Clean: drop the snapshots
-expect:
+checks:
   - name: Clean dry-run reports the remaining snapshots
     timeout: 30s
     commands:

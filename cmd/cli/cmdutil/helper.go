@@ -297,7 +297,7 @@ func PrintDependencyGraph(crds map[string]types.CRDEntry, g *blueprint.Dependenc
 				if d.Condition != "" && d.Condition != "started" {
 					formatted = append(formatted, fmt.Sprintf("%s(%s)",
 						Yellow(depName),
-						Dim(d.Condition)))
+						Dim(string(d.Condition))))
 				} else {
 					formatted = append(formatted, Yellow(depName))
 				}
@@ -372,7 +372,7 @@ func printGraphNode(crds map[string]types.CRDEntry, g *blueprint.DependencyGraph
 		depCrd, ok := crds[dep]
 		if ok {
 			if d, exists := depCrd.DependsOn[name]; exists && d.Condition != "" && d.Condition != "started" {
-				childConnector += Dim("("+d.Condition+")") + " "
+				childConnector += Dim("("+string(d.Condition)+")") + " "
 			}
 		}
 		printGraphNode(crds, g, dep, childIndent, childConnector, printed)

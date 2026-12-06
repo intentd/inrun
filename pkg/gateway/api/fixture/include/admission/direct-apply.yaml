@@ -1,10 +1,13 @@
 # yaml-language-server: $schema=https://inrun.dev/schema/v1/include/e2e-expect.json
-expect:
+checks:
   - name: Admission warns on direct kubectl apply (isDirectApply)
     after: cr-applied
     timeout: 30s
     commands:
       - run: |
+          # A fresh create each try: kubectl apply sends nothing for an
+          # unchanged CR, so admission would not run again.
+          kubectl delete platformresource payments-api-direct -n team-payments --ignore-not-found --wait >/dev/null
           kubectl apply -f - <<'EOF'
           apiVersion: gateway.fixture.inrun.dev/v1alpha1
           kind: PlatformResource

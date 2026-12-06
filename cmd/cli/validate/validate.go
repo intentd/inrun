@@ -297,7 +297,7 @@ func validateE2EFileOpts(path string, quiet bool) error {
 		return fmt.Errorf("%d validation error(s) in %s", len(problems), path)
 	}
 	if !quiet {
-		if err := jig.PlanAndReport(os.Stdout, d, jig.PlanFormatText.String()); err != nil {
+		if err := jig.WritePlan(os.Stdout, d, jig.PlanFormatText.String()); err != nil {
 			return err
 		}
 	}

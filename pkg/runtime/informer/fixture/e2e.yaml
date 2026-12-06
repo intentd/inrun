@@ -15,11 +15,12 @@ spec:
   crd: ./crd.yaml
   cr: ./cr.yaml
 
-  prepare:
-    apply:
-      - ./setup.yaml
+  steps:
+    - name: install
+      apply:
+        - ./setup.yaml
 
-  expect:
+  checks:
     # Allowed namespace — informer fires, reconciler runs, ConfigMap created.
     - name: Allowed CR reconciled — status set, ConfigMap created
       after: cr-applied

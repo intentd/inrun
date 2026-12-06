@@ -1,6 +1,6 @@
 # yaml-language-server: $schema=https://inrun.dev/schema/v1/include/e2e-expect.json
 # Fixture: the runtime reconciles the fixture CR, and its API serves the result
-expect:
+checks:
   - name: Runtime reconciles fixture CR — Deployment and Service created
     timeout: 90s
     resources:

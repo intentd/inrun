@@ -14,18 +14,19 @@ spec:
   valuesFiles:
     - ./e2e-values.yaml
 
-  prepare:
-    apply:
-      - path: ../manifests/secret.yaml
-      - path: ../reconciler/deploy.yaml
-        wait:
-          - kind: Deployment
-            name: website-reconciler
-            namespace: default
-            ready: true
-            timeout: 90s
+  steps:
+    - name: install
+      apply:
+        - path: ../manifests/secret.yaml
+        - path: ../reconciler/deploy.yaml
+          wait:
+            - kind: Deployment
+              name: website-reconciler
+              namespace: default
+              ready: true
+              timeout: 90s
 
-  expect:
+  checks:
     - include: ./include/intent.yaml
     - include: ./include/delete.yaml
 

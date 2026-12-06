@@ -243,19 +243,20 @@ func buildE2EScaffoldYAML(blueprintName, blueprintFile, crdFile, crFile string, 
 
 	if len(crds) > 1 {
 		w("")
-		w("  # Multiple CRDs in this Blueprint. Apply the remaining CRDs and CRs via setup.")
-		w("  setup:")
-		w("    apply:")
-		w("      - ./other-crds.yaml   # CRD definitions for the remaining kinds")
-		w("      - ./other-crs.yaml    # CR instances for the remaining kinds")
-		w("      # Additional CRDs in this Blueprint:")
+		w("  # Multiple CRDs in this Blueprint: apply the remaining CRDs and CRs as a step.")
+		w("  steps:")
+		w("    - name: other-crds")
+		w("      apply:")
+		w("        - ./other-crds.yaml   # CRD definitions for the remaining kinds")
+		w("        - ./other-crs.yaml    # CR instances for the remaining kinds")
+		w("        # Additional CRDs in this Blueprint:")
 		for _, c := range crds[1:] {
-			w("      # - " + c.kind)
+			w("        # - " + c.kind)
 		}
 	}
 
 	w("")
-	w("  expect:")
+	w("  checks:")
 	w("    - name: CR created")
 	w("      after: cr-applied")
 	w("      timeout: 60s")

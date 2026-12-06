@@ -28,58 +28,60 @@ import (
 // cr, cr-applied after cr, cr-deleted after cr-deleted.
 func (r *Runner) Map() (*jig.Declaration, error) {
 	e := r.e2e.Spec
-	// Images, apply entries and Helm releases expand their includes through
-	// jig's types, as the expectations do.
-	if err := e.Environment.ExpandIncludes(r.e2eDir); err != nil {
-		return nil, err
-	}
-	// Then each image with forEach, once per row, as jig.Read does.
-	if err := e.Environment.ExpandForEach(jigFunctions(e.Functions).Functions()); err != nil {
-		return nil, err
-	}
-	if e.Prepare != nil {
-		if err := e.Prepare.Provision.ExpandIncludes(r.e2eDir); err != nil {
-			return nil, fmt.Errorf("prepare.%w", err)
-		}
-	}
-	expects, err := e.Expect.ExpandIncludes(r.e2eDir)
-	if err != nil {
-		return nil, err
-	}
 	d := &jig.Declaration{
 		Name:        r.e2e.Metadata.Name,
 		Description: r.e2e.Metadata.Description,
 		Env:         e.Env,
 		Functions:   jigFunctions(e.Functions),
-		Environment: e.Environment,
+		Cluster:     e.Cluster,
+		Services:    e.Services,
+		Data:        e.Data,
+		Provision:   e.Provision,
 		OnFailure:   e.OnFailure,
 		Finally:     e.Finally,
 		Imports:     r.e2e.Imports,
 		Dir:         r.e2eDir,
-		Data:        loadCRData(&r.e2e.Spec, r.e2eDir),
+		WhenData:    loadCRData(&r.e2e.Spec, r.e2eDir),
+	}
+	// Services, apply entries and Helm releases expand their includes, then
+	// each service with forEach once per row, as jig does reading its own.
+	if err := d.ExpandIncludes(r.e2eDir); err != nil {
+		return nil, err
+	}
+	if err := d.ExpandForEach(jigFunctions(e.Functions).Functions()); err != nil {
+		return nil, err
+	}
+	steps := append(jig.Steps(nil), e.Steps...)
+	if err := steps.ExpandIncludes(r.e2eDir); err != nil {
+		return nil, err
+	}
+	expects, err := e.Checks.ExpandIncludes(r.e2eDir)
+	if err != nil {
+		return nil, err
 	}
 
-	install := e.Environment.Provider() != types.ProviderNone && !r.opts.DryRun
+	install := e.RequiresCluster() && !r.opts.DryRun
 	if install {
 		crds, err := r.crdPaths()
 		if err != nil {
 			return nil, err
 		}
 		if len(crds) > 0 {
-			d.Prepare = append(d.Prepare, jig.Step{Name: stepCRDs, Apply: entries(crds)})
+			d.Steps = append(d.Steps, jig.Step{Name: stepCRDs, Apply: entries(crds)})
 		}
 		if r.blueprintFile != "" {
 			// Kept for the imports after this one: it holds inrun-system,
 			// and each import applies its own over it.
-			d.Prepare = append(d.Prepare, jig.Step{Name: stepBundle, Keep: true, Apply: jig.ApplyEntries{
+			d.Steps = append(d.Steps, jig.Step{Name: stepBundle, Keep: true, Apply: jig.ApplyEntries{
 				{Path: "the bundle of " + r.rel(r.blueprintFile), Generated: true},
 			}})
 		}
-		d.Prepare = append(d.Prepare, prepareSteps(e.Prepare)...)
+		// The test's own steps: after the CRDs and the bundle, before the CR.
+		d.Steps = append(d.Steps, steps...)
 		// After the bundle, which creates inrun-system: an aggregator, or a
 		// test without a blueprint, has no namespace to put it in.
 		if r.devServer && r.blueprintFile != "" {
-			d.Prepare = append(d.Prepare, jig.Step{
+			d.Steps = append(d.Steps, jig.Step{
 				Name:  stepDevServer,
 				Apply: jig.ApplyEntries{{Path: "the dev server manifest", Generated: true}},
 				Wait:  jig.Waits{{Kind: "Deployment", Name: devServerName, Namespace: devServerNamespace, Ready: true, Timeout: "120s"}},
@@ -90,22 +92,22 @@ func (r *Runner) Map() (*jig.Declaration, error) {
 			if err != nil {
 				return nil, err
 			}
-			d.Prepare = append(d.Prepare, step)
+			d.Steps = append(d.Steps, step)
 		}
 	}
 
-	setup := jig.AfterEnvironment
-	if n := len(d.Prepare); n > 0 {
-		setup = jig.After(d.Prepare[n-1].Name)
+	setup := jig.AfterStart
+	if n := len(d.Steps); n > 0 {
+		setup = jig.After(d.Steps[n-1].Name)
 	}
-	crApplied, crDeleted := jig.AfterPrepare, jig.AfterPrepare
-	cluster := e.Environment.Provider() != types.ProviderNone
+	crApplied, crDeleted := jig.AfterSteps, jig.AfterSteps
+	cluster := e.RequiresCluster()
 	if cluster && len(r.crFiles) > 0 && !r.noRuntime {
-		d.Prepare = append(d.Prepare, jig.Step{Name: stepCR, Apply: entries(r.crFiles)})
+		d.Steps = append(d.Steps, jig.Step{Name: stepCR, Apply: entries(r.crFiles)})
 		crApplied = stepCR
 		for _, x := range expects {
 			if x.After == types.AfterCRDeleted {
-				d.Prepare = append(d.Prepare, jig.Step{Name: stepCRDeleted, Delete: r.crFiles})
+				d.Steps = append(d.Steps, jig.Step{Name: stepCRDeleted, Delete: r.crFiles})
 				crDeleted = stepCRDeleted
 				break
 			}
@@ -125,7 +127,7 @@ func (r *Runner) Map() (*jig.Declaration, error) {
 			phase = 2
 		}
 		x.After = points[phase]
-		d.Expect = append(d.Expect, x)
+		d.Checks = append(d.Checks, x)
 	}
 	return d, nil
 }
@@ -156,8 +158,8 @@ func (r *Runner) ToJig(ctx context.Context) (*jig.Declaration, func(), error) {
 	if err != nil {
 		return nil, cleanup, err
 	}
-	for i := range d.Prepare {
-		st := &d.Prepare[i]
+	for i := range d.Steps {
+		st := &d.Steps[i]
 		switch st.Name {
 		case stepBundle:
 			if err := r.pullOCIImports(ctx); err != nil {
@@ -223,16 +225,16 @@ func (r *Runner) inrunStep() (jig.Step, error) {
 	if err != nil {
 		return jig.Step{}, err
 	}
-	values["console.enabled"] = false
+	setValue(values, "console.enabled", false)
 	gateway, err := resolveGatewayEnabled(r.blueprintFile)
 	if err != nil {
 		return jig.Step{}, err
 	}
 	if gateway {
-		values["gateway.enabled"] = true
+		setValue(values, "gateway.enabled", true)
 	}
 	if r.noRuntime {
-		values["runtime.enabled"] = false
+		setValue(values, "runtime.enabled", false)
 	}
 	h := jig.HelmInstall{
 		Chart:           r.inrunChart,
@@ -255,30 +257,6 @@ func (r *Runner) inrunStep() (jig.Step, error) {
 	// Kept for the imports after this one, which upgrade it with their own
 	// bundle; the parent uninstalls it after the last.
 	return jig.Step{Name: stepInrun, Helm: &h, Keep: true}, nil
-}
-
-// prepareSteps maps the e2e prepare: its manifests as one step, each chart as
-// one, its waits on the last of them.
-func prepareSteps(p *types.Prepare) jig.Steps {
-	if p == nil {
-		return nil
-	}
-	var steps jig.Steps
-	if len(p.Apply) > 0 {
-		steps = append(steps, jig.Step{Name: "prepare-apply", Apply: p.Apply})
-	}
-	for i, h := range p.Helm {
-		h := h
-		steps = append(steps, jig.Step{Name: fmt.Sprintf("prepare-helm-%d", i+1), Helm: &h})
-	}
-	if len(p.Wait) > 0 {
-		if len(steps) == 0 {
-			steps = append(steps, jig.Step{Name: "prepare-wait", Commands: jig.Commands{{Run: "true"}}})
-		}
-		last := &steps[len(steps)-1]
-		last.Wait = append(last.Wait, p.Wait...)
-	}
-	return steps
 }
 
 // crdPaths are the CRDs to apply: the spec's, else the Blueprint's crdFiles,
@@ -331,7 +309,8 @@ func (r *Runner) crdPaths() ([]string, error) {
 	return out, nil
 }
 
-// setValues reads --set k=v pairs into values.
+// setValues reads --set k=v pairs into values, nested at the key's dots as
+// helm --set nests them.
 func setValues(args []string) (map[string]interface{}, error) {
 	values := map[string]interface{}{}
 	for i := 0; i < len(args); i++ {
@@ -350,9 +329,24 @@ func setValues(args []string) (map[string]interface{}, error) {
 		if !ok {
 			return nil, fmt.Errorf("helm --set %q: want key=value", kv)
 		}
-		values[k] = v
+		setValue(values, k, v)
 	}
 	return values, nil
+}
+
+// setValue sets the value at a dotted key, a.b.c, in nested maps.
+func setValue(values map[string]interface{}, key string, v interface{}) {
+	parts := strings.Split(key, ".")
+	m := values
+	for _, p := range parts[:len(parts)-1] {
+		next, ok := m[p].(map[string]interface{})
+		if !ok {
+			next = map[string]interface{}{}
+			m[p] = next
+		}
+		m = next
+	}
+	m[parts[len(parts)-1]] = v
 }
 
 func entries(paths []string) jig.ApplyEntries {

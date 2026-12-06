@@ -243,7 +243,7 @@ func (dc *DependencyCoordinator) dependenciesReady(crd types.CRDEntry, nameToGVK
 			logger.Error().Str("crd", crd.Name).Str("dependency", depName).Msg("dependency GVK not found")
 			return false
 		}
-		switch strings.ToLower(depCond.Condition) {
+		switch strings.ToLower(string(depCond.Condition)) {
 		case string(structured.DependencyConditionHealthy):
 			select {
 			case <-dc.healthyCh[depGVK]:

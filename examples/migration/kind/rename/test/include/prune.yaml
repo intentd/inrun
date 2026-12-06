@@ -1,6 +1,6 @@
 # yaml-language-server: $schema=https://inrun.dev/schema/v1/include/e2e-expect.json
 # Prune: a forward run with prune removes the migrated sources
-expect:
+checks:
   # --- prune: forward with --set lifecycle.prune=true --yes ---
   - name: Patch Platform-03 status back to Ready
     kubectl: 

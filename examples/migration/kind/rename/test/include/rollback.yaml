@@ -1,6 +1,6 @@
 # yaml-language-server: $schema=https://inrun.dev/schema/v1/include/e2e-expect.json
 # Rollback: restore a source from its snapshot
-expect:
+checks:
   - name: Rollback dry-run reports the snapshotted destinations
     timeout: 30s
     commands:

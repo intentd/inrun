@@ -1,7 +1,9 @@
 # yaml-language-server: $schema=https://inrun.dev/schema/v1/include/e2e-expect.json
-expect:
+checks:
   # ── preview alias ──────────────────────────────────────────────────────────
-  - name: Apply via preview alias creates CR with alias annotation
+  # preview is read-only for console (get, list): an apply through it is
+  # refused, and its CR is made the way an alias apply would have written it.
+  - name: Apply via preview alias is refused (console may only read)
     after: cr-applied
     timeout: 60s
     kubectl:
@@ -17,25 +19,34 @@ expect:
           body: >
             {"target":"preview","name":"gw-preview","workloadType":"app",
             "team":"team-payments","environment":"staging",
-            "repoURL":"https://github.com/myorg/test","targetRevision":"main",
+            "repoURL":"https://github.com/myorg/payments","targetRevision":"main",
             "targetNamespace":"team-payments"}
-          jq: .name
-          assert:
-            equals: "gw-preview"
+          statusCode: 403
 
-  - name: Preview alias stamps serve-alias annotation on CR
+  - name: A preview CR, with the provenance an alias apply writes
     after: cr-applied
     timeout: 30s
     kubectl:
-      get:
-        - kind: PlatformResource
-          name: gw-preview
-          namespace: team-payments
-          field: .metadata.annotations["inrun.dev/serve-alias"]
-          assert:
-            equals: "preview"
+      apply:
+        - inline: |
+            apiVersion: gateway.fixture.inrun.dev/v1alpha1
+            kind: PlatformResource
+            metadata:
+              name: gw-preview
+              namespace: team-payments
+              annotations:
+                inrun.dev/serve-target: apifixture
+                inrun.dev/serve-alias: preview
+            spec:
+              workloadType: app
+              team: team-payments
+              environment: staging
+              productionApproval: CHG-E2E-0002
+              repoURL: https://github.com/myorg/payments
+              targetRevision: main
+              targetNamespace: team-payments
 
-  - name: GET via gateway for preview alias — payload shows alias field
+  - name: GET via gateway for preview alias — the payload, with its alias, is the response
     after: cr-applied
     timeout: 60s
     kubectl:
@@ -46,7 +57,7 @@ expect:
           path: /api/v1/resources/platformresource/team-payments/gw-preview
           headers:
             Authorization: "Bearer ${FIXTURE_CONSOLE_TOKEN}"
-          jq: .payload.alias
+          jq: .alias
           assert:
             equals: "preview"
 
@@ -61,11 +72,13 @@ expect:
           path: /api/v1/resources/platformresource/team-payments/gw-preview
           headers:
             Authorization: "Bearer ${FIXTURE_CONSOLE_TOKEN}"
-          jq: .spec
+          jq: '. | has("spec")'
           assert:
-            notExists: true
+            equals: "false"
 
   # ── internal alias ─────────────────────────────────────────────────────────
+  # internal routes by fieldSelector: workloadType app and the name
+  # internal-memo, so that is the CR applied through it.
   - name: Apply via internal alias creates CR with alias annotation
     after: cr-applied
     timeout: 60s
@@ -80,13 +93,13 @@ expect:
             Authorization: "Bearer ${FIXTURE_CONSOLE_TOKEN}"
             Content-Type: "application/json"
           body: >
-            {"target":"internal","name":"gw-internal","workloadType":"app",
+            {"target":"internal","name":"internal-memo","workloadType":"app",
             "team":"team-payments","environment":"staging",
-            "repoURL":"https://github.com/myorg/test","targetRevision":"main",
+            "repoURL":"https://github.com/myorg/payments","targetRevision":"main",
             "targetNamespace":"team-payments"}
           jq: .name
           assert:
-            equals: "gw-internal"
+            equals: "internal-memo"
 
   - name: GET via gateway for internal alias — alias provenance in payload
     after: cr-applied
@@ -96,7 +109,7 @@ expect:
         - service: inrun-gateway
           namespace: inrun-system
           port: 8080
-          path: /api/v1/resources/platformresource/team-payments/gw-internal
+          path: /api/v1/resources/platformresource/team-payments/internal-memo
           headers:
             Authorization: "Bearer ${FIXTURE_CONSOLE_TOKEN}"
           jq: .payload.alias
@@ -106,7 +119,7 @@ expect:
         - service: inrun-gateway
           namespace: inrun-system
           port: 8080
-          path: /api/v1/resources/platformresource/team-payments/gw-internal
+          path: /api/v1/resources/platformresource/team-payments/internal-memo
           headers:
             Authorization: "Bearer ${FIXTURE_CONSOLE_TOKEN}"
           jq: .payload.target
@@ -116,7 +129,7 @@ expect:
         - service: inrun-gateway
           namespace: inrun-system
           port: 8080
-          path: /api/v1/resources/platformresource/team-payments/gw-internal
+          path: /api/v1/resources/platformresource/team-payments/internal-memo
           headers:
             Authorization: "Bearer ${FIXTURE_CONSOLE_TOKEN}"
           jq: .spec.workloadType

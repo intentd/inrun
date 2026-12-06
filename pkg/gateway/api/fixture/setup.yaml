@@ -13,6 +13,12 @@ kind: Namespace
 metadata:
   name: argocd
 ---
+# inrun-system, for the token below: simulate runs this before any bundle.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: inrun-system
+---
 # The console's gateway token, in the namespace the bundle creates. The
 # gateway reads it when it exists and generates one only when it does not,
 # so the e2e's FIXTURE_CONSOLE_TOKEN is this value.

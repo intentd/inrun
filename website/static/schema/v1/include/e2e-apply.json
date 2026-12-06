@@ -34,6 +34,15 @@
           "additionalProperties": false,
           "description": "ApplyEntry is a single manifest to kubectl-apply during setup.",
           "properties": {
+            "description": {
+              "description": "Description explains the purpose of the applied resources.",
+              "type": [
+                "string",
+                "number",
+                "boolean",
+                "null"
+              ]
+            },
             "include": {
               "description": "Include names a file whose apply entries replace this one, their\npaths resolved from that file. It stands alone.",
               "type": [

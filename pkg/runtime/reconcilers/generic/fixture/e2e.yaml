@@ -15,7 +15,7 @@ spec:
   crd: ./crd.yaml
   cr: ./cr-suite.yaml
 
-  expect:
+  checks:
     - name: The dev server is running (run with --dev-server)
       timeout: 30s
       onFailure:

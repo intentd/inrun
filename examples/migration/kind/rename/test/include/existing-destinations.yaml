@@ -6,7 +6,7 @@
 # restores the source and keeps the copy, which the migration didn't create.
 # The newer intent is drift: neither it nor its source is touched. The suite's
 # finally removes what this phase applied.
-expect:
+checks:
   - name: Apply older sources whose destinations already exist
     timeout: 30s
     kubectl:

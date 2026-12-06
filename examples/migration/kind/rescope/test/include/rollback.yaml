@@ -1,6 +1,6 @@
 # yaml-language-server: $schema=https://inrun.dev/schema/v1/include/e2e-expect.json
 # Rollback: restore every namespaced source (team-c's under its new name)
-expect:
+checks:
   - name: Rollback dry-run reports the four snapshotted destinations
     timeout: 30s
     commands:

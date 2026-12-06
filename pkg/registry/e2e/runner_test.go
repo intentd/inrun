@@ -7,6 +7,8 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+
+	"github.com/intentd/tools/fileio"
 )
 
 func TestRunnerAbs(t *testing.T) {
@@ -71,13 +73,12 @@ kind: E2E
 metadata:
   name: runner-test
 spec:
-  environment:
-    cluster:
-      provider: none
+  cluster:
+    provider: none
   onFailure:
     commands:
       - run: touch ` + marker + `
-  expect:
+  checks:
     - name: the step
       timeout: 1s
       commands:
@@ -135,7 +136,7 @@ func TestRun_WritesTheReportWhenAStepFails(t *testing.T) {
 	if _, err := r.Run(context.Background()); err == nil {
 		t.Fatal("expected the failing step to fail the run")
 	}
-	raw, err := os.ReadFile(reportPath)
+	raw, err := fileio.ReadLocal(reportPath)
 	if err != nil {
 		t.Fatalf("no report: %v", err)
 	}
@@ -169,13 +170,12 @@ kind: E2E
 metadata:
   name: runner-finally-test
 spec:
-  environment:
-    cluster:
-      provider: none
+  cluster:
+    provider: none
   finally:
     commands:
       - run: echo ran >> ` + marks + `
-  expect:
+  checks:
     - name: the step
       timeout: 1s
       commands:
@@ -192,7 +192,7 @@ spec:
 		if _, runErr := r.Run(context.Background()); (runErr != nil) != fail {
 			t.Fatalf("fail=%v: Run err = %v", fail, runErr)
 		}
-		data, _ := os.ReadFile(marks)
+		data, _ := fileio.ReadLocal(marks)
 		if got := strings.Count(string(data), "ran\n"); got != 1 {
 			t.Fatalf("fail=%v: spec finally ran %d times, want 1", fail, got)
 		}

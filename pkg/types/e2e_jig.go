@@ -7,13 +7,14 @@ import "github.com/intentd/jig"
 // keep Inrun's e2e types reading as before.
 type (
 	Provision                = jig.Provision
+	E2EStep                  = jig.Step
+	E2ESteps                 = jig.Steps
 	ProvisionApplyEntry      = jig.ApplyEntry
 	ProvisionHelmInstall     = jig.HelmInstall
 	ProvisionWait            = jig.Wait
 	ProvisionApplyEntries    = jig.ApplyEntries
 	ProvisionHelmInstalls    = jig.HelmInstalls
 	ProvisionWaits           = jig.Waits
-	E2EEnvironment           = jig.Environment
 	E2EImport                = jig.Import
 	E2EOnFailure             = jig.OnFailure
 	E2EFinally               = jig.Finally
@@ -21,8 +22,8 @@ type (
 	ClusterProvider          = jig.ClusterProvider
 	E2ECluster               = jig.Cluster
 	E2EAfter                 = jig.After
-	E2EExpectation           = jig.Expectation
-	E2EExpectationScope      = jig.ExpectationScope
+	E2EExpectation           = jig.Check
+	E2EExpectationScope      = jig.CheckScope
 	E2EResourceCheck         = jig.ResourceCheck
 	E2ECommand               = jig.Command
 	E2EKubectl               = jig.Kubectl
@@ -44,20 +45,20 @@ type (
 	E2EKubectlPortForward    = jig.KubectlPortForward
 	E2EKubectlRestart        = jig.KubectlRestart
 	E2EKubectlScale          = jig.KubectlScale
-	E2EExpectations          = jig.Expectations
+	E2EExpectations          = jig.Checks
 	DataService              = jig.DataService
-	Ecosystem                = jig.Ecosystem
-	EcosystemPostgres        = jig.EcosystemPostgres
-	EcosystemMariadb         = jig.EcosystemMariadb
-	EcosystemRabbitmq        = jig.EcosystemRabbitmq
-	EcosystemRedis           = jig.EcosystemRedis
-	EcosystemKafka           = jig.EcosystemKafka
-	EcosystemSecrets         = jig.EcosystemSecrets
-	EcosystemExport          = jig.EcosystemExport
-	EcosystemDefine          = jig.EcosystemDefine
-	E2EExpectInclude         = jig.ExpectInclude
+	Ecosystem                = jig.DataSpec
+	EcosystemPostgres        = jig.PostgresSpec
+	EcosystemMariadb         = jig.MariadbSpec
+	EcosystemRabbitmq        = jig.RabbitmqSpec
+	EcosystemRedis           = jig.RedisSpec
+	EcosystemKafka           = jig.KafkaSpec
+	EcosystemSecrets         = jig.SecretsSpec
+	EcosystemExport          = jig.ExportSpec
+	EcosystemDefine          = jig.DefineSpec
+	E2EExpectInclude         = jig.ChecksInclude
 	E2EExternalInclude       = jig.ExternalInclude
-	E2EImagesInclude         = jig.ImagesInclude
+	E2EServicesInclude       = jig.ServicesInclude
 	E2EApplyInclude          = jig.ApplyInclude
 	E2EHelmInclude           = jig.HelmInclude
 )
@@ -74,7 +75,7 @@ var (
 func ValidClusterProviders() []string { return jig.ValidClusterProviders() }
 
 // IsE2EExpectIncludeDoc reports whether the file is a valid expect include.
-func IsE2EExpectIncludeDoc(path string) (bool, error) { return jig.IsExpectIncludeDoc(path) }
+func IsE2EExpectIncludeDoc(path string) (bool, error) { return jig.IsChecksIncludeDoc(path) }
 
 // IsE2EExternalIncludeDoc reports whether the file is a valid external check include.
 func IsE2EExternalIncludeDoc(path string) (bool, error) { return jig.IsExternalIncludeDoc(path) }

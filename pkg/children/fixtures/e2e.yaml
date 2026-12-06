@@ -13,7 +13,7 @@ spec:
   crd: ./crd.yaml
   cr: ./cr.yaml
 
-  expect:
+  checks:
     - include: ./include/01-resources.yaml
     - include: ./include/02-cleanup.yaml
 

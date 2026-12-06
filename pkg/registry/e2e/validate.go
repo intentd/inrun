@@ -65,7 +65,7 @@ func ValidateImports(baseDir string, imports []types.E2EImport) []error {
 // with cluster.provider none there is nowhere to install it. What else such
 // a test can't do, jig checks.
 func noClusterInstall(spec *types.E2ESpec) []error {
-	if spec == nil || spec.Environment.Provider() != types.ProviderNone {
+	if spec == nil || spec.RequiresCluster() {
 		return nil
 	}
 	if spec.Blueprint != "" || spec.CRD != "" || len(spec.CRDFiles) > 0 || len(spec.CRFiles) > 0 {
@@ -122,13 +122,13 @@ func Validate(path string) (*jig.Declaration, []error) {
 	if doc.Metadata.Name == "" {
 		errs = append(errs, fmt.Errorf("metadata.name is required"))
 	}
-	noCluster := doc.Spec.Environment.Provider() == types.ProviderNone
+	noCluster := !doc.Spec.RequiresCluster()
 	if doc.Spec.Blueprint != "" && doc.Spec.CRD == "" && !noCluster {
 		errs = append(errs, fmt.Errorf("spec.crd is required with spec.blueprint"))
 	}
 	aggregator := len(doc.Imports) > 0 && doc.Spec.Blueprint == "" && doc.Spec.Init == nil
-	if !aggregator && len(doc.Spec.Expect) == 0 {
-		errs = append(errs, fmt.Errorf("spec.expect must contain at least one expectation"))
+	if !aggregator && len(doc.Spec.Checks) == 0 {
+		errs = append(errs, fmt.Errorf("spec.checks must contain at least one check"))
 	}
 	errs = append(errs, noClusterInstall(&doc.Spec)...)
 	errs = append(errs, ValidatePaths(baseDir, &doc.Spec)...)

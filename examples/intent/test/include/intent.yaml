@@ -1,6 +1,6 @@
 # yaml-language-server: $schema=https://inrun.dev/schema/v1/include/e2e-expect.json
 # Intent: the gateway turns the intent into a reconciled Website and reads it back
-expect:
+checks:
   - name: Intent accepted by the gateway
     after: cr-applied
     timeout: 60s

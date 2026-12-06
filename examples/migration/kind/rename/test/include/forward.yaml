@@ -1,6 +1,6 @@
 # yaml-language-server: $schema=https://inrun.dev/schema/v1/include/e2e-expect.json
 # Forward migration: the selected sources move, with spec and snapshot
-expect:
+checks:
   # The forward run reads each source as it is now, not as the dry run saw it.
   - name: Edit platform-01 after the dry run
     timeout: 30s

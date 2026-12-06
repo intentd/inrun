@@ -19,22 +19,28 @@ spec:
   env:
     FIXTURE_CONSOLE_TOKEN: fixture-console-e2e
 
-  prepare:
-    apply:
-      - path: ./setup.yaml
-        wait:
-          - kind: Namespace
-            name: team-payments
-            timeout: 10s
-          - kind: Namespace
-            name: team-platform
-            timeout: 10s
-    helm:
-      - include: ./include/helm/argo-cd.yaml
-      - include: ./include/helm/cert-manager.yaml
-      - include: ./include/helm/kube-prometheus-stack.yaml
+  steps:
+    - name: install
+      apply:
+        - path: ./setup.yaml
+          wait:
+            - kind: Namespace
+              name: team-payments
+              timeout: 10s
+            - kind: Namespace
+              name: team-platform
+              timeout: 10s
+    - name: argo-cd
+      helm:
+        include: ./include/helm/argo-cd.yaml
+    - name: cert-manager
+      helm:
+        include: ./include/helm/cert-manager.yaml
+    - name: kube-prometheus-stack
+      helm:
+        include: ./include/helm/kube-prometheus-stack.yaml
 
-  expect:
+  checks:
     - name: The admission webhook is registered
       timeout: 60s
       onFailure:

@@ -6,10 +6,9 @@ metadata:
   description: Proves a leaf with no spec.env inherits the suite's.
 
 spec:
-  environment:
-    cluster:
-      provider: none
-  expect:
+  cluster:
+    provider: none
+  checks:
     - name: suite env reaches a leaf with no env of its own
       timeout: 5s
       commands:

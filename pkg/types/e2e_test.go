@@ -3,12 +3,9 @@ package types
 import (
 	"os"
 	"reflect"
-	"strings"
 	"testing"
 
-	"github.com/intentd/tools/cluster"
 	"github.com/intentd/tools/resolver/env"
-	"github.com/intentd/tools/structured"
 )
 
 // withEnv sets key=value for the duration of the test, restoring the prior
@@ -215,93 +212,5 @@ func TestEnvResolver_Expand(t *testing.T) {
 		if got := r.Expand(in); got != want {
 			t.Errorf("Expand(%q) = %q, want %q", in, got, want)
 		}
-	}
-}
-
-func TestEffectiveLoadImages(t *testing.T) {
-	tests := []struct {
-		name      string
-		env       *E2EEnvironment
-		cli       []string
-		want      []string
-		wantErr   bool
-		wantInErr string
-	}{
-		{
-			name: "nil environment, no cli",
-			env:  nil,
-			cli:  nil,
-			want: nil,
-		},
-		{
-			name: "nil environment, cli only",
-			env:  nil,
-			cli:  []string{"app:1"},
-			want: []string{"app:1"},
-		},
-		{
-			name: "nil environment, cli deduped",
-			env:  nil,
-			cli:  []string{"app:1", "app:1", " "},
-			want: []string{"app:1"},
-		},
-		{
-			name: "schema only",
-			env:  &E2EEnvironment{Images: cluster.Images{{Image: "app:1"}}},
-			cli:  nil,
-			want: []string{"app:1"},
-		},
-		{
-			name: "schema and cli subset",
-			env: &E2EEnvironment{Images: cluster.Images{
-				{Image: "app:1"},
-				{Image: "sidecar:1"},
-			}},
-			cli:  []string{"app:1"},
-			want: []string{"app:1"},
-		},
-		{
-			name:      "cli widens the schema",
-			env:       &E2EEnvironment{Images: cluster.Images{{Image: "app:1"}}},
-			cli:       []string{"other:1"},
-			wantErr:   true,
-			wantInErr: `--images "other:1" is not declared in the schema`,
-		},
-		{
-			name: "build entry resolves to its image reference",
-			env: &E2EEnvironment{Images: cluster.Images{
-				{Image: "built:1", Build: &cluster.Build{Context: "./app"}},
-			}},
-			cli:  nil,
-			want: []string{"built:1"},
-		},
-		{
-			name: "build entry without image gets the default name",
-			env: &E2EEnvironment{Images: cluster.Images{
-				{Build: &cluster.Build{Context: "./app"}},
-			}},
-			cli:  nil,
-			want: []string{"jig-myapp-0"},
-		},
-	}
-	for _, tc := range tests {
-		t.Run(tc.name, func(t *testing.T) {
-			got, err := tc.env.EffectiveLoadImages("myapp", tc.cli)
-			if tc.wantErr {
-				if err == nil {
-					t.Fatal("expected error, got nil")
-				}
-				if tc.wantInErr != "" && !strings.Contains(err.Error(), tc.wantInErr) {
-					t.Errorf("error = %q, want it to contain %q", err, tc.wantInErr)
-				}
-				return
-			}
-			if err != nil {
-				t.Fatalf("unexpected error: %v", err)
-			}
-			if !structured.StringSliceEqual(got, tc.want) {
-				t.Errorf("images = %v, want %v", got, tc.want)
-			}
-		})
 	}
 }

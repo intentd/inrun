@@ -13,7 +13,7 @@ spec:
   crd: ../manifests/crd.yaml
   cr: ../manifests/cr.yaml
 
-  expect:
+  checks:
     - name: The dev server is running (run with --dev-server)
       timeout: 30s
       onFailure:

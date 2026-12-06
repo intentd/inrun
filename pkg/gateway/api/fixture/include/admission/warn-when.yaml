@@ -1,5 +1,5 @@
 # yaml-language-server: $schema=https://inrun.dev/schema/v1/include/e2e-expect.json
-expect:
+checks:
   # Outside the serve rule's window the ticket is optional, and the warn
   # rule reports it; inside it, the ticket is required and the CR is denied.
   # The window is the serve include's condition, as written there.
@@ -17,6 +17,9 @@ expect:
         negate: true
     commands:
       - run: |
+          # A fresh create each try: kubectl apply sends nothing for an
+          # unchanged CR, so admission would not run again.
+          kubectl delete platformresource payments-api-prod -n team-payments --ignore-not-found --wait >/dev/null
           kubectl apply -f - <<'EOF'
           apiVersion: gateway.fixture.inrun.dev/v1alpha1
           kind: PlatformResource
@@ -47,6 +50,9 @@ expect:
           weekday: true
     commands:
       - run: |
+          # A fresh create each try: kubectl apply sends nothing for an
+          # unchanged CR, so admission would not run again.
+          kubectl delete platformresource payments-api-prod -n team-payments --ignore-not-found --wait >/dev/null
           kubectl apply -f - <<'EOF'
           apiVersion: gateway.fixture.inrun.dev/v1alpha1
           kind: PlatformResource

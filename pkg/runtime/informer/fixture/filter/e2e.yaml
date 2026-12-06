@@ -15,7 +15,7 @@ spec:
   crd: ./crd.yaml
   cr: ./cr-active.yaml
 
-  expect:
+  checks:
     # Active CR — filter passes, reconciler runs, ConfigMap created.
     - name: Active CR reconciled — ConfigMap created, health healthy
       after: cr-applied

@@ -11,10 +11,12 @@ spec:
   crd: ./crd-protected.yaml
   cr: ./cr-app.yaml
 
-  prepare:
-    - ./crd-unprotected.yaml   # LogStream CRD — not protected, included to test contrast
+  steps:
+    - name: install
+      apply:
+        - ./crd-unprotected.yaml   # LogStream CRD — not protected, included to test contrast
 
-  expect:
+  checks:
     - name: The admission webhook is registered
       timeout: 60s
       onFailure:

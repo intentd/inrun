@@ -1,5 +1,5 @@
 # yaml-language-server: $schema=https://inrun.dev/schema/v1/include/e2e-expect.json
-expect:
+checks:
   - name: Apply via primary target creates CR and returns pollUrl
     after: cr-applied
     timeout: 60s
@@ -16,7 +16,7 @@ expect:
           body: >
             {"target":"apifixture","name":"gw-primary","workloadType":"app",
             "team":"team-payments","environment":"staging",
-            "repoURL":"https://github.com/myorg/test","targetRevision":"main",
+            "repoURL":"https://github.com/myorg/payments","targetRevision":"main",
             "targetNamespace":"team-payments"}
           jq: .pollUrl
           assert:
@@ -30,7 +30,7 @@ expect:
         - kind: PlatformResource
           name: gw-primary
           namespace: team-payments
-          field: .metadata.annotations["inrun.dev/serve-target"]
+          field: '.metadata.annotations.inrun\.dev/serve-target'
           assert:
             equals: "apifixture"
 
@@ -42,7 +42,7 @@ expect:
         - kind: PlatformResource
           name: gw-primary
           namespace: team-payments
-          field: .metadata.annotations["inrun.dev/serve-alias"]
+          field: '.metadata.annotations.inrun\.dev/serve-alias'
           assert:
             notExists: true
 

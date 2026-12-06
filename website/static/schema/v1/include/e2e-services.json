@@ -1,0 +1,411 @@
+{
+  "$defs": {
+    "cluster.Build": {
+      "additionalProperties": false,
+      "description": "Build is the build block of an Image.",
+      "properties": {
+        "args": {
+          "additionalProperties": {
+            "type": [
+              "string",
+              "number",
+              "boolean"
+            ]
+          },
+          "description": "Args are the Dockerfile's ARG values, as Docker Compose's build.args:\n--build-arg NAME=VALUE, in name order.",
+          "type": [
+            "object",
+            "null"
+          ]
+        },
+        "context": {
+          "description": "Context is the build context directory.",
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "null"
+          ]
+        },
+        "dockerfile": {
+          "description": "Dockerfile is the Dockerfile path. Defaults to \"Dockerfile\".",
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "null"
+          ]
+        },
+        "target": {
+          "description": "Target is the stage of a multi-stage Dockerfile to build: --target.",
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "null"
+          ]
+        }
+      },
+      "type": "object"
+    },
+    "cluster.Git": {
+      "additionalProperties": false,
+      "description": "Git is where a service's build comes from: a remote repository, cloned, or a local one, used as it is or at a branch or ref.",
+      "properties": {
+        "branch": {
+          "description": "Branch or Ref picks what to build; neither is the default branch\n(remote) or the working tree as it is (local).",
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "null"
+          ]
+        },
+        "pull": {
+          "description": "Pull says when a remote clone is fetched: Always (the default: every\nrun, so a branch is its latest commit) or IfNotPresent (a cached\nclone is used as it is). A local repository is never pulled.",
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "null"
+          ]
+        },
+        "ref": {
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "null"
+          ]
+        },
+        "url": {
+          "description": "URL is a remote repository (https://…, git@host:org/repo.git) or a\nlocal path to one.",
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "null"
+          ]
+        }
+      },
+      "type": "object"
+    },
+    "cluster.KeyValues": {
+      "anyOf": [
+        {
+          "items": {
+            "description": "key=value",
+            "type": [
+              "string",
+              "number",
+              "boolean"
+            ]
+          },
+          "type": "array"
+        },
+        {
+          "additionalProperties": {
+            "type": [
+              "string",
+              "number",
+              "boolean"
+            ]
+          },
+          "description": "KeyValues are a service's labels or annotations, written as Compose writes them: a map, or a list of key=value.",
+          "type": "object"
+        }
+      ],
+      "description": "KeyValues are a service's labels or annotations, written as Compose writes them: a map, or a list of key=value."
+    },
+    "cluster.Service": {
+      "additionalProperties": false,
+      "description": "Service is one of Services, as Compose's: its image, a reference (the short form) or a build that produces it, deployed when it declares deploy.",
+      "properties": {
+        "annotations": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/cluster.KeyValues"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "build": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/cluster.Build"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Build, when set, builds the image before loading it."
+        },
+        "dependsOn": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/structured.DependsOnMap"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "DependsOn are the services this one's Deployment comes after, as Docker\nCompose's depends_on: each started (its Deployment applied, the\ndefault) or healthy (its pods ready) first. A forEach entry's base\nname is every row."
+        },
+        "forEach": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/structured.ForEach"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "ForEach repeats the entry once per row (Services.ExpandForEach): until\nthen its other values are templates that read .item, kept as written."
+        },
+        "git": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/cluster.Git"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Git is the repository the build comes from: build.context and\ndockerfile resolve inside its checkout. Without it, they resolve\nfrom the file that declares the service."
+        },
+        "image": {
+          "description": "Image is the reference the service loads or deploys.\nFor a build, it is also the reference the build produces.\nDefaults to jig-\u003cname\u003e-\u003cindex\u003e or jig-image-\u003cindex\u003e when omitted on a build.",
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "null"
+          ]
+        },
+        "include": {
+          "description": "Include names a file whose services replace this entry, with their\nbuild paths resolved from that file. It stands alone: an entry with\ninclude sets nothing else. The caller expands it before using the list.",
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "null"
+          ]
+        },
+        "labels": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/cluster.KeyValues"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Labels and Annotations are the service's own, as Compose's: stamped\non what deploying it makes (the Deployment, its pods, the Service,\nthe env files' Secrets), the caller's labels winning over these."
+        },
+        "name": {
+          "description": "Name is how other services' dependsOn refers to this one: its key in\nServices.",
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "null"
+          ]
+        },
+        "networks": {
+          "description": "Networks are the networks the service is on, as Compose's: services\nreach each other only on a network they share. The caller turns them\ninto pod labels and NetworkPolicies (see NetworkPolicy).",
+          "items": {
+            "type": [
+              "string",
+              "number",
+              "boolean"
+            ]
+          },
+          "type": [
+            "array",
+            "null"
+          ]
+        }
+      },
+      "type": "object"
+    },
+    "cluster.Services": {
+      "additionalProperties": {
+        "$ref": "#/$defs/cluster.Service"
+      },
+      "description": "Services are the services a run builds, loads and deploys, as Docker Compose's: a map keyed by name, in the order written.",
+      "properties": {
+        "include": {
+          "anyOf": [
+            {
+              "description": "Path to a file",
+              "type": [
+                "string",
+                "number",
+                "boolean"
+              ]
+            },
+            {
+              "items": {
+                "description": "Path to a file",
+                "type": [
+                  "string",
+                  "number",
+                  "boolean"
+                ]
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Files whose services: maps merge in here."
+        }
+      },
+      "type": "object"
+    },
+    "spec.ServicesInclude": {
+      "additionalProperties": false,
+      "description": "ServicesInclude is the file services.include names: its services merge in where the include is.",
+      "properties": {
+        "services": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/cluster.Services"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "type": "object"
+    },
+    "structured.DependsOnCondition": {
+      "anyOf": [
+        {
+          "description": "started or healthy",
+          "type": [
+            "string",
+            "number",
+            "boolean"
+          ]
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "condition": {
+              "type": [
+                "string",
+                "number",
+                "boolean",
+                "null"
+              ]
+            }
+          },
+          "type": "object"
+        }
+      ]
+    },
+    "structured.DependsOnMap": {
+      "anyOf": [
+        {
+          "items": {
+            "description": "A name; waited for until it has started",
+            "type": [
+              "string",
+              "number",
+              "boolean"
+            ]
+          },
+          "type": "array"
+        },
+        {
+          "additionalProperties": {
+            "anyOf": [
+              {
+                "description": "The condition: started or healthy (where it is used says which apply)",
+                "type": [
+                  "string",
+                  "number",
+                  "boolean"
+                ]
+              },
+              {
+                "additionalProperties": false,
+                "properties": {
+                  "condition": {
+                    "description": "started or healthy",
+                    "type": [
+                      "string",
+                      "number",
+                      "boolean",
+                      "null"
+                    ]
+                  }
+                },
+                "type": "object"
+              }
+            ]
+          },
+          "type": "object"
+        }
+      ]
+    },
+    "structured.ForEach": {
+      "additionalProperties": false,
+      "properties": {
+        "as": {
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "null"
+          ]
+        },
+        "exclude": {
+          "items": {
+            "type": "object"
+          },
+          "type": [
+            "array",
+            "null"
+          ]
+        },
+        "include": {
+          "items": {
+            "type": "object"
+          },
+          "type": [
+            "array",
+            "null"
+          ]
+        },
+        "items": {
+          "items": true,
+          "type": [
+            "array",
+            "null"
+          ]
+        },
+        "matrix": {
+          "additionalProperties": {
+            "items": true,
+            "type": "array"
+          },
+          "type": [
+            "object",
+            "null"
+          ]
+        }
+      },
+      "type": "object"
+    }
+  },
+  "$id": "https://inrun.dev/schema/v1/include/e2e-services.json",
+  "$ref": "#/$defs/spec.ServicesInclude",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Inrun include: e2e-services"
+}

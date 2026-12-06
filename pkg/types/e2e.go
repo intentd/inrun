@@ -3,6 +3,7 @@ package types
 import (
 	"fmt"
 	"github.com/intentd/jig"
+	"github.com/intentd/tools/cluster"
 
 	"github.com/intentd/kel/core"
 	"github.com/intentd/tools/schemagen"
@@ -124,17 +125,29 @@ type E2ESpec struct {
 	// Init uses an example pack — for Inrun's own CI.
 	Init *E2EInit `yaml:"init,omitempty"`
 
-	// Environment is the cluster the run executes against and the
-	// infrastructure it needs before the test's own dependencies are
-	// installed: the cluster itself, the images to build and load, and
-	// cluster furniture (namespaces, an ingress controller, a storage class)
-	// that the prepare phase's charts and manifests expect to exist.
-	Environment *E2EEnvironment `yaml:"environment,omitempty"`
+	// The rest is a jig, as jig's own files write it: what stands, then the
+	// steps, then the checks.
 
-	// Prepare is the test's own dependencies and the workload under test:
-	// ecosystem infrastructure (Postgres, RabbitMQ, Redis) and the manifests
-	// and charts that install the workload.
-	Prepare *Prepare `yaml:"prepare,omitempty"`
+	// Cluster is the cluster the run executes against (kind by default;
+	// provider none runs commands only).
+	Cluster E2ECluster `yaml:"cluster,omitempty"`
+
+	// Services are images to run beside the workload, as Docker Compose
+	// writes them.
+	Services cluster.Services `yaml:"services,omitempty"`
+
+	// Data is the data services the test needs (Postgres, RabbitMQ, Redis,
+	// …), each from its operator, installed before anything else.
+	Data *Ecosystem `yaml:"data,omitempty"`
+
+	// Provision is the cluster furniture installed before the CRDs:
+	// manifests (apply), charts (helm) and what to wait for (wait).
+	Provision `yaml:",inline"`
+
+	// Steps are the test's own steps, in order, after the CRDs and the
+	// Inrun bundle are installed and before the CR is applied: the manifests
+	// and charts that install the workload under test.
+	Steps E2ESteps `yaml:"steps,omitempty"`
 
 	// ValuesFiles is a list of Helm values files passed to the Inrun chart
 	// installation during e2e. Paths are relative to the e2e.yaml file.
@@ -147,8 +160,9 @@ type E2ESpec struct {
 	// Same syntax as a Blueprint functions block — same FuncMap registration, same functions.
 	Functions KELFunctionRegistry `yaml:"functions,omitempty"`
 
-	// Expect is the list of expectations to check after each lifecycle event.
-	Expect E2EExpectations `yaml:"expect"`
+	// Checks are what proves the test, each after a lifecycle event
+	// (after: cr-applied, cr-deleted, or a step's name).
+	Checks E2EExpectations `yaml:"checks"`
 
 	// OnFailure declares operations to run once for the suite when any
 	// expectation, or the setup before them, fails. It is a post block: the
@@ -169,6 +183,12 @@ type E2ESpec struct {
 	// Env declares environment variables available to all expectations in this
 	// e2e spec. Values support variable expansion.
 	Env map[string]string `yaml:"env,omitempty"`
+}
+
+// RequiresCluster reports whether the run needs a cluster: every provider
+// but none (commands only), as jig decides it.
+func (s *E2ESpec) RequiresCluster() bool {
+	return s.Cluster.EffectiveProvider() != ProviderNone
 }
 
 // ResolveEnv returns an EnvResolver for expect, scoped to this spec.
@@ -288,8 +308,8 @@ var ValidAfterValues = []E2EAfter{AfterSetupComplete, AfterCRApplied, AfterCRDel
 // walk the same list with their own locations.
 func (s *E2ESpec) Validate() []error {
 	var errs []error
-	for i, e := range s.Expect {
-		loc := fmt.Sprintf("expect[%d] %q", i, e.Name)
+	for i, e := range s.Checks {
+		loc := fmt.Sprintf("checks[%d] %q", i, e.Name)
 
 		if e.Include != "" {
 			errs = append(errs, fmt.Errorf("%s: include must be expanded before validation", loc))

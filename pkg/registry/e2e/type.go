@@ -53,8 +53,7 @@ type Options struct {
 	// Functions are the template functions expectations and post blocks
 	// start from; nil is KEL's. The spec's functions are added to them.
 	Functions template.FuncMap
-	// Images are container images to load into the cluster before the test.
-	// Narrows setup.images when both are set; standalone when the schema
-	// declares none (eg. CI case).
-	Images []string
+	// Services narrows environment.services, by name or image; when it
+	// declares none, they are the images to load (the CI case).
+	Services []string
 }

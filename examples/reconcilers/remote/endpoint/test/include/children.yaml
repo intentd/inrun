@@ -1,6 +1,6 @@
 # yaml-language-server: $schema=https://inrun.dev/schema/v1/include/e2e-expect.json
 # Children: what the reconciler returns is applied, and drift is corrected
-expect:
+checks:
   - name: Deployment created and ready
     after: cr-applied
     timeout: 120s

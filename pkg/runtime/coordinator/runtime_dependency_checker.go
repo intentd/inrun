@@ -121,21 +121,21 @@ func (dc *DependencyCoordinator) checkDependencyHealthForGVK(gvk string) {
 				depHealth.SetStarted()
 			}
 
-		} else if depHealth.Started() && depCond.Condition == string(structured.DependencyConditionStarted) {
+		} else if depHealth.Started() && depCond.Condition == structured.DependencyConditionStarted {
 			state = structured.DependencyConditionStarted
 		} else if depHealth.Pending() {
-			state = structured.DependencyCondtionPending
+			state = structured.DependencyConditionPending
 		} else {
 			state = structured.DependencyConditionDegraded
 		}
 
-		if acceptableCondition == string(state) || depHealth.IsHealthy() {
+		if acceptableCondition == state || depHealth.IsHealthy() {
 			satisfied = true
 		}
 
 		health.SetDependencyHealth(depName, vitals.DependencyStatus{
 			Name:                depName,
-			AcceptableCondition: acceptableCondition,
+			AcceptableCondition: string(acceptableCondition),
 			State:               string(state),
 			Condition:           string(state),
 			Satisfied:           satisfied,

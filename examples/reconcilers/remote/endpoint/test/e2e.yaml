@@ -13,18 +13,19 @@ spec:
   crd: ../manifests/crd.yaml
   cr: ../manifests/cr.yaml
 
-  prepare:
-    apply:
-      - path: ../manifests/secret.yaml
-      - path: ../reconciler/deploy.yaml
-        wait:
-          - kind: Deployment
-            name: webapp-reconciler
-            namespace: default
-            ready: true
-            timeout: 60s
+  steps:
+    - name: install
+      apply:
+        - path: ../manifests/secret.yaml
+        - path: ../reconciler/deploy.yaml
+          wait:
+            - kind: Deployment
+              name: webapp-reconciler
+              namespace: default
+              ready: true
+              timeout: 60s
 
-  expect:
+  checks:
     - include: ./include/reconcile.yaml
     - include: ./include/children.yaml
     - include: ./include/auth.yaml

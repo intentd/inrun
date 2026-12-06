@@ -12,7 +12,7 @@ spec:
   valuesFiles:
     - ./values.yaml
 
-  expect:
+  checks:
     - name: Deployment and Service created
       after: cr-applied
       timeout: 60s

@@ -37,6 +37,15 @@
             "null"
           ]
         },
+        "description": {
+          "description": "Description explains the purpose of the Helm installation.",
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "null"
+          ]
+        },
         "include": {
           "description": "Include names a file whose releases replace this one, their local\nchart and values paths resolved from that file. It stands alone.",
           "type": [

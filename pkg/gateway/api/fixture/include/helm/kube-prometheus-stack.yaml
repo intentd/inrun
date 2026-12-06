@@ -7,15 +7,23 @@ helm:
     createNamespace: true
     version: "61.3.2"
     values:
-      grafana.enabled: "false"
-      alertmanager.enabled: "false"
-      nodeExporter.enabled: "false"
-      kubeStateMetrics.enabled: "false"
-      prometheus.enabled: "false"
-      prometheusOperator.admissionWebhooks.enabled: "false"
-      # The operator's TLS mounts the admission webhooks' certificate
-      # secret, which only their hook jobs create: off with them.
-      prometheusOperator.tls.enabled: "false"
+      grafana:
+        enabled: false
+      alertmanager:
+        enabled: false
+      nodeExporter:
+        enabled: false
+      kubeStateMetrics:
+        enabled: false
+      prometheus:
+        enabled: false
+      prometheusOperator:
+        admissionWebhooks:
+          enabled: false
+        # The operator's TLS mounts the admission webhooks' certificate
+        # secret, which only their hook jobs create: off with them.
+        tls:
+          enabled: false
     wait:
       - kind: Deployment
         name: kube-prometheus-stack-operator
