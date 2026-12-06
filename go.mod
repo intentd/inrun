@@ -6,11 +6,11 @@ require (
 	github.com/go-jose/go-jose/v4 v4.1.4
 	github.com/go-logr/zerologr v1.2.3
 	github.com/go-playground/validator/v10 v10.30.2
-	github.com/intentd/jig v0.1.1-0.20261206174636-53a4da274e9d
+	github.com/intentd/jig v0.1.0
 	github.com/intentd/kel v0.1.3
-	github.com/intentd/kome v0.0.0-20261125154229-ed83fde0354a
+	github.com/intentd/kome v0.1.0
 	github.com/intentd/kubewright v0.1.5
-	github.com/intentd/tools v0.0.0-20261206145839-41d0033256d5
+	github.com/intentd/tools v0.0.0-20261206203356-f63e465f2c9e
 	github.com/invopop/jsonschema v0.14.0
 	github.com/joho/godotenv v1.5.1
 	github.com/opencontainers/go-digest v1.0.0
