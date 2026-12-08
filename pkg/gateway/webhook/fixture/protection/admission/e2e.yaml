@@ -11,12 +11,7 @@ spec:
   crd: ./crd.yaml
   cr: ./cr-valid.yaml
 
-  cluster:
-    provider: kind
-    name: inrun-e2e
-    reuse: false
-
-  expect:
+  checks:
     - name: Valid CR accepted — deployment created
       after: cr-applied
       timeout: 90s

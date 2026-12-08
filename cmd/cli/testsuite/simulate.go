@@ -21,7 +21,7 @@ import (
 	"github.com/intentd/inrun/pkg/template"
 	"github.com/intentd/inrun/pkg/tools/devserver"
 	"github.com/intentd/inrun/pkg/types"
-	"github.com/intentd/inrun/pkg/util/fileio"
+	"github.com/intentd/tools/fileio"
 	"github.com/spf13/cobra"
 	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
 )
@@ -312,6 +312,11 @@ func RunSimulateFromSpec(ctx context.Context, path string, simOpts CliSimulateOp
 	}
 
 	dir := filepath.Dir(path)
+	if doc.Spec != nil {
+		if err := types.ExpandSimulatePrepareIncludes(doc.Spec.Prepare, dir); err != nil {
+			return nil, fmt.Errorf("expanding simulate prepare includes in %s: %w", path, err)
+		}
+	}
 	start := time.Now()
 
 	// Aggregator: imports but no spec.
@@ -377,8 +382,8 @@ func RunSimulateFromSpec(ctx context.Context, path string, simOpts CliSimulateOp
 		crdPaths = append(crdPaths, abs)
 	}
 
-	for _, p := range doc.Spec.SetupPaths() {
-		opts.Setup = append(opts.Setup, cmdutil.JoinPath(path, p))
+	for _, p := range doc.Spec.PreparePaths() {
+		opts.Prepare = append(opts.Prepare, cmdutil.JoinPath(path, p))
 	}
 
 	m := merger.New(blueprintPath)

@@ -13,12 +13,7 @@ spec:
   crd: ./crd.yaml
   cr: ./cr.yaml
 
-  cluster:
-    provider: kind
-    name: inrun-health-probe
-    reuse: false
-
-  expect:
+  checks:
     - name: HealthProbe CR reaches Running status
       after: cr-applied
       timeout: 60s

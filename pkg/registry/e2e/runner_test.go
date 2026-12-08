@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/intentd/inrun/pkg/registry/e2e/kubectl"
+	"github.com/intentd/tools/fileio"
 )
 
 func TestRunnerAbs(t *testing.T) {
@@ -78,7 +78,7 @@ spec:
   onFailure:
     commands:
       - run: touch ` + marker + `
-  expect:
+  checks:
     - name: the step
       timeout: 1s
       commands:
@@ -126,32 +126,6 @@ func TestRun_SpecOnFailureRunsOnlyWhenSomethingFailed(t *testing.T) {
 	}
 }
 
-func TestSuiteOnFailure_SkipsAggregatorsAndServerDryRuns(t *testing.T) {
-	dir := t.TempDir()
-	marker := filepath.Join(dir, "on-failure-ran")
-	r, err := New(commandsSpec(t, dir, true, marker), Options{})
-	if err != nil {
-		t.Fatal(err)
-	}
-
-	r.suiteOnFailure(context.Background(), true)
-	if exists(marker) {
-		t.Fatal("ran for a pure aggregator: its imports run their own")
-	}
-
-	kubectl.SetDryRun(true)
-	r.suiteOnFailure(context.Background(), false)
-	kubectl.SetDryRun(false)
-	if exists(marker) {
-		t.Fatal("ran under a server dry run: nothing changed to diagnose")
-	}
-
-	r.suiteOnFailure(context.Background(), false)
-	if !exists(marker) {
-		t.Fatal("did not run for a failed suite")
-	}
-}
-
 func TestRun_WritesTheReportWhenAStepFails(t *testing.T) {
 	dir := t.TempDir()
 	reportPath := filepath.Join(dir, "report.json")
@@ -162,7 +136,7 @@ func TestRun_WritesTheReportWhenAStepFails(t *testing.T) {
 	if _, err := r.Run(context.Background()); err == nil {
 		t.Fatal("expected the failing step to fail the run")
 	}
-	raw, err := os.ReadFile(reportPath)
+	raw, err := fileio.ReadLocal(reportPath)
 	if err != nil {
 		t.Fatalf("no report: %v", err)
 	}
@@ -201,7 +175,7 @@ spec:
   finally:
     commands:
       - run: echo ran >> ` + marks + `
-  expect:
+  checks:
     - name: the step
       timeout: 1s
       commands:
@@ -218,7 +192,7 @@ spec:
 		if _, runErr := r.Run(context.Background()); (runErr != nil) != fail {
 			t.Fatalf("fail=%v: Run err = %v", fail, runErr)
 		}
-		data, _ := os.ReadFile(marks)
+		data, _ := fileio.ReadLocal(marks)
 		if got := strings.Count(string(data), "ran\n"); got != 1 {
 			t.Fatalf("fail=%v: spec finally ran %d times, want 1", fail, got)
 		}

@@ -2,9 +2,10 @@ package blueprint
 
 import (
 	"slices"
+	"sort"
 	"strings"
 
-	"github.com/intentd/inrun/pkg/util/kube"
+	"github.com/intentd/tools/kube"
 
 	"github.com/intentd/inrun/domain"
 	"github.com/intentd/inrun/pkg/children"
@@ -181,6 +182,28 @@ func (c *Blueprint) collectGatewayAPISecretRefs() []*types.KubernetesSecretRef {
 		refs = append(refs, t.SecretRef)
 	}
 	return refs
+}
+
+// gatewayClusterTokenSecrets returns the names of the Secrets holding
+// gateway.clusters tokens and CAs, sorted.
+func (c *Blueprint) gatewayClusterTokenSecrets() []string {
+	if !c.IsGatewayEnabled() || c.GatewayClustersEmpty() {
+		return nil
+	}
+	seen := map[string]bool{}
+	for _, cfg := range c.GatewayClusters() {
+		for _, ref := range []*types.KubernetesSecretRef{cfg.TokenRef, cfg.CARef} {
+			if ref != nil && ref.SecretName() != "" {
+				seen[ref.SecretName()] = true
+			}
+		}
+	}
+	names := make([]string, 0, len(seen))
+	for n := range seen {
+		names = append(names, n)
+	}
+	sort.Strings(names)
+	return names
 }
 
 // RuntimeRBACRules returns the RBAC rules required by the runtime reconciler process.
@@ -380,6 +403,24 @@ func (c *Blueprint) GatewayRBACRules() []rbacv1.PolicyRule {
 	}
 
 	// ───────────────────────────────────────────────
+	// gateway.clusters token credentials — read on use, renewed when short
+	// ───────────────────────────────────────────────
+	// The gateway reads each token Secret, and renews a short token by
+	// rewriting it (get + update, by name), taking turns under a Lease.
+	if names := c.gatewayClusterTokenSecrets(); len(names) > 0 {
+		rules = append(rules, rbacv1.PolicyRule{
+			APIGroups:     []string{""},
+			Resources:     []string{"secrets"},
+			ResourceNames: names,
+			Verbs:         []string{"get", "update"},
+		}, rbacv1.PolicyRule{
+			APIGroups: []string{"coordination.k8s.io"},
+			Resources: []string{"leases"},
+			Verbs:     []string{"get", "create", "update"},
+		})
+	}
+
+	// ───────────────────────────────────────────────
 	// Gateway API — CR create/update/delete/get/list
 	// Only CRDs whose default routing is local (serve.cluster absent).
 	// CRDs with a remote serve.cluster are handled in GatewayClusterRBACRules.
@@ -426,7 +467,8 @@ func (c *Blueprint) GatewayRBACRules() []rbacv1.PolicyRule {
 	// migrate.to — the gateway runs forward migrations at startup
 	// ───────────────────────────────────────────────
 	// Destination: get to check it, create+patch for server-side apply.
-	// Source: get+list to read it, delete when prune is on.
+	// Source: get+list to read it. The gateway never prunes (migrate.Apply
+	// skips migrate.lifecycle), so it needs no delete.
 	for _, crd := range c.Enabled() {
 		if !crd.HasMigrate() {
 			continue
@@ -436,14 +478,10 @@ func (c *Blueprint) GatewayRBACRules() []rbacv1.PolicyRule {
 			Resources: []string{crd.Migrate.Plural()},
 			Verbs:     []string{"get", "create", "patch"},
 		})
-		srcVerbs := []string{"get", "list"}
-		if crd.Migrate.Prune {
-			srcVerbs = append(srcVerbs, "delete")
-		}
 		rules = append(rules, rbacv1.PolicyRule{
 			APIGroups: []string{crd.APITypes.Group},
 			Resources: []string{crd.APITypes.Plural},
-			Verbs:     srcVerbs,
+			Verbs:     []string{"get", "list"},
 		})
 	}
 

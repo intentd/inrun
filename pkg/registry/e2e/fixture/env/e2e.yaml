@@ -9,7 +9,7 @@ metadata:
     own spec.env overrides it on collision.
 
 spec:
-  cluster: 
+  cluster:
     provider: none
   env:
     DEV_TOKEN: from-suite

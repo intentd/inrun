@@ -7,9 +7,9 @@ import (
 
 	"github.com/intentd/inrun/domain"
 	"github.com/intentd/inrun/pkg/external"
-	"github.com/intentd/inrun/pkg/logger"
 	"github.com/intentd/inrun/pkg/template"
 	"github.com/intentd/inrun/pkg/types"
+	"github.com/intentd/tools/logger"
 	"k8s.io/client-go/kubernetes"
 )
 
@@ -45,7 +45,7 @@ func (r *Reconciler) reconcileMapped(ctx context.Context, req domain.Request) (d
 	if r.kube != nil {
 		cs = r.kube.Clientset()
 	}
-	entry, err := external.Call(ctx, r.gvk.String(), "remote", resolver, call.spec, cs)
+	entry, err := external.Call(ctx, r.gvk.String(), "remote", resolver.Core(), call.spec, cs)
 	if err != nil {
 		return domain.Result{}, fmt.Errorf("remote reconciler: %w", err)
 	}

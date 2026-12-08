@@ -9,17 +9,17 @@ package simulate
 import (
 	"context"
 	"fmt"
+	"github.com/intentd/tools/kube"
 	"net/http"
 	"os"
 	"time"
 
 	"github.com/intentd/inrun/pkg/config"
-	"github.com/intentd/inrun/pkg/event"
-	"github.com/intentd/inrun/pkg/kubeclient"
 	"github.com/intentd/inrun/pkg/runtime/informer/crds"
 	"github.com/intentd/inrun/pkg/runtime/informer/observe"
 	"github.com/intentd/inrun/pkg/runtime/queue"
 	"github.com/intentd/inrun/pkg/runtime/reconcilers"
+	"github.com/intentd/tools/kubeclient"
 	"sigs.k8s.io/controller-runtime/pkg/envtest"
 )
 
@@ -99,9 +99,9 @@ func runWithEnvtest(ctx context.Context, opts RunOptions) (*Result, error) {
 	// loopKube methods (AdvanceCycle, OpsForCycle, etc.) work correctly.
 	recKube := &managedKube{Interface: realKube, shared: shared}
 
-	// Apply the CRD's setup objects (e.g. a remote reconciler's token Secret)
+	// Apply the CRD's prepare objects (e.g. a remote reconciler's token Secret)
 	// and the spec's, then the CR, to the real API server before the loop starts.
-	if err := seedEnvtest(ctx, recKube, &entry, opts.Setup, cr); err != nil {
+	if err := seedEnvtest(ctx, recKube, &entry, opts.Prepare, cr); err != nil {
 		return nil, err
 	}
 
@@ -143,7 +143,7 @@ func runWithEnvtest(ctx context.Context, opts RunOptions) (*Result, error) {
 		recDeps: reconcilers.Deps{
 			Kube:         recKube,
 			Informer:     inf,
-			Event:        event.Discard(),
+			Event:        kube.DiscardEvents(),
 			StoreFor:     infFactory.StoreFor,
 			IndexerFor:   infFactory.IndexerFor,
 			Blueprint:    bp,

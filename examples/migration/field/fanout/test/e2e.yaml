@@ -14,21 +14,19 @@ spec:
   crd: ../manifests/old-crd.yaml
   valuesFiles:
     - ./e2e-values.yaml
-  setup: 
-    - ../manifests/namespaces.yaml
-    - ../manifests/old-crs.yaml     # apply old CRs before new CRD
-    - ../manifests/crd.yaml         # new CRD
+  steps:
+    - name: install
+      apply:
+        - ../manifests/namespaces.yaml
+        - ../manifests/old-crs.yaml     # apply old CRs before new CRD
+        - ../manifests/crd.yaml         # new CRD
 
   runtime:
     enabled: false
-  cluster:
-    provider: kind
-    name: inrun-e2e
-    reuse: false
 
   env:
     DEV_TOKEN: dev-token
-  expect:
+  checks:
     - include: ./include/startup.yaml
     - include: ./include/migrate-crs.yaml
     - include: ./include/intent.yaml

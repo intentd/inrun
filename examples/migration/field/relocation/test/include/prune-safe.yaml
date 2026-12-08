@@ -1,6 +1,6 @@
 # yaml-language-server: $schema=https://inrun.dev/schema/v1/include/e2e-expect.json
 # Prune-safe: apply the final CRD; every CR keeps its new fields and drops the old ones
-expect:
+checks:
   - name: Apply the final CRD
     timeout: 30s
     kubectl:

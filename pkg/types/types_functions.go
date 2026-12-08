@@ -2,9 +2,9 @@ package types
 
 import (
 	"fmt"
+	"github.com/intentd/tools/kube"
+	"github.com/intentd/tools/resolver"
 	"strings"
-
-	"github.com/intentd/inrun/pkg/sentinel"
 )
 
 // UserDefinedFunction is a named template expression declared in a Blueprint or Module.
@@ -91,7 +91,7 @@ func IsKelFuncRef(field string) bool {
 		return false
 	}
 	name := strings.TrimSpace(strings.TrimSuffix(inner, "}}"))
-	return name != "" && !sentinel.IsValid(name)
+	return name != "" && !kube.IsValidSentinel(name)
 }
 
 // FuncRefName extracts the bare function name from a {{ functionName }} field expression.
@@ -160,7 +160,7 @@ func (nr KELFunctionRegistry) templateReferences(expr, root string, visited map[
 		return true
 	}
 	for _, n := range nr.Definitions {
-		if visited[n.Name] || sentinel.IsValid(n.Name) || !isWordIn(expr, n.Name) {
+		if visited[n.Name] || kube.IsValidSentinel(n.Name) || !isWordIn(expr, n.Name) {
 			continue
 		}
 		visited[n.Name] = true
@@ -217,6 +217,15 @@ func isWordIn(s, word string) bool {
 // isIdentByte reports whether b is a valid Go identifier continuation byte.
 func isIdentByte(b byte) bool {
 	return b == '_' || (b >= 'a' && b <= 'z') || (b >= 'A' && b <= 'Z') || (b >= '0' && b <= '9')
+}
+
+// Functions returns the definitions as the template resolver calls them.
+func (nr KELFunctionRegistry) Functions() []resolver.Function {
+	out := make([]resolver.Function, 0, len(nr.Definitions))
+	for _, d := range nr.Definitions {
+		out = append(out, resolver.Function{Name: d.Name, Expression: d.Expression})
+	}
+	return out
 }
 
 // Empty reports whether the registry contains no functions.

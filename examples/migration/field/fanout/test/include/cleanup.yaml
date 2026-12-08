@@ -1,6 +1,6 @@
 # yaml-language-server: $schema=https://inrun.dev/schema/v1/include/e2e-expect.json
 # Cleanup: remove the CRs, the gateway-created one through the gateway
-expect:
+checks:
   - name: Clean up applied CRs
     after: cr-applied
     timeout: 30s

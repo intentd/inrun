@@ -1,201 +1,5 @@
 {
   "$defs": {
-    "Assertions": {
-      "additionalProperties": false,
-      "description": "Assertions checks a step's output: one comparison inline, a list under text, path-scoped ones under json.",
-      "properties": {
-        "between": {
-          "description": "Between — the output, as a number, is inside an inclusive \"min,max\".",
-          "type": [
-            "string",
-            "number",
-            "boolean",
-            "null"
-          ]
-        },
-        "contains": {
-          "description": "Contains — the output contains this text.",
-          "type": [
-            "string",
-            "number",
-            "boolean",
-            "null"
-          ]
-        },
-        "equals": {
-          "description": "Equals — the output is exactly this text.",
-          "type": [
-            "string",
-            "number",
-            "boolean",
-            "null"
-          ]
-        },
-        "exists": {
-          "description": "Exists — true: the output is non-empty.",
-          "type": [
-            "boolean",
-            "null"
-          ]
-        },
-        "greaterThan": {
-          "description": "GreaterThan — the output, as a number, is above this one (strict).",
-          "type": [
-            "string",
-            "number",
-            "boolean",
-            "null"
-          ]
-        },
-        "in": {
-          "description": "In — the output is one of a comma-separated list.",
-          "type": [
-            "string",
-            "number",
-            "boolean",
-            "null"
-          ]
-        },
-        "json": {
-          "anyOf": [
-            {
-              "$ref": "#/$defs/JSONAssertions"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "description": "JSON — comparisons on values in JSON output, by dot path."
-        },
-        "lessThan": {
-          "description": "LessThan — the output, as a number, is below this one (strict).",
-          "type": [
-            "string",
-            "number",
-            "boolean",
-            "null"
-          ]
-        },
-        "max": {
-          "description": "Max — the output, as a number, is at most this.",
-          "type": [
-            "string",
-            "number",
-            "boolean",
-            "null"
-          ]
-        },
-        "min": {
-          "description": "Min — the output, as a number, is at least this.",
-          "type": [
-            "string",
-            "number",
-            "boolean",
-            "null"
-          ]
-        },
-        "notBetween": {
-          "description": "NotBetween — the output, as a number, is outside an inclusive \"min,max\".",
-          "type": [
-            "string",
-            "number",
-            "boolean",
-            "null"
-          ]
-        },
-        "notContains": {
-          "description": "NotContains — the output does not contain this text.",
-          "type": [
-            "string",
-            "number",
-            "boolean",
-            "null"
-          ]
-        },
-        "notEquals": {
-          "description": "NotEquals — the output is not this text.",
-          "type": [
-            "string",
-            "number",
-            "boolean",
-            "null"
-          ]
-        },
-        "notExists": {
-          "description": "NotExists — true: the output is empty.",
-          "type": [
-            "boolean",
-            "null"
-          ]
-        },
-        "notIn": {
-          "description": "NotIn — the output is none of a comma-separated list.",
-          "type": [
-            "string",
-            "number",
-            "boolean",
-            "null"
-          ]
-        },
-        "notPrefix": {
-          "description": "NotPrefix — the output does not start with this text.",
-          "type": [
-            "string",
-            "number",
-            "boolean",
-            "null"
-          ]
-        },
-        "notSuffix": {
-          "description": "NotSuffix — the output does not end with this text.",
-          "type": [
-            "string",
-            "number",
-            "boolean",
-            "null"
-          ]
-        },
-        "prefix": {
-          "description": "Prefix — the output starts with this text.",
-          "type": [
-            "string",
-            "number",
-            "boolean",
-            "null"
-          ]
-        },
-        "regex": {
-          "description": "Regex — the output matches this RE2 pattern.",
-          "type": [
-            "string",
-            "number",
-            "boolean",
-            "null"
-          ]
-        },
-        "suffix": {
-          "description": "Suffix — the output ends with this text.",
-          "type": [
-            "string",
-            "number",
-            "boolean",
-            "null"
-          ]
-        },
-        "text": {
-          "anyOf": [
-            {
-              "$ref": "#/$defs/TextAssertions"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "description": "Text — comparisons on the output, in order."
-        }
-      },
-      "type": "object"
-    },
     "Auth": {
       "additionalProperties": false,
       "description": "Auth is the authentication envelop for handling both ENV-based token and secret reads for cross: authentication",
@@ -257,7 +61,7 @@
         "dayOfWeek": {
           "anyOf": [
             {
-              "$ref": "#/$defs/DayOfWeekCondition"
+              "$ref": "#/$defs/condition.DayOfWeek"
             },
             {
               "type": "null"
@@ -268,7 +72,7 @@
         "duration": {
           "anyOf": [
             {
-              "$ref": "#/$defs/Duration"
+              "$ref": "#/$defs/duration.Duration"
             },
             {
               "type": "null"
@@ -286,14 +90,14 @@
           ]
         },
         "exists": {
-          "description": "Exists, when true, passes when the field is present and non-empty. A\ncondition with no comparison at all means exists.",
+          "description": "Exists, when true, passes when the field is present and non-empty;\nfalse is notExists: true. A condition with no comparison at all means\nexists.",
           "type": [
             "boolean",
             "null"
           ]
         },
         "field": {
-          "description": "Field — dot-notation path to a field in the CR object or a runtime metric.\ne.g. \"spec.environment\", \"metrics.queueDepth\", \"cross.managed-database.metrics.queueDepth\"",
+          "description": "Field — dot-notation path to the value tested, e.g. \"spec.environment\",\n\"metrics.queueDepth\". A template expression is resolved first.",
           "type": [
             "string",
             "number",
@@ -381,7 +185,7 @@
           ]
         },
         "notExists": {
-          "description": "NotExists, when true, passes when the field is absent or empty.",
+          "description": "NotExists, when true, passes when the field is absent or empty;\nfalse is exists: true.",
           "type": [
             "boolean",
             "null"
@@ -455,7 +259,7 @@
         "time": {
           "anyOf": [
             {
-              "$ref": "#/$defs/TimeWindow"
+              "$ref": "#/$defs/condition.TimeWindow"
             },
             {
               "type": "null"
@@ -464,7 +268,7 @@
           "description": "Time — active when the current time is within the declared window.\nAfter and Before are both optional; omit one for a half-open range.\n  or:\n    - time:\n        after: \"08:00\"\n        before: \"20:00\""
         },
         "typeOf": {
-          "description": "TypeOf passes when the field's value has this type: map, slice,\nstring, number, bool or null (the names the typeOf function returns).",
+          "description": "TypeOf passes when the field's value has this type: map, slice,\nstring, number, bool or null.",
           "type": [
             "string",
             "number",
@@ -473,7 +277,7 @@
           ]
         },
         "unique": {
-          "description": "Unique, when true, passes when no other instance of the CRD has the same\nvalue at Field. Always passes where no uniqueness checker is available\n(e2e, simulate without a seeded fixture).",
+          "description": "Unique, when true, passes when no other object has the same value at\nField. Always passes where no UniquenessChecker is in the data.",
           "type": [
             "boolean",
             "null"
@@ -551,252 +355,6 @@
       },
       "type": "object"
     },
-    "DayOfWeekCondition": {
-      "additionalProperties": false,
-      "description": "DayOfWeekCondition declares which days the condition is active.",
-      "properties": {
-        "in": {
-          "description": "In — active on these days. Full English names: Monday, Tuesday, etc.",
-          "items": {
-            "type": [
-              "string",
-              "number",
-              "boolean"
-            ]
-          },
-          "type": [
-            "array",
-            "null"
-          ]
-        },
-        "notIn": {
-          "description": "NotIn — active on all days except these.",
-          "items": {
-            "type": [
-              "string",
-              "number",
-              "boolean"
-            ]
-          },
-          "type": [
-            "array",
-            "null"
-          ]
-        },
-        "weekday": {
-          "description": "Weekday — active Mon–Fri. Shorthand for in: [Monday..Friday].",
-          "type": [
-            "boolean",
-            "null"
-          ]
-        },
-        "weekend": {
-          "description": "Weekend — active Sat–Sun. Shorthand for in: [Saturday, Sunday].",
-          "type": [
-            "boolean",
-            "null"
-          ]
-        }
-      },
-      "type": "object"
-    },
-    "Duration": {
-      "description": "A duration: Go units (15s, 2m, 1h) or d, w, mo, y",
-      "type": [
-        "string",
-        "number",
-        "boolean"
-      ]
-    },
-    "JSONAssertion": {
-      "additionalProperties": false,
-      "description": "JSONAssertion asserts on one value in a JSON document.",
-      "properties": {
-        "between": {
-          "description": "Between — the output, as a number, is inside an inclusive \"min,max\".",
-          "type": [
-            "string",
-            "number",
-            "boolean",
-            "null"
-          ]
-        },
-        "contains": {
-          "description": "Contains — the output contains this text.",
-          "type": [
-            "string",
-            "number",
-            "boolean",
-            "null"
-          ]
-        },
-        "equals": {
-          "description": "Equals — the output is exactly this text.",
-          "type": [
-            "string",
-            "number",
-            "boolean",
-            "null"
-          ]
-        },
-        "exists": {
-          "description": "Exists — true: the output is non-empty.",
-          "type": [
-            "boolean",
-            "null"
-          ]
-        },
-        "greaterThan": {
-          "description": "GreaterThan — the output, as a number, is above this one (strict).",
-          "type": [
-            "string",
-            "number",
-            "boolean",
-            "null"
-          ]
-        },
-        "in": {
-          "description": "In — the output is one of a comma-separated list.",
-          "type": [
-            "string",
-            "number",
-            "boolean",
-            "null"
-          ]
-        },
-        "lessThan": {
-          "description": "LessThan — the output, as a number, is below this one (strict).",
-          "type": [
-            "string",
-            "number",
-            "boolean",
-            "null"
-          ]
-        },
-        "max": {
-          "description": "Max — the output, as a number, is at most this.",
-          "type": [
-            "string",
-            "number",
-            "boolean",
-            "null"
-          ]
-        },
-        "min": {
-          "description": "Min — the output, as a number, is at least this.",
-          "type": [
-            "string",
-            "number",
-            "boolean",
-            "null"
-          ]
-        },
-        "notBetween": {
-          "description": "NotBetween — the output, as a number, is outside an inclusive \"min,max\".",
-          "type": [
-            "string",
-            "number",
-            "boolean",
-            "null"
-          ]
-        },
-        "notContains": {
-          "description": "NotContains — the output does not contain this text.",
-          "type": [
-            "string",
-            "number",
-            "boolean",
-            "null"
-          ]
-        },
-        "notEquals": {
-          "description": "NotEquals — the output is not this text.",
-          "type": [
-            "string",
-            "number",
-            "boolean",
-            "null"
-          ]
-        },
-        "notExists": {
-          "description": "NotExists — true: the output is empty.",
-          "type": [
-            "boolean",
-            "null"
-          ]
-        },
-        "notIn": {
-          "description": "NotIn — the output is none of a comma-separated list.",
-          "type": [
-            "string",
-            "number",
-            "boolean",
-            "null"
-          ]
-        },
-        "notPrefix": {
-          "description": "NotPrefix — the output does not start with this text.",
-          "type": [
-            "string",
-            "number",
-            "boolean",
-            "null"
-          ]
-        },
-        "notSuffix": {
-          "description": "NotSuffix — the output does not end with this text.",
-          "type": [
-            "string",
-            "number",
-            "boolean",
-            "null"
-          ]
-        },
-        "path": {
-          "description": "Path — dot path to the value to assert on, with optional [n] indexes.",
-          "type": [
-            "string",
-            "number",
-            "boolean",
-            "null"
-          ]
-        },
-        "prefix": {
-          "description": "Prefix — the output starts with this text.",
-          "type": [
-            "string",
-            "number",
-            "boolean",
-            "null"
-          ]
-        },
-        "regex": {
-          "description": "Regex — the output matches this RE2 pattern.",
-          "type": [
-            "string",
-            "number",
-            "boolean",
-            "null"
-          ]
-        },
-        "suffix": {
-          "description": "Suffix — the output ends with this text.",
-          "type": [
-            "string",
-            "number",
-            "boolean",
-            "null"
-          ]
-        }
-      },
-      "type": "object"
-    },
-    "JSONAssertions": {
-      "items": {
-        "$ref": "#/$defs/JSONAssertion"
-      },
-      "type": "array"
-    },
     "KubernetesSecretRef": {
       "additionalProperties": false,
       "description": "KubernetesSecretRef locates a Kubernetes Secret that holds a bearer token.",
@@ -847,7 +405,7 @@
         "assert": {
           "anyOf": [
             {
-              "$ref": "#/$defs/Assertions"
+              "$ref": "#/$defs/assert.Assertions"
             },
             {
               "type": "null"
@@ -897,11 +455,22 @@
           ]
         },
         "exists": {
-          "description": "Exists — true: the output is non-empty.",
+          "description": "Exists — true: the output is non-empty; false: it is empty.",
           "type": [
             "boolean",
             "null"
           ]
+        },
+        "expr": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/assert.Exprs"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Expr — expressions that must each come out true (one line, or a\nlist): ${ … } is CEL, {{ … }} a template, both with KEL's functions.\nvalue is what is asserted on (a number, boolean, list or map when it\nis JSON, else the text); object is the whole document, when there is\none."
         },
         "greaterThan": {
           "description": "GreaterThan — the output, as a number, is above this one (strict).",
@@ -1003,7 +572,7 @@
           ]
         },
         "notExists": {
-          "description": "NotExists — true: the output is empty.",
+          "description": "NotExists — true: the output is empty; false: it is non-empty.",
           "type": [
             "boolean",
             "null"
@@ -1139,9 +708,9 @@
       },
       "type": "object"
     },
-    "TextAssertion": {
+    "assert.Assertions": {
       "additionalProperties": false,
-      "description": "TextAssertion compares an output, trimmed, by the condition operators.",
+      "description": "Assertions checks a step's output: one comparison inline, a list under text, path-scoped ones under json.",
       "properties": {
         "between": {
           "description": "Between — the output, as a number, is inside an inclusive \"min,max\".",
@@ -1171,11 +740,266 @@
           ]
         },
         "exists": {
-          "description": "Exists — true: the output is non-empty.",
+          "description": "Exists — true: the output is non-empty; false: it is empty.",
           "type": [
             "boolean",
             "null"
           ]
+        },
+        "expr": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/assert.Exprs"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Expr — expressions that must each come out true (one line, or a\nlist): ${ … } is CEL, {{ … }} a template, both with KEL's functions.\nvalue is what is asserted on (a number, boolean, list or map when it\nis JSON, else the text); object is the whole document, when there is\none."
+        },
+        "greaterThan": {
+          "description": "GreaterThan — the output, as a number, is above this one (strict).",
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "null"
+          ]
+        },
+        "in": {
+          "description": "In — the output is one of a comma-separated list.",
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "null"
+          ]
+        },
+        "json": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/assert.JSONAssertions"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "JSON — comparisons on values in JSON output, by dot path."
+        },
+        "lessThan": {
+          "description": "LessThan — the output, as a number, is below this one (strict).",
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "null"
+          ]
+        },
+        "match": {
+          "description": "Match — what the JSON output must contain, in its own shape: every\nkey given there and matching, lists element by element, a literal\nequal, a ${ … } or {{ … }} value an expression that must be true. It\nis checked as the json: assertions MatchAssertions makes of it.",
+          "type": [
+            "object",
+            "null"
+          ]
+        },
+        "max": {
+          "description": "Max — the output, as a number, is at most this.",
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "null"
+          ]
+        },
+        "min": {
+          "description": "Min — the output, as a number, is at least this.",
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "null"
+          ]
+        },
+        "notBetween": {
+          "description": "NotBetween — the output, as a number, is outside an inclusive \"min,max\".",
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "null"
+          ]
+        },
+        "notContains": {
+          "description": "NotContains — the output does not contain this text.",
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "null"
+          ]
+        },
+        "notEquals": {
+          "description": "NotEquals — the output is not this text.",
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "null"
+          ]
+        },
+        "notExists": {
+          "description": "NotExists — true: the output is empty; false: it is non-empty.",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "notIn": {
+          "description": "NotIn — the output is none of a comma-separated list.",
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "null"
+          ]
+        },
+        "notPrefix": {
+          "description": "NotPrefix — the output does not start with this text.",
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "null"
+          ]
+        },
+        "notSuffix": {
+          "description": "NotSuffix — the output does not end with this text.",
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "null"
+          ]
+        },
+        "prefix": {
+          "description": "Prefix — the output starts with this text.",
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "null"
+          ]
+        },
+        "regex": {
+          "description": "Regex — the output matches this RE2 pattern.",
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "null"
+          ]
+        },
+        "suffix": {
+          "description": "Suffix — the output ends with this text.",
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "null"
+          ]
+        },
+        "text": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/assert.TextAssertions"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Text — comparisons on the output, in order."
+        }
+      },
+      "type": "object"
+    },
+    "assert.Exprs": {
+      "oneOf": [
+        {
+          "type": [
+            "string",
+            "number",
+            "boolean"
+          ]
+        },
+        {
+          "items": {
+            "type": [
+              "string",
+              "number",
+              "boolean"
+            ]
+          },
+          "type": "array"
+        }
+      ]
+    },
+    "assert.JSONAssertion": {
+      "additionalProperties": false,
+      "description": "JSONAssertion asserts on one value in a JSON document.",
+      "properties": {
+        "between": {
+          "description": "Between — the output, as a number, is inside an inclusive \"min,max\".",
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "null"
+          ]
+        },
+        "capture": {
+          "description": "Capture saves the value at Path under this name once the checks\npass, for the checks after it to read as an env value\n(${{ env.NAME }}). A capture alone asserts nothing.",
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "null"
+          ]
+        },
+        "contains": {
+          "description": "Contains — the output contains this text.",
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "null"
+          ]
+        },
+        "equals": {
+          "description": "Equals — the output is exactly this text.",
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "null"
+          ]
+        },
+        "exists": {
+          "description": "Exists — true: the output is non-empty; false: it is empty.",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "expr": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/assert.Exprs"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Expr — expressions that must each come out true (one line, or a\nlist): ${ … } is CEL, {{ … }} a template, both with KEL's functions.\nvalue is what is asserted on (a number, boolean, list or map when it\nis JSON, else the text); object is the whole document, when there is\none."
         },
         "greaterThan": {
           "description": "GreaterThan — the output, as a number, is above this one (strict).",
@@ -1250,7 +1074,207 @@
           ]
         },
         "notExists": {
-          "description": "NotExists — true: the output is empty.",
+          "description": "NotExists — true: the output is empty; false: it is non-empty.",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "notIn": {
+          "description": "NotIn — the output is none of a comma-separated list.",
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "null"
+          ]
+        },
+        "notPrefix": {
+          "description": "NotPrefix — the output does not start with this text.",
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "null"
+          ]
+        },
+        "notSuffix": {
+          "description": "NotSuffix — the output does not end with this text.",
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "null"
+          ]
+        },
+        "path": {
+          "description": "Path — dot path to the value to assert on, with optional [n] indexes.",
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "null"
+          ]
+        },
+        "prefix": {
+          "description": "Prefix — the output starts with this text.",
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "null"
+          ]
+        },
+        "regex": {
+          "description": "Regex — the output matches this RE2 pattern.",
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "null"
+          ]
+        },
+        "suffix": {
+          "description": "Suffix — the output ends with this text.",
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "null"
+          ]
+        }
+      },
+      "type": "object"
+    },
+    "assert.JSONAssertions": {
+      "items": {
+        "$ref": "#/$defs/assert.JSONAssertion"
+      },
+      "type": "array"
+    },
+    "assert.TextAssertion": {
+      "additionalProperties": false,
+      "description": "TextAssertion compares an output, trimmed, by the condition operators.",
+      "properties": {
+        "between": {
+          "description": "Between — the output, as a number, is inside an inclusive \"min,max\".",
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "null"
+          ]
+        },
+        "contains": {
+          "description": "Contains — the output contains this text.",
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "null"
+          ]
+        },
+        "equals": {
+          "description": "Equals — the output is exactly this text.",
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "null"
+          ]
+        },
+        "exists": {
+          "description": "Exists — true: the output is non-empty; false: it is empty.",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "expr": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/assert.Exprs"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Expr — expressions that must each come out true (one line, or a\nlist): ${ … } is CEL, {{ … }} a template, both with KEL's functions.\nvalue is what is asserted on (a number, boolean, list or map when it\nis JSON, else the text); object is the whole document, when there is\none."
+        },
+        "greaterThan": {
+          "description": "GreaterThan — the output, as a number, is above this one (strict).",
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "null"
+          ]
+        },
+        "in": {
+          "description": "In — the output is one of a comma-separated list.",
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "null"
+          ]
+        },
+        "lessThan": {
+          "description": "LessThan — the output, as a number, is below this one (strict).",
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "null"
+          ]
+        },
+        "max": {
+          "description": "Max — the output, as a number, is at most this.",
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "null"
+          ]
+        },
+        "min": {
+          "description": "Min — the output, as a number, is at least this.",
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "null"
+          ]
+        },
+        "notBetween": {
+          "description": "NotBetween — the output, as a number, is outside an inclusive \"min,max\".",
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "null"
+          ]
+        },
+        "notContains": {
+          "description": "NotContains — the output does not contain this text.",
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "null"
+          ]
+        },
+        "notEquals": {
+          "description": "NotEquals — the output is not this text.",
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "null"
+          ]
+        },
+        "notExists": {
+          "description": "NotExists — true: the output is empty; false: it is non-empty.",
           "type": [
             "boolean",
             "null"
@@ -1313,14 +1337,63 @@
       },
       "type": "object"
     },
-    "TextAssertions": {
+    "assert.TextAssertions": {
       "description": "TextAssertions is a list of comparisons on one output.",
       "items": {
-        "$ref": "#/$defs/TextAssertion"
+        "$ref": "#/$defs/assert.TextAssertion"
       },
       "type": "array"
     },
-    "TimeWindow": {
+    "condition.DayOfWeek": {
+      "additionalProperties": false,
+      "description": "DayOfWeek declares which days the condition is active.",
+      "properties": {
+        "in": {
+          "description": "In — active on these days. Full English names: Monday, Tuesday, etc.",
+          "items": {
+            "type": [
+              "string",
+              "number",
+              "boolean"
+            ]
+          },
+          "type": [
+            "array",
+            "null"
+          ]
+        },
+        "notIn": {
+          "description": "NotIn — active on all days except these.",
+          "items": {
+            "type": [
+              "string",
+              "number",
+              "boolean"
+            ]
+          },
+          "type": [
+            "array",
+            "null"
+          ]
+        },
+        "weekday": {
+          "description": "Weekday — active Mon–Fri. Shorthand for in: [Monday..Friday].",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "weekend": {
+          "description": "Weekend — active Sat–Sun. Shorthand for in: [Saturday, Sunday].",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        }
+      },
+      "type": "object"
+    },
+    "condition.TimeWindow": {
       "additionalProperties": false,
       "description": "TimeWindow declares a clock-based active window.",
       "properties": {
@@ -1344,6 +1417,14 @@
         }
       },
       "type": "object"
+    },
+    "duration.Duration": {
+      "description": "A duration: Go units (15s, 2m, 1h) or d, w, mo, y",
+      "type": [
+        "string",
+        "number",
+        "boolean"
+      ]
     }
   },
   "$id": "https://inrun.dev/schema/v1/include/simulate-ops-rule.json",

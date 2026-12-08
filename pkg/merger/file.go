@@ -7,8 +7,8 @@ import (
 	"strings"
 
 	"github.com/intentd/inrun/pkg/config"
-	"github.com/intentd/inrun/pkg/logger"
 	"github.com/intentd/inrun/pkg/types"
+	"github.com/intentd/tools/logger"
 )
 
 // ── Merge rules ───────────────────────────────────────────────────────────────
@@ -130,10 +130,15 @@ func (m *Merger) loadBlueprint(path string, doc *types.BlueprintFile) (map[strin
 				crd.CRFiles[i] = filepath.Join(blueprintDir, cf)
 			}
 		}
-		if crd.Setup != nil {
-			for i, entry := range crd.Setup.Apply {
+		if crd.Prepare != nil {
+			for i, entry := range crd.Prepare.Apply {
+				// An include is expanded with the Blueprint's other includes,
+				// its entries' paths resolved from their own file.
+				if entry.Include != "" {
+					continue
+				}
 				if !filepath.IsAbs(entry.Path) && !strings.HasPrefix(entry.Path, "http") {
-					crd.Setup.Apply[i].Path = filepath.Join(blueprintDir, entry.Path)
+					crd.Prepare.Apply[i].Path = filepath.Join(blueprintDir, entry.Path)
 				}
 			}
 		}

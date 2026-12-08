@@ -17,12 +17,7 @@ spec:
   crd: ./crd.yaml
   cr: ./cr.yaml
 
-  cluster:
-    provider: kind
-    name: inrun-notes-validation
-    reuse: false
-
-  expect:
+  checks:
     - include: ./include/01-image-rule.yaml
     - include: ./include/02-mutation.yaml
     - include: ./include/03-cleanup.yaml

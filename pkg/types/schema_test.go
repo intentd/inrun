@@ -15,6 +15,7 @@ import (
 	"gopkg.in/yaml.v3"
 
 	"github.com/intentd/inrun/pkg/types"
+	"github.com/intentd/tools/fileio"
 )
 
 // TestExamplesMatchSchemas validates every Inrun document under examples/
@@ -71,7 +72,7 @@ func TestExamplesMatchSchemas(t *testing.T) {
 		if err != nil || d.IsDir() || !strings.HasSuffix(p, ".yaml") {
 			return err
 		}
-		data, err := os.ReadFile(p)
+		data, err := fileio.ReadLocal(p)
 		if err != nil {
 			return err
 		}
@@ -175,7 +176,7 @@ func TestIncludeFilesMatchSchemas(t *testing.T) {
 			if err != nil || d.IsDir() || !strings.HasSuffix(p, ".yaml") {
 				return err
 			}
-			data, err := os.ReadFile(p)
+			data, err := fileio.ReadLocal(p)
 			if err != nil {
 				return err
 			}
@@ -274,7 +275,7 @@ patch:
 	if err != nil {
 		t.Fatal(err)
 	}
-	v, _ := jsonschema.UnmarshalJSON(strings.NewReader(`{"expect": [{"name": "x", "kubectl": {
+	v, _ := jsonschema.UnmarshalJSON(strings.NewReader(`{"checks": [{"name": "x", "kubectl": {
 		"apply": ["./cr.yaml", {"inline": "kind: ConfigMap"}],
 		"delete": ["./cr.yaml", {"kind": "ConfigMap", "name": "app"}],
 		"patch": ["./scale-up.yaml", {"kind": "ConfigMap", "name": "app", "patch": "{}"}]}}]}`))

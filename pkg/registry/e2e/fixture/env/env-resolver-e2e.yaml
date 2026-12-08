@@ -8,12 +8,11 @@ metadata:
 spec:
   cluster:
     provider: none
-
   env:
     DEV_TOKEN: from-spec
     SHARED: spec-value
 
-  expect:
+  checks:
     - name: spec env reaches sh -c
       timeout: 5s
       commands:

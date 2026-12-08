@@ -14,8 +14,8 @@ import (
 	"sync"
 	"time"
 
-	"github.com/intentd/inrun/pkg/kubeclient"
 	"github.com/intentd/inrun/pkg/types"
+	"github.com/intentd/tools/kubeclient"
 	"k8s.io/apimachinery/pkg/api/meta"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
@@ -281,7 +281,7 @@ func seedEnvtest(
 ) error {
 	applyOpts := metav1.PatchOptions{FieldManager: "inrun-simulate", Force: ptr.To(true)}
 
-	setup, err := setupObjects(crdEntry, extraSetup)
+	setup, err := prepareObjects(crdEntry, extraSetup)
 	if err != nil {
 		return err
 	}

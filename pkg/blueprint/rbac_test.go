@@ -545,8 +545,10 @@ func migrateRules(t *testing.T, prune bool) []rbacv1.PolicyRule {
 	crd := newWidgetCRD("")
 	crd.Serve = nil
 	crd.Migrate = &types.CRMigrate{
-		To:    types.CRMigrateTarget{APIVersion: "next.io/v2", Kind: "Gadget", Plural: "gadgets"},
-		Prune: prune,
+		To: types.CRMigrateTarget{APIVersion: "next.io/v2", Kind: "Gadget", Plural: "gadgets"},
+	}
+	if prune {
+		crd.Migrate.Lifecycle = &types.MigrateLifecycle{Prune: true, Children: "reparent", Finalizers: []string{"example.io/cleanup"}}
 	}
 	bp := blueprint.NewBlueprintForTest(map[string]types.CRDEntry{"widget": crd})
 	bp.Gateway = gatewayWithClusters()
@@ -569,12 +571,42 @@ func TestGatewayRBACRules_MigrateTo(t *testing.T) {
 	}
 }
 
-func TestGatewayRBACRules_MigrateToPruneDeletesSource(t *testing.T) {
-	got := migrateRules(t, true)
-	if len(got) != 2 || !contains(got[1].Verbs, "delete") {
-		t.Errorf("source rule must allow delete with prune: %+v", got)
+// The gateway never prunes (migrate.Apply skips the lifecycle), so a
+// lifecycle adds nothing to its role.
+func TestGatewayRBACRules_MigrateToLifecycleAddsNothing(t *testing.T) {
+	if got, want := migrateRules(t, true), migrateRules(t, false); !reflect.DeepEqual(got, want) {
+		t.Errorf("rules with a lifecycle = %+v\nwant %+v", got, want)
 	}
-	if contains(got[0].Verbs, "delete") {
-		t.Errorf("destination rule must not allow delete: %+v", got[0])
+}
+
+// ── GatewayRBACRules — gateway.clusters token credentials ─────────────
+
+func TestGatewayRBACRules_ClusterTokenSecrets(t *testing.T) {
+	bp := blueprint.NewBlueprintForTest(map[string]types.CRDEntry{"widget": newWidgetCRD("prod")})
+	bp.Gateway = gatewayWithClusters("prod", "staging")
+	bp.Gateway.Clusters.Entries["prod"] = types.GatewayClusterConfig{
+		Endpoint: "https://prod.internal:6443",
+		TokenRef: &types.KubernetesSecretRef{Name: "inrun-prod", Key: "token"},
+		CARef:    &types.KubernetesSecretRef{Name: "inrun-prod", Key: "ca.crt"},
+	}
+	bp.Gateway.Clusters.Entries["staging"] = types.GatewayClusterConfig{
+		Endpoint: "https://staging.internal:6443",
+		TokenRef: &types.KubernetesSecretRef{Name: "inrun-staging", Key: "token"},
+	}
+
+	var secrets, leases bool
+	for _, r := range bp.GatewayRBACRules() {
+		if contains(r.Resources, "secrets") && reflect.DeepEqual(r.ResourceNames, []string{"inrun-prod", "inrun-staging"}) {
+			secrets = reflect.DeepEqual(r.Verbs, []string{"get", "update"})
+		}
+		if contains(r.Resources, "leases") {
+			leases = true
+		}
+	}
+	if !secrets {
+		t.Error("expected get+update on the cluster credential Secrets, by name")
+	}
+	if !leases {
+		t.Error("expected the refresher's Lease rule")
 	}
 }

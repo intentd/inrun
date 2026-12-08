@@ -12,11 +12,8 @@ metadata:
     spec-level onFailure. Run by e2e.yaml; not meant to be run on its own.
 
 spec:
-  custom:
-    target: kubernetes
   cluster:
     provider: none
-
   env:
     SPEC_TOKEN: from-spec
 
@@ -30,7 +27,7 @@ spec:
     commands:
       - run: echo "spec finally $SPEC_TOKEN" >> .marks
 
-  expect:
+  checks:
     - name: fails, then its onFailure and finally run
       timeout: 1s
       env:

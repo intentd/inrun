@@ -1,6 +1,6 @@
 # yaml-language-server: $schema=https://inrun.dev/schema/v1/include/e2e-expect.json
 # Forward migration: namespaced sources become cluster-scoped destinations
-expect:
+checks:
   - name: Forward migration moves three resources and reports the collision
     timeout: 60s
     commands:

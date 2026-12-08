@@ -8,7 +8,7 @@ metadata:
 spec:
   cluster:
     provider: none
-  expect:
+  checks:
     - name: suite env reaches a leaf with no env of its own
       timeout: 5s
       commands:

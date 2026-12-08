@@ -6,18 +6,20 @@ import (
 	"sync/atomic"
 	"time"
 
+	kubeutil "github.com/intentd/tools/kube"
+	"github.com/intentd/tools/structured"
+
 	"github.com/intentd/inrun/domain"
-	"github.com/intentd/inrun/pkg/event"
 	"github.com/intentd/inrun/pkg/types"
 	"k8s.io/apimachinery/pkg/runtime/schema"
 
 	"github.com/intentd/inrun/pkg/blueprint"
-	"github.com/intentd/inrun/pkg/kubeclient"
-	"github.com/intentd/inrun/pkg/logger"
 	"github.com/intentd/inrun/pkg/runtime/coordinator/vitals"
 	"github.com/intentd/inrun/pkg/runtime/informer"
 	"github.com/intentd/inrun/pkg/runtime/informer/observe"
 	"github.com/intentd/inrun/pkg/runtime/queue"
+	"github.com/intentd/tools/kubeclient"
+	"github.com/intentd/tools/logger"
 )
 
 // DependencyCoordinator extends the base Controller with dependency‑aware startup.
@@ -55,7 +57,7 @@ func NewDependencyCoordinator(
 	observer *observe.Observer,
 	blueprint *ResourceBlueprint,
 	bp *blueprint.Blueprint,
-	events *event.Event,
+	events *kubeutil.Events,
 	hs domain.Health,
 	queueRegistry *queue.QueueRegistry,
 	defaultWorkqueue *queue.Workqueue,
@@ -241,8 +243,8 @@ func (dc *DependencyCoordinator) dependenciesReady(crd types.CRDEntry, nameToGVK
 			logger.Error().Str("crd", crd.Name).Str("dependency", depName).Msg("dependency GVK not found")
 			return false
 		}
-		switch strings.ToLower(depCond.Condition) {
-		case string(types.DependencyConditionHealthy):
+		switch strings.ToLower(string(depCond.Condition)) {
+		case string(structured.DependencyConditionHealthy):
 			select {
 			case <-dc.healthyCh[depGVK]:
 				// channel closed → dependency healthy

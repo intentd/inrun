@@ -1,6 +1,6 @@
 # yaml-language-server: $schema=https://inrun.dev/schema/v1/include/e2e-expect.json
 # Delete: through the gateway, then the Website and its Deployment are gone
-expect:
+checks:
   # The CR came from the gateway, not a file, so delete it the same way —
   # while the runtime is still running to clear its finalizer. The DELETE is
   # its own step: a retry would find the CR already going and get 404.

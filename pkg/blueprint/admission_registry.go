@@ -2,7 +2,7 @@
 package blueprint
 
 import (
-	"github.com/intentd/inrun/pkg/util/kube"
+	"github.com/intentd/tools/kube"
 	"sync"
 
 	"github.com/intentd/inrun/pkg/types"
@@ -199,4 +199,35 @@ func (reg *InMemoryAdmissionRegistry) registerAdmissionRulesFromEntry(entry type
 			Operations: ops,
 		})
 	}
+}
+
+// AdmittedKind is a CRD the gateway registers an admission webhook for.
+type AdmittedKind struct {
+	APIVersion string
+	Kind       string
+	Namespaced bool
+}
+
+// AdmittedKinds are the CRDs the gateway registers an admission webhook for,
+// validating or mutating, keyed "group/Kind": none when admission is off.
+func (c *Blueprint) AdmittedKinds() map[string]AdmittedKind {
+	kinds := map[string]AdmittedKind{}
+	if !c.IsAdmissionEnabled() || c.admissionRegistry == nil {
+		return kinds
+	}
+	gvrs := map[string]bool{}
+	for _, g := range append(c.admissionRegistry.ValidationGVRs(), c.admissionRegistry.MutationGVRs()...) {
+		gvrs[g.Key] = true
+	}
+	for _, entry := range c.enabledCRDs {
+		t := entry.APITypes
+		if gvrs[kube.GVRKey(t.Group, t.Version, t.Plural)] {
+			kinds[t.Group+"/"+t.Kind] = AdmittedKind{
+				APIVersion: t.Group + "/" + t.Version,
+				Kind:       t.Kind,
+				Namespaced: entry.IsNamespaced(),
+			}
+		}
+	}
+	return kinds
 }

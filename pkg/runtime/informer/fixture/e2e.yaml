@@ -15,16 +15,12 @@ spec:
   crd: ./crd.yaml
   cr: ./cr.yaml
 
-  cluster:
-    provider: kind
-    name: inrun-informer-probe
-    reuse: false
+  steps:
+    - name: install
+      apply:
+        - ./setup.yaml
 
-  setup:
-    apply:
-      - ./setup.yaml
-
-  expect:
+  checks:
     # Allowed namespace — informer fires, reconciler runs, ConfigMap created.
     - name: Allowed CR reconciled — status set, ConfigMap created
       after: cr-applied

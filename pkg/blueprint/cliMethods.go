@@ -37,7 +37,7 @@ func (c *Blueprint) DependencyDisplayData() *DependencyDisplay {
 		}
 		m := make(map[string]string, len(crd.DependsOn))
 		for dep, d := range crd.DependsOn {
-			m[dep] = d.Condition
+			m[dep] = string(d.Condition)
 		}
 		conditions[name] = m
 	}

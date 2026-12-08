@@ -1,5 +1,5 @@
 # yaml-language-server: $schema=https://inrun.dev/schema/v1/include/e2e-expect.json
-expect:
+checks:
   # All 3 CRDs were in the missing map at startup — retryMissingCRDs activates
   # them together (Phase 2 of the retry loop, no dependency check). All become
   # pending with workers running. timeout covers the 90s retry interval.

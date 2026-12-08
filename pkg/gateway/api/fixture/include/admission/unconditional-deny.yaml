@@ -1,10 +1,13 @@
 # yaml-language-server: $schema=https://inrun.dev/schema/v1/include/e2e-expect.json
-expect:
+checks:
   - name: Admission blocks missing spec.team
     after: cr-applied
     timeout: 30s
     commands:
       - run: |
+          # A fresh create each try: kubectl apply sends nothing for an
+          # unchanged CR, so admission would not run again.
+          kubectl delete platformresource no-team-resource -n team-payments --ignore-not-found --wait >/dev/null
           kubectl apply -f - <<'EOF'
           apiVersion: gateway.fixture.inrun.dev/v1alpha1
           kind: PlatformResource
@@ -14,16 +17,20 @@ expect:
           spec:
             workloadType: app
             environment: staging
+            productionApproval: CHG-E2E-0001   # required for staging (serve rule)
           EOF
         exitCode: 1
         assert:
-          contains: "spec.team is required"
+          contains: "spec.team: Required value"   # the CRD schema rejects it before the webhook
 
   - name: Admission blocks invalid workloadType
     after: cr-applied
     timeout: 30s
     commands:
       - run: |
+          # A fresh create each try: kubectl apply sends nothing for an
+          # unchanged CR, so admission would not run again.
+          kubectl delete platformresource invalid-type -n team-payments --ignore-not-found --wait >/dev/null
           kubectl apply -f - <<'EOF'
           apiVersion: gateway.fixture.inrun.dev/v1alpha1
           kind: PlatformResource
@@ -34,7 +41,8 @@ expect:
             workloadType: unknown-type
             team: team-payments
             environment: staging
+            productionApproval: CHG-E2E-0001   # required for staging (serve rule)
           EOF
         exitCode: 1
         assert:
-          contains: "must be one of: app, cert, monitoring"
+          contains: 'spec.workloadType: Unsupported value: "unknown-type"'   # the CRD schema's enum

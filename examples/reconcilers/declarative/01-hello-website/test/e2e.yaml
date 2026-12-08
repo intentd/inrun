@@ -9,13 +9,7 @@ spec:
   blueprint: ../blueprint.yaml
   crd: ../manifests/crd.yaml
   cr: ../manifests/cr.yaml
-
-  cluster:
-    provider: kind
-    name: inrun-e2e
-    reuse: false
-
-  expect:
+  checks:
     - name: CR created
       after: cr-applied
       timeout: 60s

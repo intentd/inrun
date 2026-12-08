@@ -14,12 +14,7 @@ spec:
   crd: ./crd.yaml
   cr: ./cr.yaml
 
-  cluster:
-    provider: kind
-    name: inrun-watch-probe
-    reuse: false
-
-  expect:
+  checks:
     - name: WatchProbe reconciled — output ConfigMap created
       after: cr-applied
       timeout: 60s

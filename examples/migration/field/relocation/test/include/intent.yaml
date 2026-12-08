@@ -1,6 +1,6 @@
 # yaml-language-server: $schema=https://inrun.dev/schema/v1/include/e2e-expect.json
 # Intent: flat caller intents land in the nested spec paths
-expect:
+checks:
   - name: Gateway accepts flat caller intent and writes nested spec paths
     timeout: 60s
     kubectl:

@@ -1,5 +1,5 @@
 # yaml-language-server: $schema=https://inrun.dev/schema/v1/include/e2e-expect.json
-expect:
+checks:
   - name: business-hours gate denies at webhook outside window
     after: cr-applied
     timeout: 30s

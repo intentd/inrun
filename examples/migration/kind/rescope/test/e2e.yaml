@@ -13,22 +13,19 @@ metadata:
 spec:
   blueprint: ../blueprint.yaml
   crd: ../manifests/crd-appconfig.yaml
-  setup:
-    - ../manifests/crd-appconfig-cluster.yaml
-    - ../manifests/namespaces.yaml
-    - ../manifests/crs.yaml
+  steps:
+    - name: install
+      apply:
+        - ../manifests/crd-appconfig-cluster.yaml
+        - ../manifests/namespaces.yaml
+        - ../manifests/crs.yaml
 
   runtime:
     enabled: false
 
-  cluster:
-    provider: kind
-    name: inrun-e2e
-    reuse: false
-
   env:
     DEV_TOKEN: dev-token
-  expect:
+  checks:
     - include: ./include/sources.yaml
     - include: ./include/dry-run.yaml
     - include: ./include/forward.yaml

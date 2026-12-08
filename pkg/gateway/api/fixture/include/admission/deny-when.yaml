@@ -1,10 +1,13 @@
 # yaml-language-server: $schema=https://inrun.dev/schema/v1/include/e2e-expect.json
-expect:
+checks:
   - name: Admission blocks cert workload missing domain (deny when)
     after: cr-applied
     timeout: 30s
     commands:
       - run: |
+          # A fresh create each try: kubectl apply sends nothing for an
+          # unchanged CR, so admission would not run again.
+          kubectl delete platformresource cert-no-domain -n team-platform --ignore-not-found --wait >/dev/null
           kubectl apply -f - <<'EOF'
           apiVersion: gateway.fixture.inrun.dev/v1alpha1
           kind: PlatformResource
@@ -15,6 +18,7 @@ expect:
             workloadType: cert
             team: team-platform
             environment: staging
+            productionApproval: CHG-E2E-0001   # required for staging (serve rule)
             issuer: letsencrypt-staging
           EOF
         exitCode: 1
@@ -67,6 +71,7 @@ expect:
               workloadType: app
               team: team-platform
               environment: staging
+              productionApproval: CHG-E2E-0001   # required for staging (serve rule)
               repoURL: https://github.com/myorg/infra
               targetRevision: main
               targetNamespace: team-platform

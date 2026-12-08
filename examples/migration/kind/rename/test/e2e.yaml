@@ -15,21 +15,19 @@ spec:
   crd: ../manifests/crd-appconfig.yaml
   valuesFiles:
     - ./e2e-values.yaml
-  setup:
-    - ../manifests/crd-newconfig.yaml      # destination CRD — both must exist
-    - ../manifests/namespaces.yaml
-    - ../manifests/crs-appconfig.yaml      # 10 AppConfigs: web/batch/internal/none
+  steps:
+    - name: install
+      apply:
+        - ../manifests/crd-newconfig.yaml      # destination CRD — both must exist
+        - ../manifests/namespaces.yaml
+        - ../manifests/crs-appconfig.yaml      # 10 AppConfigs: web/batch/internal/none
 
   runtime: 
     enabled: false
-  cluster:
-    provider: kind
-    name: inrun-e2e
-    reuse: false
 
   env:
     DEV_TOKEN: dev-token
-  expect:
+  checks:
     # --- gateway is up, serving NewConfig, before any migration ---
 
     - include: ./include/before-migration.yaml
@@ -40,6 +38,18 @@ spec:
     - include: ./include/rollback.yaml
     - include: ./include/clean.yaml
     - include: ./include/existing-destinations.yaml
+
+  # The runtime's and the gateway's logs, when anything fails.
+  onFailure:
+    kubectl:
+      logs:
+        - leaderElection:
+            lease: inrun-leader
+          namespace: inrun-system
+          since: 5m
+        - labelSelector: app.kubernetes.io/component=gateway
+          namespace: inrun-system
+          since: 5m
 
   # Removes what the existing-destinations phase applied, whatever happened before it.
   finally:

@@ -1,5 +1,5 @@
 # yaml-language-server: $schema=https://inrun.dev/schema/v1/include/e2e-expect.json
-expect:
+checks:
   # Worker reconciles → healthy. Platform gate (healthy) opens → Platform healthy.
   - name: Worker CR applied — Worker healthy, Platform gate opens and reaches healthy
     after: cr-applied

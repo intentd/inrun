@@ -1,5 +1,5 @@
 # yaml-language-server: $schema=https://inrun.dev/schema/v1/include/e2e-expect.json
-expect:
+checks:
   # At reconcile time, healthCheck has fires.reconcile: false — it is never
   # called by the reconciler. The bad healthCheckUrl is irrelevant. Only
   # configFetch runs, and it always returns 200. The CR passes.

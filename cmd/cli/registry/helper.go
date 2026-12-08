@@ -114,7 +114,7 @@ func simulateFileHasAssertions(path string) bool {
 	return doc.Spec != nil && doc.Spec.Expect != nil
 }
 
-// e2eFileHasAssertions returns true when e2e.yaml contains an expect: block —
+// e2eFileHasAssertions returns true when e2e.yaml has checks —
 // meaning the e2e gate will actually assert something.
 func e2eFileHasAssertions(path string) bool {
 	data, err := cmdutil.ReadLocal(path)
@@ -123,13 +123,13 @@ func e2eFileHasAssertions(path string) bool {
 	}
 	var doc struct {
 		Spec *struct {
-			Expect []struct{} `yaml:"expect"`
+			Checks []struct{} `yaml:"checks"`
 		} `yaml:"spec"`
 	}
 	if err := yaml.Unmarshal(data, &doc); err != nil {
 		return false
 	}
-	return doc.Spec != nil && len(doc.Spec.Expect) > 0
+	return doc.Spec != nil && len(doc.Spec.Checks) > 0
 }
 
 // countSimulateAssertions counts the total number of discrete assertions in

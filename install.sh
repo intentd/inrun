@@ -30,7 +30,7 @@ VERSION="${INRUN_VERSION:-}"
 SKIP_CC="${INRUN_SKIP_CONSOLE:-false}"
 SKIP_COMPLETION="${INRUN_SKIP_COMPLETION:-false}"
 REQUIRE_SIGNATURE="${INRUN_REQUIRE_SIGNATURE:-false}"
-CERT_IDENTITY_PREFIX="https://github.com/Intentd/inrun/.github/workflows/sign-and-release.yml@refs/tags/"
+CERT_IDENTITY_PREFIX="https://github.com/intentd/inrun/.github/workflows/sign-and-release.yml@refs/tags/"
 OIDC_ISSUER="https://token.actions.githubusercontent.com"
 
 # All Inrun CLI binaries, in install order.

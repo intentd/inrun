@@ -37,12 +37,12 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v6
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
 
       - name: Set up Go
-        uses: actions/setup-go@v5
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version-file: go.mod
           cache: true
@@ -52,7 +52,7 @@ jobs:
 
       - name: Cache compiled binaries for ${{ matrix.os }}_${{ matrix.arch }}
         id: cache-binaries
-        uses: actions/cache@v5
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: |
             dist/inrun
@@ -90,9 +90,9 @@ jobs:
           go build \
             -trimpath \
             -ldflags="-s -w \
-              -X github.com/intentd/inrun/pkg/util/version.Version=${{ github.ref_name }} \
-              -X github.com/intentd/inrun/pkg/util/version.Commit=${{ github.sha }} \
-              -X github.com/intentd/inrun/pkg/util/version.Date=$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
+              -X github.com/intentd/tools/version.Version=${{ github.ref_name }} \
+              -X github.com/intentd/tools/version.Commit=${{ github.sha }} \
+              -X github.com/intentd/tools/version.Date=$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
             -o dist/${{ env.RUNTIME }} \
             ./cmd/inrun/
           echo "✅ Runtime built: dist/${{ env.RUNTIME }}"
@@ -109,9 +109,9 @@ jobs:
           go build \
             -trimpath \
             -ldflags="-s -w \
-              -X github.com/intentd/inrun/console/version.Version=${{ github.ref_name }} \
-              -X github.com/intentd/inrun/console/version.Commit=${{ github.sha }} \
-              -X github.com/intentd/inrun/console/version.Date=$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
+              -X github.com/intentd/tools/version.Version=${{ github.ref_name }} \
+              -X github.com/intentd/tools/version.Commit=${{ github.sha }} \
+              -X github.com/intentd/tools/version.Date=$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
             -o ../../dist/${{ env.CONTROL }} .
           echo "✅ Console built: dist/${{ env.CONTROL }}"
 
@@ -144,14 +144,14 @@ jobs:
           echo "✅ ZIP packages created"
 
       - name: Upload runtime artifact (tar.gz)
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: inrun_${{ matrix.os }}_${{ matrix.arch }}
           path: dist/inrun_${{ matrix.os }}_${{ matrix.arch }}.tar.gz
           retention-days: 1
 
       - name: Upload console artifact (tar.gz)
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: inrun-console_${{ matrix.os }}_${{ matrix.arch }}
           path: dist/inrun-console_${{ matrix.os }}_${{ matrix.arch }}.tar.gz
@@ -159,7 +159,7 @@ jobs:
 
       - name: Upload Windows ZIP artifacts
         if: matrix.goos == 'windows'
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: inrun_windows_amd64_zip
           path: |
@@ -170,7 +170,7 @@ jobs:
       # Upload cache miss flag for this matrix entry (only if miss)
       - name: Upload cache miss flag
         if: steps.cache-binaries.outputs.cache-hit != 'true'
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: cache-miss-flags
           path: /tmp/cache-miss-flags/
@@ -186,7 +186,7 @@ jobs:
       cache-miss: ${{ steps.check-miss.outputs.cache-miss }}
     steps:
       - name: Download all cache miss flags
-        uses: actions/download-artifact@v8
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: cache-miss-flags
           path: /tmp/collected-flags

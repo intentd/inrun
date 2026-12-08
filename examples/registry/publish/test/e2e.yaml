@@ -10,12 +10,7 @@ spec:
   crd: ../manifests/crd.yaml
   cr: ../manifests/cr.yaml
 
-  cluster:
-    provider: kind
-    name: inrun-e2e
-    reuse: false
-
-  expect:
+  checks:
     - name: Complete Stack Running
       after: cr-applied
       timeout: 90s

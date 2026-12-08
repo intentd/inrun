@@ -15,21 +15,17 @@ spec:
   crd: ../manifests/crd.yaml
   cr: ../manifests/cr.yaml
 
-  cluster:
-    provider: kind
-    name: inrun-e2e
-    reuse: false
+  steps:
+    - name: install
+      apply:
+        - ../manifests/setup.yaml   # creates platform/team-alpha/team-beta namespaces + source secret
+      wait:
+        - kind: Secret
+          name: database-credentials
+          namespace: platform
+          timeout: 15s   # source secret must exist before the operator starts
 
-  setup:
-    apply:
-      - ../manifests/setup.yaml   # creates platform/team-alpha/team-beta namespaces + source secret
-    wait:
-      - kind: Secret
-        name: database-credentials
-        namespace: platform
-        timeout: 15s   # source secret must exist before the operator starts
-
-  expect:
+  checks:
     - name: CR created
       after: cr-applied
       timeout: 60s

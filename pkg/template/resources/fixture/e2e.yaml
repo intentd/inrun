@@ -17,12 +17,7 @@ spec:
   valuesFiles:
     - ./values.yaml
 
-  cluster:
-    provider: kind
-    name: inrun-resource-probe
-    reuse: false
-
-  expect:
+  checks:
     - include: ./include/01-resources.yaml
     - include: ./include/02-cleanup.yaml
 

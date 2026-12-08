@@ -1,6 +1,6 @@
 # yaml-language-server: $schema=https://inrun.dev/schema/v1/include/e2e-expect.json
 # Auth: every call to the reconciler carries the token
-expect:
+checks:
   - name: Reconciler logs show authenticated calls
     after: cr-applied
     timeout: 30s

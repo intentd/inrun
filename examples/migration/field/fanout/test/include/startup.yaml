@@ -1,7 +1,7 @@
 # yaml-language-server: $schema=https://inrun.dev/schema/v1/include/e2e-expect.json
 # Startup: the gateways run the migrations one at a time (a Lease); the first
 # does the work, the others find it done. Each pod's log is checked on its own.
-expect:
+checks:
   - name: Gateway runs exactly 3 migrations on startup without failure
     timeout: 30s
     kubectl:

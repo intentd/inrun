@@ -1,5 +1,5 @@
 # yaml-language-server: $schema=https://inrun.dev/schema/v1/include/e2e-expect.json
-expect:
+checks:
   - name: delete dev-server-token Secret
     after: cr-deleted
     timeout: 30s

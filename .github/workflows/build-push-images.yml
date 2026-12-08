@@ -19,19 +19,19 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@v6
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Set up QEMU
-        uses: docker/setup-qemu-action@v3
+        uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1 # v4.4.0
 
       - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@v4.1.0
+        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
         with:
           driver-opts: |
             image=moby/buildkit:buildx-stable-1
 
       - name: Log in to GitHub Container Registry
-        uses: docker/login-action@v4
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
@@ -39,7 +39,7 @@ jobs:
 
       - name: Extract metadata
         id: meta
-        uses: docker/metadata-action@v6
+        uses: docker/metadata-action@dc802804100637a589fabce1cb79ff13a1411302 # v6.2.0
         with:
           images: ghcr.io/${{ inputs.repository }}
           tags: |
@@ -50,7 +50,7 @@ jobs:
 
       - name: Cache compiled Linux binaries
         id: cache-binaries
-        uses: actions/cache@v5
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: |
             inrun-amd64
@@ -61,7 +61,7 @@ jobs:
         if: steps.cache-binaries.outputs.cache-hit != 'true'
         run: |
           DATE=$(date -u +%Y-%m-%dT%H:%M:%SZ)
-          LDFLAGS="-X github.com/intentd/inrun/pkg/util/version.Version=${{ github.ref_name }} -X github.com/intentd/inrun/pkg/util/version.Commit=${{ github.sha }} -X github.com/intentd/inrun/pkg/util/version.Date=$DATE"
+          LDFLAGS="-X github.com/intentd/tools/version.Version=${{ github.ref_name }} -X github.com/intentd/tools/version.Commit=${{ github.sha }} -X github.com/intentd/tools/version.Date=$DATE"
           for arch in amd64 arm64; do
             echo "Building inrun-$arch"
             GOOS=linux GOARCH=$arch CGO_ENABLED=0 go build \
@@ -72,7 +72,7 @@ jobs:
           done
 
       - name: Build and push runtime image
-        uses: docker/build-push-action@v7
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
           context: .
           file: Dockerfile
@@ -97,19 +97,19 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@v6
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Set up QEMU
-        uses: docker/setup-qemu-action@v3
+        uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1 # v4.4.0
 
       - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@v4.1.0
+        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
         with:
           driver-opts: |
             image=moby/buildkit:buildx-stable-1
 
       - name: Log in to GitHub Container Registry
-        uses: docker/login-action@v4
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
@@ -117,7 +117,7 @@ jobs:
 
       - name: Extract metadata
         id: meta
-        uses: docker/metadata-action@v6
+        uses: docker/metadata-action@dc802804100637a589fabce1cb79ff13a1411302 # v6.2.0
         with:
           images: ghcr.io/${{ inputs.repository }}-gateway
           tags: |
@@ -128,7 +128,7 @@ jobs:
 
       - name: Cache compiled Linux binaries
         id: cache-binaries
-        uses: actions/cache@v5
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: |
             inrun-amd64
@@ -139,7 +139,7 @@ jobs:
         if: steps.cache-binaries.outputs.cache-hit != 'true'
         run: |
           DATE=$(date -u +%Y-%m-%dT%H:%M:%SZ)
-          LDFLAGS="-X github.com/intentd/inrun/pkg/util/version.Version=${{ github.ref_name }} -X github.com/intentd/inrun/pkg/util/version.Commit=${{ github.sha }} -X github.com/intentd/inrun/pkg/util/version.Date=$DATE"
+          LDFLAGS="-X github.com/intentd/tools/version.Version=${{ github.ref_name }} -X github.com/intentd/tools/version.Commit=${{ github.sha }} -X github.com/intentd/tools/version.Date=$DATE"
           for arch in amd64 arm64; do
             echo "Building inrun-gateway-$arch"
             GOOS=linux GOARCH=$arch CGO_ENABLED=0 go build \
@@ -150,7 +150,7 @@ jobs:
           done
 
       - name: Build and push gateway image
-        uses: docker/build-push-action@v7
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
           context: .
           file: Dockerfile
@@ -175,19 +175,19 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@v6
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Set up QEMU
-        uses: docker/setup-qemu-action@v3
+        uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1 # v4.4.0
 
       - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@v4.1.0
+        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
         with:
           driver-opts: |
             image=moby/buildkit:buildx-stable-1
 
       - name: Log in to GitHub Container Registry
-        uses: docker/login-action@v4
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
@@ -195,7 +195,7 @@ jobs:
 
       - name: Extract metadata
         id: meta
-        uses: docker/metadata-action@v6
+        uses: docker/metadata-action@dc802804100637a589fabce1cb79ff13a1411302 # v6.2.0
         with:
           images: ghcr.io/${{ inputs.repository }}-console
           tags: |
@@ -206,7 +206,7 @@ jobs:
 
       - name: Cache compiled Linux binaries
         id: cache-binaries
-        uses: actions/cache@v5
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: |
             cmd/console/inrun-console-amd64
@@ -217,7 +217,7 @@ jobs:
         if: steps.cache-binaries.outputs.cache-hit != 'true'
         run: |
           DATE=$(date -u +%Y-%m-%dT%H:%M:%SZ)
-          LDFLAGS="-X github.com/intentd/inrun/console/version.Version=${{ github.ref_name }} -X github.com/intentd/inrun/console/version.Commit=${{ github.sha }} -X github.com/intentd/inrun/console/version.Date=$DATE"
+          LDFLAGS="-X github.com/intentd/tools/version.Version=${{ github.ref_name }} -X github.com/intentd/tools/version.Commit=${{ github.sha }} -X github.com/intentd/tools/version.Date=$DATE"
           cd ./cmd/console
           for arch in amd64 arm64; do
             echo "Building inrun-console-$arch"
@@ -228,7 +228,7 @@ jobs:
           done
 
       - name: Build and push console image
-        uses: docker/build-push-action@v7
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
           context: cmd/console
           file: cmd/console/Dockerfile
@@ -253,19 +253,19 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@v6
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Set up QEMU
-        uses: docker/setup-qemu-action@v3
+        uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1 # v4.4.0
 
       - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@v4.1.0
+        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
         with:
           driver-opts: |
             image=moby/buildkit:buildx-stable-1
 
       - name: Log in to GitHub Container Registry
-        uses: docker/login-action@v4
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
@@ -273,7 +273,7 @@ jobs:
 
       - name: Extract metadata
         id: meta
-        uses: docker/metadata-action@v6
+        uses: docker/metadata-action@dc802804100637a589fabce1cb79ff13a1411302 # v6.2.0
         with:
           images: ghcr.io/${{ inputs.repository }}-dev-server
           tags: |
@@ -282,7 +282,7 @@ jobs:
 
       - name: Cache compiled Linux binaries
         id: cache-binaries
-        uses: actions/cache@v5
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: |
             inrun-amd64
@@ -293,7 +293,7 @@ jobs:
         if: steps.cache-binaries.outputs.cache-hit != 'true'
         run: |
           DATE=$(date -u +%Y-%m-%dT%H:%M:%SZ)
-          LDFLAGS="-X github.com/intentd/inrun/pkg/util/version.Version=${{ github.ref_name }} -X github.com/intentd/inrun/pkg/util/version.Commit=${{ github.sha }} -X github.com/intentd/inrun/pkg/util/version.Date=$DATE"
+          LDFLAGS="-X github.com/intentd/tools/version.Version=${{ github.ref_name }} -X github.com/intentd/tools/version.Commit=${{ github.sha }} -X github.com/intentd/tools/version.Date=$DATE"
           for arch in amd64 arm64; do
             echo "Building inrun-devserver-$arch"
             GOOS=linux GOARCH=$arch CGO_ENABLED=0 go build \
@@ -303,7 +303,7 @@ jobs:
           done
 
       - name: Build and push dev server image
-        uses: docker/build-push-action@v7
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
           context: .
           file: Dockerfile

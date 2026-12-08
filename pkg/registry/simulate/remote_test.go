@@ -13,8 +13,8 @@ import (
 
 	"github.com/intentd/inrun/pkg/blueprint/pipeline"
 	"github.com/intentd/inrun/pkg/config"
-	"github.com/intentd/inrun/pkg/kubeclient/kubefake/object"
 	"github.com/intentd/inrun/pkg/merger"
+	"github.com/intentd/tools/kubeclient/kubefake/object"
 )
 
 const remoteTestCRD = `
@@ -65,7 +65,7 @@ spec:
         kind: WebApp
         plural: webapps
       crdFile: ./crd.yaml
-      setup:
+      prepare:
         - ./secret.yaml
       operatorBox:
         reconcile:

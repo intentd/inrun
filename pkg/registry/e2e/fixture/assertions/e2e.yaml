@@ -8,8 +8,7 @@ metadata:
 spec:
   cluster:
     provider: none
-
-  expect:
+  checks:
     - name: Inline — one comparison
       commands:
         - run: echo "2 CRDs valid (0 built-in, 2 custom)"

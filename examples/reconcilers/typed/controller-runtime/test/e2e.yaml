@@ -12,12 +12,7 @@ spec:
   valuesFiles:
     - ./values.yaml
 
-  cluster:
-    provider: kind
-    name: inrun-e2e
-    reuse: false
-
-  expect:
+  checks:
     - name: Deployment and Service created
       after: cr-applied
       timeout: 60s

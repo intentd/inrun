@@ -8,14 +8,15 @@ import (
 
 	"github.com/intentd/inrun/pkg/blueprint"
 	"github.com/intentd/inrun/pkg/types"
+	"github.com/intentd/tools/structured"
 )
 
 func mkCRD(name string, dependsOn ...string) types.CRDEntry {
 	e := types.CRDEntry{Name: name}
 	if len(dependsOn) > 0 {
-		e.DependsOn = make(types.DependsOnMap, len(dependsOn))
+		e.DependsOn = make(structured.DependsOnMap, len(dependsOn))
 		for _, d := range dependsOn {
-			e.DependsOn[d] = types.DependsOnCondition{}
+			e.DependsOn[d] = structured.DependsOnCondition{}
 		}
 	}
 	return e

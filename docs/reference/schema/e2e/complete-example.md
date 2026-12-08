@@ -26,12 +26,7 @@ spec:
   crd: ./crd.yaml
   cr: ./cr.yaml
 
-  cluster:
-    provider: kind
-    name: inrun-e2e-probe
-    reuse: false
-
-  expect:
+  checks:
     - name: The dev server is running (run with --dev-server)
       timeout: 30s
       onFailure:
@@ -427,7 +422,7 @@ spec:
           count: 0
 
   # ── onFailure ───────────────────────────────────────────────────────────────
-  # Runs once for the suite when any expectation fails. It is a post block:
+  # Runs once for the suite when any check fails. It is a post block:
   # the same commands, kubectl and external as a step, each run once with its
   # output printed. A failed operation or a missed assertion is a warning in
   # the report; it never changes the result.

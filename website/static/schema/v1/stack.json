@@ -352,7 +352,7 @@
         "resync": {
           "anyOf": [
             {
-              "$ref": "#/$defs/Duration"
+              "$ref": "#/$defs/duration.Duration"
             },
             {
               "type": "null"
@@ -417,7 +417,7 @@
         "cooldown": {
           "anyOf": [
             {
-              "$ref": "#/$defs/Duration"
+              "$ref": "#/$defs/duration.Duration"
             },
             {
               "type": "null"
@@ -439,7 +439,7 @@
         "interval": {
           "anyOf": [
             {
-              "$ref": "#/$defs/Duration"
+              "$ref": "#/$defs/duration.Duration"
             },
             {
               "type": "null"
@@ -1015,7 +1015,7 @@
         "Info": {
           "anyOf": [
             {
-              "$ref": "#/$defs/Info"
+              "$ref": "#/$defs/term.InfoMessages"
             },
             {
               "type": "null"
@@ -1026,7 +1026,7 @@
         "Warnings": {
           "anyOf": [
             {
-              "$ref": "#/$defs/Warnings"
+              "$ref": "#/$defs/term.WarningMessages"
             },
             {
               "type": "null"
@@ -1136,7 +1136,7 @@
         "dependsOn": {
           "anyOf": [
             {
-              "$ref": "#/$defs/DependsOnMap"
+              "$ref": "#/$defs/structured.DependsOnMap"
             },
             {
               "type": "null"
@@ -1274,6 +1274,17 @@
             }
           ]
         },
+        "prepare": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Prepare"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Prepare declares prerequisite resources to apply before Inrun starts.\nShorthand: a plain list of strings applies each file"
+        },
         "serve": {
           "anyOf": [
             {
@@ -1284,17 +1295,6 @@
             }
           ],
           "description": "Serve exposes this CRD through the Gateway API as a stable delivery surface.\nWhen enabled, the Console renders a [+ Create] button for this CRD\nand serves its schema via GET /api/v1/schema/{kind}."
-        },
-        "setup": {
-          "anyOf": [
-            {
-              "$ref": "#/$defs/SetupConfig"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "description": "Setup declares prerequisite resources to apply before Inrun starts.\nShorthand: a plain list of strings applies each file"
         },
         "workersActive": {
           "description": "WorkersActive — records number of active concurrent reconcile workers for this CRD.",
@@ -1310,10 +1310,39 @@
       "additionalProperties": false,
       "description": "CRMigrate is a CRD's migrate block.",
       "properties": {
-        "prune": {
-          "description": "Prune deletes each source once its destination holds every source\nfield. Kind level only; the CLI asks first unless --yes.",
+        "from": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/CRMigrateSource"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "From is the schema CRs are stored under before the migration, and CR\nfiles in it. Field level needs it to rehearse (the CRD's crdFile is the\nnew schema); kind level defaults to the CRD's own crdFile."
+        },
+        "lifecycle": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/MigrateLifecycle"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Lifecycle is what happens to each source once its destination holds\nevery source field. Kind level only."
+        },
+        "needs": {
+          "description": "Needs names the CRDs (spec.crds keys) whose migrations must be done\nbefore this one: the same objects moved twice, or a destination\nanother migration creates.",
+          "items": {
+            "type": [
+              "string",
+              "number",
+              "boolean"
+            ]
+          },
           "type": [
-            "boolean",
+            "array",
             "null"
           ]
         },
@@ -1338,6 +1367,17 @@
             }
           ],
           "description": "To names the destination CRD. Leave it out to only scope field-level\n(serve.fields migrate.from) migrations."
+        },
+        "transitional": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/CRMigrateTransitional"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Transitional is the schema a field migration runs under, holding both\nthe old and the new paths. Generated from From and the CRD's crdFile\nwhen absent; checked when declared. Field level only."
         }
       },
       "type": "object"
@@ -1384,9 +1424,38 @@
       },
       "type": "object"
     },
+    "CRMigrateSource": {
+      "additionalProperties": false,
+      "description": "CRMigrateSource is a migration's stored shape: its CRD file and CR files.",
+      "properties": {
+        "crFiles": {
+          "description": "CRFiles are files of CRs in that shape; `inrun migrate rehearse` seeds\nthem.",
+          "items": {
+            "type": [
+              "string",
+              "number",
+              "boolean"
+            ]
+          },
+          "type": [
+            "array",
+            "null"
+          ]
+        },
+        "crdFile": {
+          "description": "CRDFile is the CRD the CRs are stored under, relative to the Blueprint.",
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "null"
+          ]
+        }
+      },
+      "type": "object"
+    },
     "CRMigrateTarget": {
       "additionalProperties": false,
-      "description": "CRMigrateTarget is migrate.to.",
       "properties": {
         "apiVersion": {
           "description": "APIVersion — the destination CRD's group and version, e.g.\n\"platform.example.com/v2\".",
@@ -1397,10 +1466,24 @@
             "null"
           ]
         },
-        "carryStatus": {
-          "description": "CarryStatus copies the source's status onto the destination. Off by\ndefault: status is what the destination's controller has observed.",
+        "copyStatus": {
+          "description": "CopyStatus copies the source's status onto the destination. Off by\ndefault: status is what the destination's controller has observed.",
           "type": [
             "boolean",
+            "null"
+          ]
+        },
+        "crFiles": {
+          "description": "CRFiles are files of CRs already in the destination shape;\n`inrun migrate rehearse` seeds them. They do not make a migration kind\nlevel: at field level they are CRs in the CRD's new schema.",
+          "items": {
+            "type": [
+              "string",
+              "number",
+              "boolean"
+            ]
+          },
+          "type": [
+            "array",
             "null"
           ]
         },
@@ -1444,6 +1527,22 @@
         },
         "plural": {
           "description": "Plural is used for RBAC; inferred from Kind when empty.",
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "null"
+          ]
+        }
+      },
+      "type": "object"
+    },
+    "CRMigrateTransitional": {
+      "additionalProperties": false,
+      "description": "CRMigrateTarget is migrate.to.",
+      "properties": {
+        "crdFile": {
+          "description": "CRDFile is the transitional CRD, relative to the Blueprint.",
           "type": [
             "string",
             "number",
@@ -1536,7 +1635,7 @@
         "retryBackoff": {
           "anyOf": [
             {
-              "$ref": "#/$defs/RetryBackoffConfig"
+              "$ref": "#/$defs/retry.BackoffConfig"
             },
             {
               "type": "null"
@@ -1615,7 +1714,7 @@
         "after": {
           "anyOf": [
             {
-              "$ref": "#/$defs/Duration"
+              "$ref": "#/$defs/duration.Duration"
             },
             {
               "type": "null"
@@ -1861,7 +1960,7 @@
         "dayOfWeek": {
           "anyOf": [
             {
-              "$ref": "#/$defs/DayOfWeekCondition"
+              "$ref": "#/$defs/condition.DayOfWeek"
             },
             {
               "type": "null"
@@ -1872,7 +1971,7 @@
         "duration": {
           "anyOf": [
             {
-              "$ref": "#/$defs/Duration"
+              "$ref": "#/$defs/duration.Duration"
             },
             {
               "type": "null"
@@ -1890,14 +1989,14 @@
           ]
         },
         "exists": {
-          "description": "Exists, when true, passes when the field is present and non-empty. A\ncondition with no comparison at all means exists.",
+          "description": "Exists, when true, passes when the field is present and non-empty;\nfalse is notExists: true. A condition with no comparison at all means\nexists.",
           "type": [
             "boolean",
             "null"
           ]
         },
         "field": {
-          "description": "Field — dot-notation path to a field in the CR object or a runtime metric.\ne.g. \"spec.environment\", \"metrics.queueDepth\", \"cross.managed-database.metrics.queueDepth\"",
+          "description": "Field — dot-notation path to the value tested, e.g. \"spec.environment\",\n\"metrics.queueDepth\". A template expression is resolved first.",
           "type": [
             "string",
             "number",
@@ -1985,7 +2084,7 @@
           ]
         },
         "notExists": {
-          "description": "NotExists, when true, passes when the field is absent or empty.",
+          "description": "NotExists, when true, passes when the field is absent or empty;\nfalse is exists: true.",
           "type": [
             "boolean",
             "null"
@@ -2059,7 +2158,7 @@
         "time": {
           "anyOf": [
             {
-              "$ref": "#/$defs/TimeWindow"
+              "$ref": "#/$defs/condition.TimeWindow"
             },
             {
               "type": "null"
@@ -2068,7 +2167,7 @@
           "description": "Time — active when the current time is within the declared window.\nAfter and Before are both optional; omit one for a half-open range.\n  or:\n    - time:\n        after: \"08:00\"\n        before: \"20:00\""
         },
         "typeOf": {
-          "description": "TypeOf passes when the field's value has this type: map, slice,\nstring, number, bool or null (the names the typeOf function returns).",
+          "description": "TypeOf passes when the field's value has this type: map, slice,\nstring, number, bool or null.",
           "type": [
             "string",
             "number",
@@ -2077,7 +2176,7 @@
           ]
         },
         "unique": {
-          "description": "Unique, when true, passes when no other instance of the CRD has the same\nvalue at Field. Always passes where no uniqueness checker is available\n(e2e, simulate without a seeded fixture).",
+          "description": "Unique, when true, passes when no other object has the same value at\nField. Always passes where no UniquenessChecker is in the data.",
           "type": [
             "boolean",
             "null"
@@ -3019,55 +3118,6 @@
       },
       "type": "object"
     },
-    "DayOfWeekCondition": {
-      "additionalProperties": false,
-      "description": "DayOfWeekCondition declares which days the condition is active.",
-      "properties": {
-        "in": {
-          "description": "In — active on these days. Full English names: Monday, Tuesday, etc.",
-          "items": {
-            "type": [
-              "string",
-              "number",
-              "boolean"
-            ]
-          },
-          "type": [
-            "array",
-            "null"
-          ]
-        },
-        "notIn": {
-          "description": "NotIn — active on all days except these.",
-          "items": {
-            "type": [
-              "string",
-              "number",
-              "boolean"
-            ]
-          },
-          "type": [
-            "array",
-            "null"
-          ]
-        },
-        "weekday": {
-          "description": "Weekday — active Mon–Fri. Shorthand for in: [Monday..Friday].",
-          "type": [
-            "boolean",
-            "null"
-          ]
-        },
-        "weekend": {
-          "description": "Weekend — active Sat–Sun. Shorthand for in: [Saturday, Sunday].",
-          "type": [
-            "boolean",
-            "null"
-          ]
-        }
-      },
-      "type": "object"
-    },
     "DeletionProtectionConfig": {
       "additionalProperties": false,
       "description": "DeletionProtectionConfig controls deletion protection behaviour.",
@@ -3132,57 +3182,6 @@
         }
       },
       "type": "object"
-    },
-    "DependsOnCondition": {
-      "anyOf": [
-        {
-          "description": "started or healthy",
-          "type": [
-            "string",
-            "number",
-            "boolean"
-          ]
-        },
-        {
-          "additionalProperties": false,
-          "description": "DependsOnCondition is the value in the dependsOn map.",
-          "properties": {
-            "condition": {
-              "description": "Condition — started (the CRD's workers are running) or healthy (running\nwith no consecutive failures). Default: started.",
-              "type": [
-                "string",
-                "number",
-                "boolean",
-                "null"
-              ]
-            }
-          },
-          "type": "object"
-        }
-      ],
-      "description": "DependsOnCondition is the value in the dependsOn map."
-    },
-    "DependsOnMap": {
-      "anyOf": [
-        {
-          "items": {
-            "description": "A CRD name; waits until it has started",
-            "type": [
-              "string",
-              "number",
-              "boolean"
-            ]
-          },
-          "type": "array"
-        },
-        {
-          "additionalProperties": {
-            "$ref": "#/$defs/DependsOnCondition"
-          },
-          "type": "object"
-        }
-      ],
-      "description": "DependsOnMap is the internal representation of all dependsOn formats."
     },
     "DeploymentTemplateSource": {
       "additionalProperties": false,
@@ -3516,14 +3515,6 @@
         }
       },
       "type": "object"
-    },
-    "Duration": {
-      "description": "A duration: Go units (15s, 2m, 1h) or d, w, mo, y",
-      "type": [
-        "string",
-        "number",
-        "boolean"
-      ]
     },
     "EmitConfig": {
       "additionalProperties": false,
@@ -4020,7 +4011,7 @@
         "retryBackoff": {
           "anyOf": [
             {
-              "$ref": "#/$defs/RetryBackoffConfig"
+              "$ref": "#/$defs/retry.BackoffConfig"
             },
             {
               "type": "null"
@@ -5125,7 +5116,7 @@
         "timeout": {
           "anyOf": [
             {
-              "$ref": "#/$defs/Duration"
+              "$ref": "#/$defs/duration.Duration"
             },
             {
               "type": "null"
@@ -5181,17 +5172,6 @@
         }
       ],
       "description": "IdempotencyKeyConfig overrides the idempotency key Inrun sends on POST and PATCH."
-    },
-    "Info": {
-      "description": "Info holds non‑fatal validation messages for this CRD.",
-      "items": {
-        "type": [
-          "string",
-          "number",
-          "boolean"
-        ]
-      },
-      "type": "array"
     },
     "IngressTLSSpec": {
       "additionalProperties": false,
@@ -5869,6 +5849,43 @@
             }
           ],
           "description": "When lists conditions that must all pass for this entry to be written; see\nCondition. When an entry kept in sync (onReconcile, or reconcile: true)\nstops passing, the object it wrote is removed."
+        }
+      },
+      "type": "object"
+    },
+    "MigrateLifecycle": {
+      "additionalProperties": false,
+      "description": "MigrateLifecycle is migrate.lifecycle: what a kind migration does with each source after its move.",
+      "properties": {
+        "children": {
+          "description": "Children is what happens to the objects the source owns when it is\npruned: reparent (to the destination), orphan or delete. Required when\na source has children; one with children and no policy is not pruned.",
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "null"
+          ]
+        },
+        "finalizers": {
+          "description": "Finalizers are the finalizers that may be removed from a source before\nit is pruned. A source with any other finalizer is not pruned.",
+          "items": {
+            "type": [
+              "string",
+              "number",
+              "boolean"
+            ]
+          },
+          "type": [
+            "array",
+            "null"
+          ]
+        },
+        "prune": {
+          "description": "Prune deletes the source. The CLI asks first unless --yes.",
+          "type": [
+            "boolean",
+            "null"
+          ]
         }
       },
       "type": "object"
@@ -7408,6 +7425,74 @@
       },
       "type": "object"
     },
+    "Prepare": {
+      "anyOf": [
+        {
+          "description": "Shorthand for apply",
+          "items": {
+            "description": "Path to a manifest",
+            "type": [
+              "string",
+              "number",
+              "boolean"
+            ]
+          },
+          "type": "array"
+        },
+        {
+          "additionalProperties": false,
+          "description": "Prepare is the second phase of a run: the test's own dependencies and the workload under test.",
+          "properties": {
+            "apply": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/spec.ApplyEntries"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Apply is an ordered list of manifests to kubectl-apply.\nEach entry is either a plain path string or a {path, wait} struct."
+            },
+            "ecosystem": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/data.Spec"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Ecosystem declares infrastructure dependencies and their Secrets."
+            },
+            "helm": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/spec.HelmInstalls"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Helm is an ordered list of Helm charts to install.\nExecuted as helm upgrade --install."
+            },
+            "wait": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/spec.Waits"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Wait blocks until all listed resources exist and satisfy conditions.\nRuns after all apply and helm steps. Use per-entry wait for ordered checks."
+            }
+          },
+          "type": "object"
+        }
+      ],
+      "description": "Prepare is the second phase of a run: the test's own dependencies and the workload under test."
+    },
     "PresetRegistry": {
       "additionalProperties": false,
       "description": "PresetRegistry holds all user-defined presets declared in a Blueprint or Module.",
@@ -7646,7 +7731,7 @@
         "retryBackoff": {
           "anyOf": [
             {
-              "$ref": "#/$defs/RetryBackoffConfig"
+              "$ref": "#/$defs/retry.BackoffConfig"
             },
             {
               "type": "null"
@@ -7943,7 +8028,7 @@
         "resync": {
           "anyOf": [
             {
-              "$ref": "#/$defs/Duration"
+              "$ref": "#/$defs/duration.Duration"
             },
             {
               "type": "null"
@@ -8008,7 +8093,7 @@
         "resync": {
           "anyOf": [
             {
-              "$ref": "#/$defs/Duration"
+              "$ref": "#/$defs/duration.Duration"
             },
             {
               "type": "null"
@@ -8191,7 +8276,7 @@
         "timeout": {
           "anyOf": [
             {
-              "$ref": "#/$defs/Duration"
+              "$ref": "#/$defs/duration.Duration"
             },
             {
               "type": "null"
@@ -8376,7 +8461,7 @@
         "retryBackoff": {
           "anyOf": [
             {
-              "$ref": "#/$defs/RetryBackoffConfig"
+              "$ref": "#/$defs/retry.BackoffConfig"
             },
             {
               "type": "null"
@@ -8936,62 +9021,6 @@
       },
       "type": "array"
     },
-    "RetryBackoffConfig": {
-      "anyOf": [
-        {
-          "description": "Initial delay, e.g. 500ms",
-          "type": [
-            "string",
-            "number",
-            "boolean"
-          ]
-        },
-        {
-          "additionalProperties": false,
-          "description": "RetryBackoffConfig is declared under queue.retryBackoff or external[].retryBackoff.",
-          "properties": {
-            "initial": {
-              "anyOf": [
-                {
-                  "$ref": "#/$defs/Duration"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "description": "Initial is the first backoff delay. Default: 500ms."
-            },
-            "max": {
-              "anyOf": [
-                {
-                  "$ref": "#/$defs/Duration"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "description": "Max caps the delay so it does not grow unboundedly. Default: 30s."
-            },
-            "maxAttempts": {
-              "description": "MaxAttempts is the total number of calls including the first. Default: 3.",
-              "type": [
-                "integer",
-                "null"
-              ]
-            },
-            "multiplier": {
-              "description": "Multiplier scales the delay after each attempt. Default: 2.0.",
-              "type": [
-                "number",
-                "null"
-              ]
-            }
-          },
-          "type": "object"
-        }
-      ],
-      "description": "RetryBackoffConfig is declared under queue.retryBackoff or external[].retryBackoff."
-    },
     "RoleBindingTemplateSource": {
       "additionalProperties": false,
       "description": "RoleBindingTemplateSource declares one RoleBinding to be managed by Inrun.",
@@ -9435,7 +9464,7 @@
         "tls": {
           "anyOf": [
             {
-              "$ref": "#/$defs/TLSSpec"
+              "$ref": "#/$defs/kube.TLSSpec"
             },
             {
               "type": "null"
@@ -9894,7 +9923,7 @@
       "description": "ServeFieldMigrate holds the schema migration source for a serve field.",
       "properties": {
         "from": {
-          "description": "From is the dot-notation spec path where the value currently lives.",
+          "description": "From is the dot-notation spec path where the value currently lives:\n\"replicas\", \"spec.replicas\" and \".spec.replicas\" name the same field.",
           "type": [
             "string",
             "number",
@@ -10460,239 +10489,6 @@
       },
       "type": "object"
     },
-    "SetupApplyEntry": {
-      "anyOf": [
-        {
-          "description": "Path to a manifest",
-          "type": [
-            "string",
-            "number",
-            "boolean"
-          ]
-        },
-        {
-          "additionalProperties": false,
-          "description": "SetupApplyEntry is a single manifest to kubectl-apply during setup.",
-          "properties": {
-            "path": {
-              "description": "Path is the YAML file path to kubectl-apply.",
-              "type": [
-                "string",
-                "number",
-                "boolean",
-                "null"
-              ]
-            },
-            "wait": {
-              "description": "Wait blocks after this apply until all listed resources satisfy their conditions.",
-              "items": {
-                "$ref": "#/$defs/SetupWait"
-              },
-              "type": [
-                "array",
-                "null"
-              ]
-            }
-          },
-          "type": "object"
-        }
-      ],
-      "description": "SetupApplyEntry is a single manifest to kubectl-apply during setup."
-    },
-    "SetupConfig": {
-      "anyOf": [
-        {
-          "description": "Shorthand for apply",
-          "items": {
-            "description": "Path to a manifest",
-            "type": [
-              "string",
-              "number",
-              "boolean"
-            ]
-          },
-          "type": "array"
-        },
-        {
-          "additionalProperties": false,
-          "description": "SetupConfig declares prerequisite resources to apply before Inrun starts.",
-          "properties": {
-            "apply": {
-              "description": "Apply is an ordered list of manifests to kubectl-apply.\nEach entry is either a plain path string or a {path, wait} struct.\nApplied first, before helm installs, after the CRD is installed.",
-              "items": {
-                "$ref": "#/$defs/SetupApplyEntry"
-              },
-              "type": [
-                "array",
-                "null"
-              ]
-            },
-            "helm": {
-              "description": "Helm is an ordered list of Helm charts to install before Inrun starts.\nExecuted as helm upgrade --install — not rendered for Blueprint extraction.",
-              "items": {
-                "$ref": "#/$defs/SetupHelmInstall"
-              },
-              "type": [
-                "array",
-                "null"
-              ]
-            },
-            "wait": {
-              "description": "Wait blocks until all listed resources exist and satisfy conditions.\nRuns after all apply and helm steps. Use per-entry wait for ordered checks.",
-              "items": {
-                "$ref": "#/$defs/SetupWait"
-              },
-              "type": [
-                "array",
-                "null"
-              ]
-            }
-          },
-          "type": "object"
-        }
-      ],
-      "description": "SetupConfig declares prerequisite resources to apply before Inrun starts."
-    },
-    "SetupHelmInstall": {
-      "additionalProperties": false,
-      "description": "SetupHelmInstall installs a Helm chart as a real release into the cluster.",
-      "properties": {
-        "chart": {
-          "description": "Chart is the chart name within the repository, or a local path (e.g. ./).",
-          "type": [
-            "string",
-            "number",
-            "boolean",
-            "null"
-          ]
-        },
-        "createNamespace": {
-          "description": "CreateNamespace passes --create-namespace to helm.",
-          "type": [
-            "boolean",
-            "null"
-          ]
-        },
-        "namespace": {
-          "description": "Namespace for the release. Defaults to \"default\".",
-          "type": [
-            "string",
-            "number",
-            "boolean",
-            "null"
-          ]
-        },
-        "release": {
-          "description": "Release is the Helm release name. Defaults to the chart name when empty.",
-          "type": [
-            "string",
-            "number",
-            "boolean",
-            "null"
-          ]
-        },
-        "repo": {
-          "description": "Repo is the Helm repository URL. Omit for local chart paths.",
-          "type": [
-            "string",
-            "number",
-            "boolean",
-            "null"
-          ]
-        },
-        "valueFiles": {
-          "description": "ValueFiles is an ordered list of values files (local paths or URLs).",
-          "items": {
-            "type": [
-              "string",
-              "number",
-              "boolean"
-            ]
-          },
-          "type": [
-            "array",
-            "null"
-          ]
-        },
-        "values": {
-          "description": "Values are inline key-value overrides, equivalent to helm --set.",
-          "type": [
-            "object",
-            "null"
-          ]
-        },
-        "version": {
-          "description": "Version pins the chart version. Leave empty for latest or local charts.",
-          "type": [
-            "string",
-            "number",
-            "boolean",
-            "null"
-          ]
-        },
-        "wait": {
-          "description": "Wait blocks after this helm install until all listed resources satisfy conditions.",
-          "items": {
-            "$ref": "#/$defs/SetupWait"
-          },
-          "type": [
-            "array",
-            "null"
-          ]
-        }
-      },
-      "type": "object"
-    },
-    "SetupWait": {
-      "additionalProperties": false,
-      "description": "SetupWait describes a single resource to wait for before the operator starts.",
-      "properties": {
-        "kind": {
-          "description": "Kind is the Kubernetes resource kind (e.g. Deployment, Secret, Namespace).",
-          "type": [
-            "string",
-            "number",
-            "boolean",
-            "null"
-          ]
-        },
-        "name": {
-          "description": "Name is the exact resource name.",
-          "type": [
-            "string",
-            "number",
-            "boolean",
-            "null"
-          ]
-        },
-        "namespace": {
-          "description": "Namespace to look in. Omit for cluster-scoped resources.",
-          "type": [
-            "string",
-            "number",
-            "boolean",
-            "null"
-          ]
-        },
-        "ready": {
-          "description": "Ready waits for an available/ready condition, not just existence.",
-          "type": [
-            "boolean",
-            "null"
-          ]
-        },
-        "timeout": {
-          "description": "Timeout is a Go duration string. Default: \"30s\".",
-          "type": [
-            "string",
-            "number",
-            "boolean",
-            "null"
-          ]
-        }
-      },
-      "type": "object"
-    },
     "StackAccept": {
       "additionalProperties": false,
       "description": "StackAccept is valid only on a Stack.",
@@ -11184,79 +10980,6 @@
         },
         "namespace": {
           "description": "Namespace — the ServiceAccount's namespace. Only for a ServiceAccount.",
-          "type": [
-            "string",
-            "number",
-            "boolean",
-            "null"
-          ]
-        }
-      },
-      "type": "object"
-    },
-    "TLSSpec": {
-      "additionalProperties": false,
-      "description": "TLSSpec declares TLS certificate generation for a secret.",
-      "properties": {
-        "commonName": {
-          "description": "CommonName is the certificate's CN field.\n  commonName: \"{{ .metadata.name }}.{{ .metadata.namespace }}.svc\"",
-          "type": [
-            "string",
-            "number",
-            "boolean",
-            "null"
-          ]
-        },
-        "dnsNames": {
-          "description": "DNSNames are the Subject Alternative Names.\nTemplate expressions supported per entry.",
-          "items": {
-            "type": [
-              "string",
-              "number",
-              "boolean"
-            ]
-          },
-          "type": [
-            "array",
-            "null"
-          ]
-        },
-        "organization": {
-          "description": "Organization is the cert's O field. Default: \"inrun\"",
-          "type": [
-            "string",
-            "number",
-            "boolean",
-            "null"
-          ]
-        },
-        "validFor": {
-          "description": "ValidFor is the certificate validity period.\nDefault: same as rotateAfter, or 1y if rotateAfter is not set.\nMust be \u003e= rotateAfter to avoid immediate expiry on rotation.",
-          "type": [
-            "string",
-            "number",
-            "boolean",
-            "null"
-          ]
-        }
-      },
-      "type": "object"
-    },
-    "TimeWindow": {
-      "additionalProperties": false,
-      "description": "TimeWindow declares a clock-based active window.",
-      "properties": {
-        "after": {
-          "description": "After — active after this time (format: \"HH:MM\" in 24h).",
-          "type": [
-            "string",
-            "number",
-            "boolean",
-            "null"
-          ]
-        },
-        "before": {
-          "description": "Before — active before this time (format: \"HH:MM\" in 24h).",
           "type": [
             "string",
             "number",
@@ -11767,17 +11490,6 @@
       },
       "type": "object"
     },
-    "Warnings": {
-      "description": "Warnings holds non‑fatal validation messages for this CRD.",
-      "items": {
-        "type": [
-          "string",
-          "number",
-          "boolean"
-        ]
-      },
-      "type": "array"
-    },
     "WatchEntries": {
       "items": {
         "$ref": "#/$defs/WatchEntry"
@@ -11982,7 +11694,7 @@
         "cooldown": {
           "anyOf": [
             {
-              "$ref": "#/$defs/Duration"
+              "$ref": "#/$defs/duration.Duration"
             },
             {
               "type": "null"
@@ -12097,6 +11809,527 @@
       },
       "type": "object"
     },
+    "condition.DayOfWeek": {
+      "additionalProperties": false,
+      "description": "DayOfWeek declares which days the condition is active.",
+      "properties": {
+        "in": {
+          "description": "In — active on these days. Full English names: Monday, Tuesday, etc.",
+          "items": {
+            "type": [
+              "string",
+              "number",
+              "boolean"
+            ]
+          },
+          "type": [
+            "array",
+            "null"
+          ]
+        },
+        "notIn": {
+          "description": "NotIn — active on all days except these.",
+          "items": {
+            "type": [
+              "string",
+              "number",
+              "boolean"
+            ]
+          },
+          "type": [
+            "array",
+            "null"
+          ]
+        },
+        "weekday": {
+          "description": "Weekday — active Mon–Fri. Shorthand for in: [Monday..Friday].",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "weekend": {
+          "description": "Weekend — active Sat–Sun. Shorthand for in: [Saturday, Sunday].",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        }
+      },
+      "type": "object"
+    },
+    "condition.TimeWindow": {
+      "additionalProperties": false,
+      "description": "TimeWindow declares a clock-based active window.",
+      "properties": {
+        "after": {
+          "description": "After — active after this time (format: \"HH:MM\" in 24h).",
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "null"
+          ]
+        },
+        "before": {
+          "description": "Before — active before this time (format: \"HH:MM\" in 24h).",
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "null"
+          ]
+        }
+      },
+      "type": "object"
+    },
+    "data.DefineSpec": {
+      "additionalProperties": false,
+      "properties": {
+        "keys": {
+          "additionalProperties": {
+            "type": [
+              "string",
+              "number",
+              "boolean"
+            ]
+          },
+          "type": [
+            "object",
+            "null"
+          ]
+        },
+        "namespace": {
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "null"
+          ]
+        }
+      },
+      "type": "object"
+    },
+    "data.ExportSpec": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "null"
+          ]
+        },
+        "namespace": {
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "null"
+          ]
+        },
+        "tools": {
+          "items": {
+            "type": [
+              "string",
+              "number",
+              "boolean"
+            ]
+          },
+          "type": [
+            "array",
+            "null"
+          ]
+        }
+      },
+      "type": "object"
+    },
+    "data.KafkaSpec": {
+      "additionalProperties": false,
+      "properties": {
+        "database": {
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "null"
+          ]
+        },
+        "namespace": {
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "null"
+          ]
+        },
+        "password": {
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "null"
+          ]
+        },
+        "replicas": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "storage": {
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "null"
+          ]
+        },
+        "topics": {
+          "items": {
+            "type": [
+              "string",
+              "number",
+              "boolean"
+            ]
+          },
+          "type": [
+            "array",
+            "null"
+          ]
+        },
+        "user": {
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "null"
+          ]
+        }
+      },
+      "type": "object"
+    },
+    "data.MariadbSpec": {
+      "additionalProperties": false,
+      "properties": {
+        "database": {
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "null"
+          ]
+        },
+        "namespace": {
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "null"
+          ]
+        },
+        "password": {
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "null"
+          ]
+        },
+        "replicas": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "storage": {
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "null"
+          ]
+        },
+        "user": {
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "null"
+          ]
+        }
+      },
+      "type": "object"
+    },
+    "data.PostgresSpec": {
+      "additionalProperties": false,
+      "properties": {
+        "database": {
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "null"
+          ]
+        },
+        "namespace": {
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "null"
+          ]
+        },
+        "password": {
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "null"
+          ]
+        },
+        "replicas": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "storage": {
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "null"
+          ]
+        },
+        "user": {
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "null"
+          ]
+        }
+      },
+      "type": "object"
+    },
+    "data.RabbitmqSpec": {
+      "additionalProperties": false,
+      "properties": {
+        "database": {
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "null"
+          ]
+        },
+        "namespace": {
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "null"
+          ]
+        },
+        "password": {
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "null"
+          ]
+        },
+        "replicas": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "storage": {
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "null"
+          ]
+        },
+        "user": {
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "null"
+          ]
+        },
+        "vhosts": {
+          "items": {
+            "type": [
+              "string",
+              "number",
+              "boolean"
+            ]
+          },
+          "type": [
+            "array",
+            "null"
+          ]
+        }
+      },
+      "type": "object"
+    },
+    "data.RedisSpec": {
+      "additionalProperties": false,
+      "properties": {
+        "database": {
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "null"
+          ]
+        },
+        "namespace": {
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "null"
+          ]
+        },
+        "password": {
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "null"
+          ]
+        },
+        "replicas": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "storage": {
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "null"
+          ]
+        },
+        "user": {
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "null"
+          ]
+        }
+      },
+      "type": "object"
+    },
+    "data.SecretsSpec": {
+      "additionalProperties": false,
+      "properties": {
+        "define": {
+          "additionalProperties": {
+            "$ref": "#/$defs/data.DefineSpec"
+          },
+          "type": [
+            "object",
+            "null"
+          ]
+        },
+        "export": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/data.ExportSpec"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "type": "object"
+    },
+    "data.Spec": {
+      "additionalProperties": false,
+      "properties": {
+        "kafka": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/data.KafkaSpec"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "mariadb": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/data.MariadbSpec"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "namespace": {
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "null"
+          ]
+        },
+        "postgres": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/data.PostgresSpec"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "rabbitmq": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/data.RabbitmqSpec"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "redis": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/data.RedisSpec"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "secrets": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/data.SecretsSpec"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "type": "object"
+    },
     "domain.ManagedResource": {
       "additionalProperties": false,
       "description": "ManagedResource describes a Kubernetes resource type that a typed extension (either a hook or a constructor) will manage.",
@@ -12157,6 +12390,57 @@
         },
         "version": {
           "description": "Version — the API version, with Group, instead of APIVersion.",
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "null"
+          ]
+        }
+      },
+      "type": "object"
+    },
+    "duration.Duration": {
+      "description": "A duration: Go units (15s, 2m, 1h) or d, w, mo, y",
+      "type": [
+        "string",
+        "number",
+        "boolean"
+      ]
+    },
+    "kube.TLSSpec": {
+      "additionalProperties": false,
+      "properties": {
+        "commonName": {
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "null"
+          ]
+        },
+        "dnsNames": {
+          "items": {
+            "type": [
+              "string",
+              "number",
+              "boolean"
+            ]
+          },
+          "type": [
+            "array",
+            "null"
+          ]
+        },
+        "organization": {
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "null"
+          ]
+        },
+        "validFor": {
           "type": [
             "string",
             "number",
@@ -13883,6 +14167,398 @@
         }
       },
       "type": "object"
+    },
+    "retry.BackoffConfig": {
+      "anyOf": [
+        {
+          "description": "Initial delay, e.g. 500ms",
+          "type": [
+            "string",
+            "number",
+            "boolean"
+          ]
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "initial": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/duration.Duration"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "max": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/duration.Duration"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "maxAttempts": {
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "multiplier": {
+              "type": [
+                "number",
+                "null"
+              ]
+            }
+          },
+          "type": "object"
+        }
+      ]
+    },
+    "spec.ApplyEntries": {
+      "anyOf": [
+        {
+          "description": "Path to a manifest",
+          "type": [
+            "string",
+            "number",
+            "boolean"
+          ]
+        },
+        {
+          "description": "ApplyEntries are manifests to apply, in order: written as one path, a list of paths, or entries with their own waits.",
+          "items": {
+            "$ref": "#/$defs/spec.ApplyEntry"
+          },
+          "type": "array"
+        }
+      ],
+      "description": "ApplyEntries are manifests to apply, in order: written as one path, a list of paths, or entries with their own waits."
+    },
+    "spec.ApplyEntry": {
+      "anyOf": [
+        {
+          "description": "Path to a manifest",
+          "type": [
+            "string",
+            "number",
+            "boolean"
+          ]
+        },
+        {
+          "additionalProperties": false,
+          "description": "ApplyEntry is a single manifest to kubectl-apply during setup.",
+          "properties": {
+            "description": {
+              "description": "Description explains the purpose of the applied resources.",
+              "type": [
+                "string",
+                "number",
+                "boolean",
+                "null"
+              ]
+            },
+            "include": {
+              "description": "Include names a file whose apply entries replace this one, their\npaths resolved from that file. It stands alone.",
+              "type": [
+                "string",
+                "number",
+                "boolean",
+                "null"
+              ]
+            },
+            "path": {
+              "description": "Path is the YAML file path to kubectl-apply.",
+              "type": [
+                "string",
+                "number",
+                "boolean",
+                "null"
+              ]
+            },
+            "wait": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/spec.Waits"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Wait blocks after this apply until all listed resources satisfy their conditions."
+            }
+          },
+          "type": "object"
+        }
+      ],
+      "description": "ApplyEntry is a single manifest to kubectl-apply during setup."
+    },
+    "spec.HelmInstall": {
+      "additionalProperties": false,
+      "description": "HelmInstall installs a Helm chart as a real release into the cluster.",
+      "properties": {
+        "chart": {
+          "description": "Chart is the chart name within the repository, or a local path (e.g. ./).",
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "null"
+          ]
+        },
+        "createNamespace": {
+          "description": "CreateNamespace passes --create-namespace to helm.",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "description": {
+          "description": "Description explains the purpose of the Helm installation.",
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "null"
+          ]
+        },
+        "include": {
+          "description": "Include names a file whose releases replace this one, their local\nchart and values paths resolved from that file. It stands alone.",
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "null"
+          ]
+        },
+        "namespace": {
+          "description": "Namespace for the release. Defaults to \"default\".",
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "null"
+          ]
+        },
+        "release": {
+          "description": "Release is the Helm release name. Defaults to the chart name when empty.",
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "null"
+          ]
+        },
+        "repo": {
+          "description": "Repo is the Helm repository URL. Omit for local chart paths.",
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "null"
+          ]
+        },
+        "valueFiles": {
+          "description": "ValueFiles is an ordered list of values files (local paths or URLs).",
+          "items": {
+            "type": [
+              "string",
+              "number",
+              "boolean"
+            ]
+          },
+          "type": [
+            "array",
+            "null"
+          ]
+        },
+        "values": {
+          "description": "Values are inline key-value overrides, equivalent to helm --set.",
+          "type": [
+            "object",
+            "null"
+          ]
+        },
+        "version": {
+          "description": "Version pins the chart version. Leave empty for latest or local charts.",
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "null"
+          ]
+        },
+        "wait": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/spec.Waits"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Wait blocks after this helm install until all listed resources satisfy conditions."
+        }
+      },
+      "type": "object"
+    },
+    "spec.HelmInstalls": {
+      "description": "HelmInstalls are charts to install, in order.",
+      "items": {
+        "$ref": "#/$defs/spec.HelmInstall"
+      },
+      "type": "array"
+    },
+    "spec.Wait": {
+      "additionalProperties": false,
+      "description": "Wait describes a single resource to wait for before the operator starts.",
+      "properties": {
+        "kind": {
+          "description": "Kind is the Kubernetes resource kind (e.g. Deployment, Secret, Namespace).",
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "null"
+          ]
+        },
+        "name": {
+          "description": "Name is the exact resource name.",
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "null"
+          ]
+        },
+        "namespace": {
+          "description": "Namespace to look in. Omit for cluster-scoped resources.",
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "null"
+          ]
+        },
+        "ready": {
+          "description": "Ready waits for an available/ready condition, not just existence.",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "timeout": {
+          "description": "Timeout is a Go duration string. Default: \"30s\".",
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "null"
+          ]
+        }
+      },
+      "type": "object"
+    },
+    "spec.Waits": {
+      "description": "Waits are resources to wait for.",
+      "items": {
+        "$ref": "#/$defs/spec.Wait"
+      },
+      "type": "array"
+    },
+    "structured.DependsOnCondition": {
+      "anyOf": [
+        {
+          "description": "started or healthy",
+          "type": [
+            "string",
+            "number",
+            "boolean"
+          ]
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "condition": {
+              "type": [
+                "string",
+                "number",
+                "boolean",
+                "null"
+              ]
+            }
+          },
+          "type": "object"
+        }
+      ]
+    },
+    "structured.DependsOnMap": {
+      "anyOf": [
+        {
+          "items": {
+            "description": "A name; waited for until it has started",
+            "type": [
+              "string",
+              "number",
+              "boolean"
+            ]
+          },
+          "type": "array"
+        },
+        {
+          "additionalProperties": {
+            "anyOf": [
+              {
+                "description": "The condition: started or healthy (where it is used says which apply)",
+                "type": [
+                  "string",
+                  "number",
+                  "boolean"
+                ]
+              },
+              {
+                "additionalProperties": false,
+                "properties": {
+                  "condition": {
+                    "description": "started or healthy",
+                    "type": [
+                      "string",
+                      "number",
+                      "boolean",
+                      "null"
+                    ]
+                  }
+                },
+                "type": "object"
+              }
+            ]
+          },
+          "type": "object"
+        }
+      ]
+    },
+    "term.InfoMessages": {
+      "items": {
+        "type": [
+          "string",
+          "number",
+          "boolean"
+        ]
+      },
+      "type": "array"
+    },
+    "term.WarningMessages": {
+      "items": {
+        "type": [
+          "string",
+          "number",
+          "boolean"
+        ]
+      },
+      "type": "array"
     }
   },
   "$id": "https://inrun.dev/schema/v1/stack.json",

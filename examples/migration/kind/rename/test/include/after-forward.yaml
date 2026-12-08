@@ -1,6 +1,6 @@
 # yaml-language-server: $schema=https://inrun.dev/schema/v1/include/e2e-expect.json
 # After forward: the gateway keeps writing to the new kind
-expect:
+checks:
   - name: Same intent still lands in NewConfig after migration
     timeout: 60s
     kubectl:

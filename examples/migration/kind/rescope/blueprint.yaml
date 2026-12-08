@@ -14,9 +14,13 @@ spec:
     appconfig:
       crdFile: ./manifests/crd-appconfig.yaml
       migrate:
+        # CRs to seed for inrun migrate rehearse.
+        from:
+          crFiles: [./manifests/crs.yaml]
         to:
           crdFile: ./manifests/crd-appconfig-cluster.yaml
-          carryStatus: true
-        # prune: true    # deletes each source once migrated; or for one run: inrun migrate --kind AppConfig --set prune=true --yes
+          copyStatus: true
+        # lifecycle:       # what happens to each source once migrated
+        #   prune: true    # delete it; or for one run: inrun migrate --kind AppConfig --set lifecycle.prune=true --yes
     platform-appconfig:
       crdFile: ./manifests/crd-appconfig-cluster.yaml

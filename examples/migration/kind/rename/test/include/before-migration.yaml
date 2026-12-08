@@ -1,6 +1,6 @@
 # yaml-language-server: $schema=https://inrun.dev/schema/v1/include/e2e-expect.json
 # Before migration: the gateway runs on the old kind, and intents land in the new one
-expect:
+checks:
   - name: Gateway starts without --migrate and is healthy
     timeout: 60s
     resources:

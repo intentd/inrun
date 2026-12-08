@@ -14,12 +14,7 @@ spec:
   crd: ./crd.yaml
   cr: ./cr-placeholder.yaml
 
-  cluster:
-    provider: kind
-    name: inrun-webhook-notes-validation
-    reuse: false
-
-  expect:
+  checks:
     - include: ./include/01-webhook-deny.yaml
     - include: ./include/02-mutation.yaml
     - include: ./include/03-cleanup.yaml

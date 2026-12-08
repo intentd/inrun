@@ -15,7 +15,7 @@ spec:
     DEV_TOKEN: from-leaf          # collides with the suite's value — leaf wins
     LEAF_ONLY: leaf-value         # suite doesn't declare this
 
-  expect:
+  checks:
     - name: leaf env wins over the suite env
       timeout: 5s
       commands:

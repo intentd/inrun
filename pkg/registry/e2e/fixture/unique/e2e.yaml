@@ -15,12 +15,7 @@ spec:
   crd: ./crd.yaml
   cr: ./cr.yaml
 
-  cluster:
-    provider: kind
-    name: inrun-e2e-unique
-    reuse: false
-
-  expect:
+  checks:
     - name: First Website accepted and reaches Ready
       after: cr-applied
       timeout: 60s

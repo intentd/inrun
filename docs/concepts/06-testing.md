@@ -34,7 +34,7 @@ spec:
 - `inrun simulate ./...` runs every `simulate.yaml` below the current directory.
 - A remote reconciler is called for real on each cycle, so start it first.
 - `--envtest` runs the same thing against a local kube-apiserver and etcd, for behaviour the in-memory cluster cannot show (defaulting, validation by the API server).
-- `setup:` lists manifests to apply before the CR, after the Blueprint's own `setup:`, such as the CR's Namespace, which `--envtest` needs to exist. Simulate only applies them: `helm` and `wait` are validation errors.
+- `prepare:` lists manifests to apply before the CR, after the Blueprint's own `prepare:`, such as the CR's Namespace, which `--envtest` needs to exist. Simulate only applies them: `helm` and `wait` are validation errors.
 - `--dev-server` starts a mock HTTP server for testing `reconcile.external` calls.
 
 Because simulate runs the same pass as the cluster, a passing simulation exercises the real code path, not a copy of it.
@@ -45,7 +45,7 @@ Because simulate runs the same pass as the cluster, a passing simulation exercis
 inrun e2e
 ```
 
-Creates a kind cluster, installs Inrun with its Helm chart, applies the CRD and CR, and checks an `e2e.yaml`: steps that run after the CR is applied or deleted and assert on resources (`count`, `ready`), `kubectl` reads (`field` with `equals`, `jq`, …) or commands (`exitCode`, and `contains`, `regex`, `equals`… on the output).
+Creates a kind cluster, installs Inrun with its Helm chart, applies the CRD and CR, and runs an `e2e.yaml`, written as a jig: `steps` of your own before the CR, and `checks` that run after it is applied or deleted and assert on resources (`count`, `ready`), `kubectl` reads (`field` with `equals`, `jq`, …) or commands (`exitCode`, and `contains`, `regex`, `equals`… on the output).
 
 ```yaml
 apiVersion: inrun.dev/v1
@@ -56,7 +56,7 @@ spec:
   blueprint: ../blueprint.yaml
   crd: ../manifests/crd.yaml
   cr: ../manifests/cr.yaml
-  expect:
+  checks:
     - name: Deployment ready
       after: cr-applied
       timeout: 60s

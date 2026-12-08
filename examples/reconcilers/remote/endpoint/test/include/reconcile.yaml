@@ -1,6 +1,6 @@
 # yaml-language-server: $schema=https://inrun.dev/schema/v1/include/e2e-expect.json
 # Reconcile: the remote reconciler answers and Inrun writes the CR
-expect:
+checks:
   - name: WebApp CR created
     after: cr-applied
     timeout: 30s
