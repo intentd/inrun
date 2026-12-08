@@ -1,6 +1,6 @@
 # Inrun Helm Chart
 
-![Chart Version](https://img.shields.io/badge/chart%20version-0.1.0-blue?style=flat-square) ![App Version](https://img.shields.io/badge/app%20version-0.1.0-blue?style=flat-square)
+![Chart Version](https://img.shields.io/badge/chart%20version-0.1.1-blue?style=flat-square) ![App Version](https://img.shields.io/badge/app%20version-0.1.1-blue?style=flat-square)
 
 
 Inrun is the intent runner for Kubernetes. A caller sends an intent through the
