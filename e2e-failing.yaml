@@ -1,0 +1,20 @@
+# yaml-language-server: $schema=https://inrun.dev/schema/v1/e2e.json
+# Temporary, for the throwaway branch only: the suites that failed on PR #281,
+# on one cluster, in the full run's order. Run with
+#   inrun e2e -f e2e-failing.yaml
+apiVersion: inrun.dev/v1
+kind: E2E
+metadata:
+  name: failing-suites
+  description: The suites that failed on PR 281, on one cluster
+
+spec:
+  env:
+    DEV_TOKEN: dev-token
+
+imports:
+  - examples/intent/test/e2e.yaml
+  - examples/migration/kind/rename/test/e2e.yaml
+  - examples/reconcilers/declarative/01-hello-website/test/e2e.yaml
+  - examples/reconcilers/declarative/02-with-serviceaccount/test/e2e.yaml
+  - pkg/gateway/api/fixture/e2e.yaml
