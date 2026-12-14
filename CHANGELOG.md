@@ -2,6 +2,28 @@
 
 Inrun follows [Semantic Versioning](https://semver.org/). Until `v1.0`, minor versions may contain breaking changes.
 
+## v0.2.0
+
+Inrun runs on jig v0.2.0, KOME v0.2.0, KEL v0.2.1 and tools 8be95ae.
+
+### Breaking
+
+- Comparisons are typed: `max: 10` is a number and `equals: true` a bool; numbers compare as numbers. `in`, `notIn`, `between` and `notBetween` take lists, not comma strings.
+- `${ }` CEL sees what templates see: the CR is `object` and the Blueprint's functions are callable by name.
+
+### Added
+
+- `empty` and `notEmpty` conditions, for every shape: absent, null, `""`, `[]`, `{}`.
+- Built-in kinds are scoped: `labelSelector`, `allowedNamespaces` and `restrictedNamespaces` decide which objects the webhook sees, and `inrun gate` reports objects out of scope.
+- Every admission webhook answers the e2e readiness probe, namespace protection included.
+- A validation rule's `link` needs no `serve` block: it is the name the violation reports, such as `spec.template.spec.containers`.
+- `inrun validate` checks what each validation and mutation rule reads or writes: unknown functions in template and CEL fields, conditions, messages and values, and paths the kind doesn't have.
+
+### Fixed
+
+- CEL validation rules ran as plain text: only `{{ }}` counted as an expression.
+- `inrun e2e` no longer requires `spec.crd` beside `spec.blueprint`.
+
 ## v0.1.1
 
 jig, KOME and tools leave Inrun: Inrun runs on [tools](https://github.com/intentd/tools), migrates through [KOME](https://github.com/intentd/kome) v0.1.0 and runs its end-to-end tests through [jig](https://github.com/intentd/jig) v0.1.0.
