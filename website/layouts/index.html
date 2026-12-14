@@ -37,12 +37,12 @@
       <a href="{{ .Site.Params.github }}/releases" target="_blank" rel="noopener" title="Releases on GitHub" style="color:inherit;text-decoration:none;"><span id="inrun-version">{{ .Site.Params.version }}</span> · open source · Apache 2.0</a>
     </div>
 
-    <h1 data-reveal data-delay="1">Run intents<br><span class="dim">on Kubernetes</span></h1>
+    <h1 data-reveal data-delay="1">Operators for any kind<br><span class="dim">built-in or yours</span></h1>
 
     <p class="hero-sub" data-reveal data-delay="2">
-      Kubernetes reconciliation is battle-tested and free, but using it has meant writing an operator.<br>
-      Inrun opens it to anything that takes a request and returns a response: a template, a service in any language, an API you already run, or Go.<br>
-      Callers send an <strong>intent</strong> in their own words and read back a <strong>view</strong>. You bring the decision; Inrun brings the machinery.
+      Kubernetes gives its own kinds behaviour: an object appears, the right things happen; an object that is wrong never gets in. Anything else has meant writing an operator.<br>
+      Inrun gives it to any kind, without a controller: a <strong>ConfigMap</strong> can own a Deployment, a <strong>Secret</strong> can own a custom resource, a Deployment can be checked before it is admitted.<br>
+      You declare what should happen, or answer from a service or Go; Inrun brings the machinery.
     </p>
 
     <div class="hero-actions" data-reveal data-delay="3">
@@ -68,19 +68,19 @@
 <div class="runtime-services">
   <div class="rs-grid">
     <div class="rs-item" data-reveal>
-      <div class="rs-kw" style="color:var(--intent)">Intent in</div>
-      <div class="rs-title">through the gateway</div>
-      <p class="rs-desc">Callers send JSON or YAML in the field names the Blueprint declares, with a token. The gateway checks it against the CRD's admission rules and builds the custom resource. No caller sees a CRD schema.</p>
+      <div class="rs-kw" style="color:var(--intent)">Admit</div>
+      <div class="rs-title">checked before it is stored</div>
+      <p class="rs-desc">Validation and mutation rules from the Blueprint, served as admission webhooks. For a built-in kind they are scoped to its label selector and namespaces; every other object is left alone.</p>
     </div>
     <div class="rs-item" data-reveal data-delay="2">
       <div class="rs-kw" style="color:var(--observe)">Reconcile</div>
-      <div class="rs-title">one contract, any reconciler</div>
-      <p class="rs-desc">Templates, a service you already run, or Go: every reconciler gets the same request and returns the same Result. Inrun runs the informers, queues, retries, finalizers, status and every write.</p>
+      <div class="rs-title">one contract, any kind</div>
+      <p class="rs-desc">Templates, a service you already run, or Go: every reconciler gets the same request and returns the same Result, whatever the kind. Inrun runs the informers, queues, retries, finalizers, status and every write.</p>
     </div>
     <div class="rs-item" data-reveal data-delay="4">
-      <div class="rs-kw" style="color:var(--execute)">View out</div>
-      <div class="rs-title">only what the Blueprint declares</div>
-      <p class="rs-desc">The caller polls the gateway and reads a view: the fields <code style="font-family:var(--mono);font-size:12px;">serve.view</code> declares, not the whole object. The custom resource never has to leave the cluster.</p>
+      <div class="rs-kw" style="color:var(--execute)">Own</div>
+      <div class="rs-title">what the object declares</div>
+      <p class="rs-desc">The resources an object produces carry its owner reference and are applied server-side. Change the object and they follow; delete it and they go. Nothing else in the cluster is touched.</p>
     </div>
   </div>
 </div>
@@ -92,7 +92,7 @@
       <span class="label" style="color:var(--observe)">Quick Start</span>
       <h2 style="margin-bottom:14px;">Reconciling in a minute</h2>
       <p class="sub" style="max-width:380px;">
-        <code style="font-family:var(--mono);font-size:13px;">inrun init</code> scaffolds a Blueprint, a CRD and a CR. <code style="font-family:var(--mono);font-size:13px;">inrun simulate</code> checks it with no cluster; <code style="font-family:var(--mono);font-size:13px;">--dev</code> creates a kind cluster to run it on.
+        <code style="font-family:var(--mono);font-size:13px;">inrun init</code> scaffolds a ConfigMap app: a Blueprint, and a ConfigMap that owns a Deployment. <code style="font-family:var(--mono);font-size:13px;">inrun simulate</code> checks it with no cluster; <code style="font-family:var(--mono);font-size:13px;">--dev</code> creates a kind cluster to run it on.
       </p>
 
       <div class="qs-selectors">
@@ -135,7 +135,7 @@
       <span class="label" style="color:var(--execute)">Reconcilers</span>
       <h2 style="margin-bottom:14px;">Write only the decision</h2>
       <p class="sub" style="max-width:440px;margin-bottom:24px;">
-        A reconciler decides what a resource should become. Watching, queueing, retrying, applying, pruning, status, events and deletion belong to the runtime. Pick the reconciler per CRD, or per serve target; the CRD's API stays the same.
+        A reconciler decides what a resource should become. Watching, queueing, retrying, applying, pruning, status, events and deletion belong to the runtime. Pick the reconciler per kind, or per serve target; the kind's API stays the same.
       </p>
       <a class="inc-trigger" href="/docs/concepts/reconcilers/" style="text-decoration:none;">
         The reconciler contract
@@ -159,22 +159,26 @@
 <pre><span class="k">apiVersion</span>: <span class="s">inrun.dev/v1</span>
 <span class="k">kind</span>: <span class="t">Blueprint</span>
 <span class="k">metadata</span>:
-  <span class="k">name</span>: <span class="s">hello-website</span>
+  <span class="k">name</span>: <span class="s">configmap-app</span>
 <span class="k">spec</span>:
   <span class="k">crds</span>:
-    <span class="k">website</span>:
-      <span class="k">crdFile</span>: <span class="s">./manifests/crd.yaml</span>
+    <span class="k">app</span>:
+      <span class="k">apiTypes</span>:
+        <span class="k">kind</span>: <span class="t">ConfigMap</span>
+      <span class="k">labelSelector</span>:
+        <span class="k">acme.dev/app</span>: <span class="s">"true"</span>
+      <span class="k">admission</span>:
+        <span class="k">validation</span>:
+          <span class="k">rules</span>:
+            - <span class="k">field</span>: <span class="s">data.image</span>
+              <span class="k">exists</span>: <span class="v">true</span>
+              <span class="k">action</span>: <span class="s">deny</span>
       <span class="k">operatorBox</span>:
         <span class="k">reconcile</span>:
           <span class="k">onCreate</span>:
             <span class="k">deployments</span>:
               - <span class="k">name</span>:  <span class="s">"&#123;&#123; .metadata.name &#125;&#125;"</span>
-                <span class="k">image</span>: <span class="s">"&#123;&#123; .spec.image &#125;&#125;"</span>
-        <span class="k">emit</span>:
-          <span class="k">status</span>:
-            <span class="k">fields</span>:
-              - <span class="k">path</span>: <span class="s">phase</span>
-                <span class="k">value</span>: <span class="s">Running</span></pre>
+                <span class="k">image</span>: <span class="s">"&#123;&#123; .data.image &#125;&#125;"</span></pre>
         </div>
       </div>
 
@@ -229,7 +233,7 @@
       <a href="/docs/concepts/gateway/" class="label" style="color:var(--intent);text-decoration:none;">Gateway</a>
       <h2 style="margin-bottom:14px;">Callers never touch Kubernetes</h2>
       <p class="sub" style="max-width:420px;margin-bottom:18px;">
-        Add <code style="font-family:var(--mono);font-size:13px;">serve</code> to a CRD and the gateway accepts intents for it: the fields a caller may send, the tokens that may send them, and the view they read back. The reconciler never reads the CR either: the Blueprint maps between the two sides.
+        Add <code style="font-family:var(--mono);font-size:13px;">serve</code> to a custom kind and the gateway accepts intents for it: the fields a caller may send, the tokens that may send them, and the view they read back. The reconciler never reads the CR either: the Blueprint maps between the two sides.
       </p>
       <div class="caller-list">
         <div class="caller-item"><span class="caller-dot" style="background:var(--observe)"></span>A CI pipeline</div>
@@ -296,18 +300,18 @@
     </div>
     <div class="comp-card" data-reveal>
       <div class="comp-label" style="color:var(--observe)">No CRDs of its own</div>
-      <h3>Your CRDs, a Blueprint file</h3>
+      <h3>Your kinds, a Blueprint file</h3>
       <p>The Blueprint is a ConfigMap in the cluster. Remove Inrun and nothing of Inrun's is left in your API server.</p>
     </div>
     <div class="comp-card" data-reveal data-delay="2">
       <div class="comp-label" style="color:var(--execute)">Writes are fenced</div>
       <h3>Only what the Blueprint allows</h3>
-      <p>Inrun does every write, only for kinds a CRD declares, with RBAC generated from the Blueprint.</p>
+      <p>Inrun does every write, only for kinds the Blueprint declares, with RBAC generated from the Blueprint.</p>
     </div>
     <div class="comp-card" data-reveal data-delay="4">
       <div class="comp-label" style="color:var(--intent)">Deletion waits</div>
       <h3>For your reconciler, with a bound</h3>
-      <p>Every CR carries Inrun's finalizer. Your reconciler finishes its cleanup first; a timeout keeps it from hanging forever.</p>
+      <p>Every object Inrun reconciles carries its finalizer. Your reconciler finishes its cleanup first; a timeout keeps it from hanging forever.</p>
     </div>
     <div class="comp-card" data-reveal>
       <div class="comp-label" style="color:var(--observe)">Tested before a cluster</div>
@@ -316,8 +320,8 @@
     </div>
     <div class="comp-card" data-reveal data-delay="2">
       <div class="comp-label" style="color:var(--execute)">Per serve target</div>
-      <h3>One CRD, several reconcilers</h3>
-      <p>Templates for one target, a remote service or Go for another. The caller picks the target; the API stays one CRD.</p>
+      <h3>One kind, several reconcilers</h3>
+      <p>Templates for one target, a remote service or Go for another. The caller picks the target; the API stays one kind.</p>
     </div>
     <div class="comp-card" data-reveal data-delay="4">
       <div class="comp-label" style="color:var(--intent)">Kubernetes-aware templates</div>
@@ -332,9 +336,9 @@
   <div class="cc-inner">
     <div class="cc-copy" data-reveal>
       <a href="/docs/concepts/console/" class="label" style="color:var(--observe);text-decoration:none;">Console</a>
-      <h2 style="margin-bottom:14px;">See every CRD, worker and resource</h2>
+      <h2 style="margin-bottom:14px;">See every kind, worker and resource</h2>
       <p class="sub" style="max-width:400px;margin-bottom:28px;">
-        The console reads each runtime's <code style="font-family:var(--mono);font-size:13px;">/blueprint</code> API: CRDs, how each is reconciled, worker pools, queues, CRs and their status. It creates resources through the gateway, the same path as an intent.
+        The console reads each runtime's <code style="font-family:var(--mono);font-size:13px;">/blueprint</code> API: kinds, how each is reconciled, worker pools, queues, objects and their status. It creates resources through the gateway, the same path as an intent.
       </p>
       <div style="display:flex;gap:10px;margin-top:28px;flex-wrap:wrap;">
         <a class="btn btn-ghost" href="https://console.inrun.dev" target="_blank" title="Live Console">See one live →</a>
@@ -389,7 +393,7 @@
     <a class="comp-card" href="/docs/concepts/runtime/" data-reveal>
       <div class="comp-label" style="color:var(--observe)">runtime</div>
       <h3>Runtime</h3>
-      <p>Watches your CRDs and their children, runs each reconcile pass, applies the Result, and exposes <code style="font-family:var(--mono);font-size:12px;">/blueprint</code>. Leader-elected.</p>
+      <p>Watches your kinds and their children, runs each reconcile pass, applies the Result, and exposes <code style="font-family:var(--mono);font-size:12px;">/blueprint</code>. Leader-elected.</p>
     </a>
     <a class="comp-card" href="/docs/concepts/gateway/" data-reveal data-delay="2">
       <div class="comp-label" style="color:var(--execute)">gateway</div>
@@ -439,7 +443,7 @@
 <!-- FOOTER ──────────────────────────────────────────────────────── -->
 <footer class="landing-footer">
   <div class="foot">
-    <span class="foot-copy">© {{ now.Year }} Inrun · Apache 2.0 · Run intents on Kubernetes</span>
+    <span class="foot-copy">© {{ now.Year }} Inrun · Apache 2.0 · Give <strong>any kind</strong> the behaviour of an operator</span>
     <ul class="foot-links">
       <li><a href="/docs/">Docs</a></li>
       <li><a href="{{ .Site.Params.github }}" target="_blank" rel="noopener">GitHub</a></li>

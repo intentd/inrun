@@ -1,7 +1,7 @@
 <div align="center">
   <img src="./docs/assets/inrun-wordmark.svg" alt="Inrun" height="64" />
 
-  <p><strong>Operator capabilities for any Kubernetes kind, built-in or yours.</strong></p>
+  <p>Give <strong>any kind</strong> the behaviour of an operator, built-in or yours.</p>
 
   <p>
     <a href="https://inrun.dev">Website</a> ·
@@ -34,7 +34,7 @@ metadata:
   name: payments
   namespace: team-a
   labels:
-    inrun.dev/app: "true"
+    acme.dev/app: "true"
 data:
   image: registry.example.com/payments:1.4.2
   replicas: "2"
@@ -49,7 +49,7 @@ spec:
       apiTypes:
         kind: ConfigMap
       labelSelector:
-        inrun.dev/app: "true"
+        acme.dev/app: "true"
       admission:
         validation:
           rules:
@@ -71,6 +71,16 @@ spec:
 ```
 
 Apply the ConfigMap and its Deployment follows, owned by it: change the image and the Deployment rolls, delete the ConfigMap and the Deployment goes with it. A ConfigMap without `data.image` is refused by `kubectl apply`. ConfigMaps without the label, or in other namespaces, are left alone.
+
+It is what `inrun init` gives you. With the [CLI installed](#install):
+
+```bash
+inrun init         # this example, in the current directory
+inrun simulate     # check it without a cluster
+inrun --dev        # run it on a kind cluster it creates (needs Docker)
+```
+
+Then, in a second terminal, `kubectl get deployment payments -n team-a`. Without `--dev`, `inrun` runs against your current cluster.
 
 ## Any kind, any logic
 
@@ -116,55 +126,9 @@ helm upgrade --install inrun oci://ghcr.io/intentd/charts/inrun \
   --namespace inrun-system --create-namespace
 ```
 
-## Try it
+## Learn
 
-Two commands to your first operator:
-
-```bash
-inrun init     # a hello-website operator in the current directory
-inrun          # run it on your current cluster; the console opens on :8081
-```
-
-No cluster? Add `--dev` to create a temporary kind cluster (needs Docker). Or check it without one, in memory:
-
-```bash
-inrun simulate
-```
-
-Or start from a published pattern:
-
-```bash
-inrun inspect postgres:v0.1.0                   # version, description, test results
-inrun postgres:v0.1.0  --apply-cr --dev         # run it - all batteries included
-```
-
-`postgres:v0.1.0` is short for `ghcr.io/intentd/registry/patterns/blueprints/postgres:v0.1.0`. Patterns can live in any OCI registry: set `INRUN_REGISTRY` to use your own. The published ones are built from [inrun-registry](https://github.com/intentd/inrun-registry).
-
-## Examples
-
-Examples come in packs. Copy one into a new project with `inrun init --pack`:
-
-```bash
-inrun init --pack declarative   # Start here: operators declared in a Blueprint, no code
-inrun init --pack remote        # A reconciler in any language, called over HTTP, including an existing service
-inrun init --pack typed         # Go: hooks, a constructor, and a controller-runtime drop-in
-inrun init --pack intent        # Intent in through the gateway, view out
-inrun init --pack migration     # Change the CRD under live CRs: move fields, or move CRs to another CRD
-inrun init --pack registry      # Share operators as patterns: consume one, publish your own, deprecate it
-```
-
-`inrun init --list` shows them all. Each pack is a folder of examples; for any of them:
-
-```bash
-cd declarative/01-hello-website
-inrun                      # run it
-inrun simulate             # check it without a cluster
-inrun simulate --envtest   # the same against a real API server and etcd, still no cluster
-inrun simulate --compare   # both, and check they agree
-inrun e2e                  # test it end to end on a kind cluster it creates and removes
-```
-
-Each example's README is its guide.
+[Learning Inrun](docs/getting-started/02-learning-inrun.md) goes from this example through six packs, each building on the last: declarative, remote, typed, intent, migration and registry, including running a published pattern by name. `inrun init --list` shows them.
 
 ## Built on
 
@@ -173,7 +137,7 @@ Four projects that came out of Inrun and stand on their own:
 - [KEL](https://github.com/intentd/kel): functions that know Kubernetes, for reading state in templates and Go.
 - [kubewright](https://github.com/intentd/kubewright): building and writing an owner's child resources.
 - [KOME](https://github.com/intentd/kome): moving stored custom resources to a new schema or kind, reversibly.
-- [jig](https://github.com/intentd/jig): declarative Kubernetes tests that own their environment; `inrun e2e` runs through it.
+- [jig](https://github.com/intentd/jig): Compose's simplicity, on the Kubernetes your app runs on; `inrun e2e` runs through it.
 
 ## Talks
 

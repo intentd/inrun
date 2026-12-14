@@ -15,7 +15,7 @@ enableGitInfo = true
     startLevel = 2
 
 [params]
-  description = "Kubernetes reconciliation for anything"
+  description = "Give any kind the behaviour of an operator, built-in or yours"
   github = "https://github.com/intentd/inrun"
   console = "https://console.inrun.dev"
   version = "v0.1.0"

@@ -1,6 +1,6 @@
 # The registry
 
-An operator built with Inrun is data, so what you share is data too. The registry distributes **behaviour, not binaries**: a pattern is a Blueprint or a Module with its CRD, its sample CR and its tests, pushed to an OCI registry. Whoever pulls it gets the whole operator declaration, versioned and immutable, and can run it on the stock `inrun`.
+An operator built with Inrun is data, so what you share is data too. The registry distributes **behaviour, not binaries**: a pattern is a Blueprint or a Module with its CRD (when its kind has one), a sample object and its tests, pushed to an OCI registry. Whoever pulls it gets the whole operator declaration, versioned and immutable, and can run it on the stock `inrun`.
 
 A pattern also carries its **proof**. `inrun push` runs the pattern's simulate and e2e tests first and records the results on the artifact, so a consumer can see whether it was verified, and when, before downloading anything.
 
@@ -8,8 +8,8 @@ A pattern also carries its **proof**. `inrun push` runs the pattern's simulate a
 
 | Kind | Primary file | Is |
 | --- | --- | --- |
-| **Blueprint** | `blueprint.yaml` | A complete operator: CRDs and how each is reconciled |
-| **Module** | `module.yaml` | A reusable piece (resources with named inputs) that Blueprints import into a CRD entry |
+| **Blueprint** | `blueprint.yaml` | A complete operator: the kinds it covers and how each is reconciled |
+| **Module** | `module.yaml` | A reusable piece (resources with named inputs) that Blueprints import into an entry |
 | **Stack** | `stack.yaml` | A composition: several Blueprints and Modules, from the registry, files or Helm, run as one |
 
 A pattern directory has the same layout as every example:
@@ -73,7 +73,7 @@ inrun pull postgres:v0.1.0
 
 Pulled patterns are cached in `~/.inrun/registry`; `-o` extracts one into a directory, `--refresh` bypasses the cache, and `inrun pull -f stack.yaml` pulls every registry import a file declares.
 
-A Blueprint imports a Module into a CRD's reconciler:
+A Blueprint imports a Module into an entry's reconciler:
 
 ```yaml
 spec:

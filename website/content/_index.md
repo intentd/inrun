@@ -1,5 +1,5 @@
 ---
 title: "Inrun"
-description: "Kubernetes reconciliation for anything that takes a request and returns a response: a template, a service in any language, an API you already run, or Go."
+description: "Give any kind the behaviour of an operator, built-in or yours: a ConfigMap can own a Deployment, a Secret can own a custom resource, and any object can be checked before it is admitted."
 layout: "home"
 ---

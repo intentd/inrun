@@ -2,7 +2,7 @@
 
 ## RBAC from the Blueprint
 
-Inrun's runtime and gateway run with the permissions the Blueprint needs and no more: the CRDs it declares, the kinds in each `reconcile.managedResources` or declarative `onCreate`, `onReconcile` and `onDelete` blocks, and what its features use (events, leases, the Secrets it reads).
+Inrun's runtime and gateway run with the permissions the Blueprint needs and no more: the kinds it declares, CRDs and built-ins, the kinds in each `reconcile.managedResources` or declarative `onCreate`, `onReconcile` and `onDelete` blocks, and what its features use (events, leases, the Secrets it reads).
 
 ```bash
 inrun generate rbac
@@ -18,7 +18,7 @@ Every webhook points at the gateway Service, `security.serviceName.gateway` (def
 
 ## Admission
 
-`admission.validation` and `admission.mutation` on a CRD become a validating and a mutating webhook, served by the gateway. The same rules run at reconcile time, so a CR that slipped past admission (gateway disabled, webhook down, `failurePolicy: Ignore`) is still held to them.
+`admission.validation` and `admission.mutation` on an entry become a validating and a mutating webhook, served by the gateway, for a custom kind or a built-in one. A built-in kind's webhook is sent only the Blueprint's objects: those with the entry's `labelSelector` labels, in its namespaces, and never Inrun's own namespace ([Gateway](04-gateway.md#admission-for-any-kind)). The same rules run at reconcile time, so an object that slipped past admission (gateway disabled, webhook down, `failurePolicy: Ignore`) is still held to them.
 
 ## Conversion
 
@@ -33,7 +33,9 @@ A CRD whose `admission.conversion` declares paths between versions is served by 
 - **Namespace protection** (`security.namespaceProtection`): a webhook
   refuses CRs in namespaces a CRD does not allow
   (`runtime.allowedNamespaces` / `restrictedNamespaces`); the runtime enforces
-  the same rules when it reconciles.
+  the same rules when it reconciles. For a built-in kind the same fields don't
+  refuse anything: they say where its objects are the Blueprint's, and the
+  runtime and the admission webhooks leave the rest alone.
 
 The gateway's housekeeper keeps the webhook configurations, the TLS Secret
 and the CRDs' conversion settings in place, and recreates them if someone

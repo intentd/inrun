@@ -36,7 +36,7 @@ function qsContent(os, mt) {
 
   return `<pre>${install}
 
-<span class="c"># Scaffold a Blueprint, a CRD and a CR</span>
+<span class="c"># Scaffold a ConfigMap app: a Blueprint and a ConfigMap that owns a Deployment</span>
 <span class="pr">$ </span><span class="kw">inrun init</span> <span class="s">my-app</span> && cd my-app
 
 <span class="c"># Check it with no cluster</span>

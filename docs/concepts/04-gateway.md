@@ -71,6 +71,22 @@ also serves the admission and conversion webhooks over TLS. Outside a pod
 (`inrun` on your machine) it serves the API on plain HTTP and leaves the
 webhooks out. The console sends its intents through the same API.
 
+## Admission for any kind
+
+The gateway admits every kind the Blueprint declares rules for, built-in kinds
+included: an entry's `admission.validation` and `admission.mutation` run when
+an object is created or updated, whether it came through an intent or
+`kubectl apply`. A ConfigMap entry can refuse a ConfigMap without
+`data.image`; a Deployment entry can require pinned images.
+
+For a built-in kind the cluster uses everywhere, the webhook is narrowed to
+the Blueprint's objects: the API server sends only those with the entry's
+`labelSelector` labels, in its `allowedNamespaces` and outside its
+`restrictedNamespaces`. Objects in Inrun's own namespace are never sent, so a
+gate on Deployments can't block Inrun's upgrade. Every other object of the
+kind is left alone. `inrun validate` shows what each built-in entry owns, and
+`inrun gate` runs the rules against an object locally.
+
 ## Try it
 
 ```bash
