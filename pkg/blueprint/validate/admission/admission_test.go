@@ -86,7 +86,7 @@ func TestValidateValidationRules_NoComparisonListsThem(t *testing.T) {
 	e := blueprintWithValidationRule("app", types.ValidationRule{Field: "spec.image", Message: "m"})
 	err := e.validateValidationRules()
 	require.Error(t, err)
-	for _, name := range types.ComparisonNames() {
+	for _, name := range condition.ComparisonNames() {
 		assert.Contains(t, err.Error(), name)
 	}
 }
@@ -159,27 +159,25 @@ func TestValidateValidationRuleLinks_RedundantSpecFieldLink(t *testing.T) {
 	assert.Contains(t, err.Error(), "team")
 }
 
-func TestValidateValidationRuleLinks_UnknownLink(t *testing.T) {
+// A link that names no serve key is a display name: the violation reports it.
+func TestValidateValidationRuleLinks_DisplayNameWithServe(t *testing.T) {
 	serve := &types.ServeConfig{
 		Enabled: true,
 		Labels:  map[string]types.ServeFieldConfig{"team": {Label: "Team"}},
 	}
 	e := blueprintWithServeValidationRule("app", serve, types.ValidationRule{
-		Field: `{{ isDNS1123Subdomain typo }}`, Link: "typo", Message: "must be valid", Compare: condition.Compare{Equals: "true"},
+		Field: `{{ imagesOutsideRegistry . "registry.example.com/" }}`, Link: "spec.template.spec.containers", Message: "must be ours", Compare: condition.Compare{Equals: "[]"},
 	})
-	err := e.validateValidationRuleLinks()
-	require.Error(t, err)
-	assert.Contains(t, err.Error(), "typo")
-	assert.Contains(t, err.Error(), "does not match any serve field")
+	assert.NoError(t, e.validateValidationRuleLinks())
 }
 
+// A Blueprint that only gates a kind has no serve block; its rules can still
+// say what they are about.
 func TestValidateValidationRuleLinks_NoServeConfig(t *testing.T) {
 	e := blueprintWithServeValidationRule("app", nil, types.ValidationRule{
-		Field: `{{ isDNS1123Subdomain team }}`, Link: "team", Message: "must be valid", Compare: condition.Compare{Equals: "true"},
+		Field: `{{ unpinnedImages . }}`, Link: "spec.template.spec.containers", Message: "must be pinned", Compare: condition.Compare{Equals: "[]"},
 	})
-	err := e.validateValidationRuleLinks()
-	require.Error(t, err)
-	assert.Contains(t, err.Error(), "team")
+	assert.NoError(t, e.validateValidationRuleLinks())
 }
 
 // Mutation Rules
@@ -333,4 +331,56 @@ func TestValidateMutationRules_ServeAnnotationDefaultAndOverride(t *testing.T) {
 	if !containsWarn {
 		t.Fatalf("expected true: got %v - %q", containsWarn, strings.Join(crd.Warnings, ", "))
 	}
+}
+
+// A rule that can never read what it means fails validate, not every object.
+func TestValidateRuleFields_Validation(t *testing.T) {
+	cases := map[string]struct {
+		rule types.ValidationRule
+		says string
+	}{
+		"template, unknown function": {types.ValidationRule{Field: `{{ unpinnedImagez . }}`}, `function "unpinnedImagez" not defined`},
+		"CEL, unknown function":      {types.ValidationRule{Field: `${ unpinnedImagez(object) }`}, `undeclared reference to 'unpinnedImagez'`},
+		"metadata path typo":         {types.ValidationRule{Field: "metadata.labelz.team"}, `no field "labelz"`},
+		"message, unknown function":  {types.ValidationRule{Field: "spec.image", Message: `{{ nope . }}`}, `function "nope" not defined`},
+		"condition field":            {types.ValidationRule{Field: "spec.image", When: types.Conditions{{Condition: condition.Condition{Field: `{{ nope . }}`}}}}, `function "nope" not defined`},
+	}
+	for name, tc := range cases {
+		t.Run(name, func(t *testing.T) {
+			tc.rule.Compare = condition.Compare{Equals: "x"}
+			err := blueprintWithServeValidationRule("app", nil, tc.rule).validateRuleFields()
+			require.Error(t, err)
+			assert.Contains(t, err.Error(), tc.says)
+		})
+	}
+
+	for _, field := range []string{"spec.image", "metadata.labels.team", `{{ unpinnedImages . }}`, `${ unpinnedImages(object) }`, "inputs.region"} {
+		rule := types.ValidationRule{Field: field, Compare: condition.Compare{Equals: "x"}}
+		assert.NoError(t, blueprintWithServeValidationRule("app", nil, rule).validateRuleFields(), field)
+	}
+}
+
+func TestValidateRuleFields_Mutation(t *testing.T) {
+	mutate := func(rule types.MutationRule) *checker {
+		return newBlueprintExec(map[string]types.CRDEntry{"app": {
+			Name:      "app",
+			Admission: &types.AdmissionConfig{Mutation: &types.MutationConfig{Rules: []types.MutationRule{rule}}},
+		}})
+	}
+	for name, tc := range map[string]struct {
+		rule types.MutationRule
+		says string
+	}{
+		"metadata path typo":         {types.MutationRule{Field: "metadata.labelz.team", Default: "web"}, `no field "labelz"`},
+		"override, unknown function": {types.MutationRule{Field: "spec.image", Override: `{{ nope . }}`}, `function "nope" not defined`},
+		"default, unknown function":  {types.MutationRule{Field: "spec.image", Default: `${ nope(object) }`}, `undeclared reference to 'nope'`},
+	} {
+		t.Run(name, func(t *testing.T) {
+			err := mutate(tc.rule).validateRuleFields()
+			require.Error(t, err)
+			assert.Contains(t, err.Error(), tc.says)
+		})
+	}
+	assert.NoError(t, mutate(types.MutationRule{Field: "metadata.labels.team", Default: 3}).validateRuleFields())
+	assert.NoError(t, mutate(types.MutationRule{Field: "spec.image", Override: `myorg/{{ .metadata.name }}:latest`}).validateRuleFields())
 }

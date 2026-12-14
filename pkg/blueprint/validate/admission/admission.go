@@ -3,6 +3,11 @@ package admission
 import (
 	"fmt"
 	"strings"
+	texttemplate "text/template"
+
+	"github.com/intentd/tools/condition"
+	"github.com/intentd/tools/kube"
+	"github.com/intentd/tools/resolver"
 
 	"github.com/intentd/inrun/pkg/types"
 )
@@ -17,6 +22,9 @@ func (c *checker) validateAdmissionRules() error {
 		return err
 	}
 	if err := c.validateValidationRuleLinks(); err != nil {
+		return err
+	}
+	if err := c.validateRuleFields(); err != nil {
 		return err
 	}
 	if err := c.validateAdmissionComparisons(); err != nil {
@@ -67,12 +75,10 @@ func comparisonError(crdName, where string, err error) error {
 	return fmt.Errorf("%s CRD %q: %s %v", failureMark(), crdName, where, err)
 }
 
-// validateValidationRuleLinks rejects a validation.rules entry's link: value
-// that either doesn't name any serve.fields / serve.labels and serve.annotations key on the
-// CRD (typo, or the field was renamed/removed and this rule wasn't updated),
-// or names an serve.fields key whose Field is already the redundant plain
-// "spec.<name>" form — link: only earns its keep when Field isn't already a
-// clean display name on its own. See ValidationRule.Link.
+// validateValidationRuleLinks rejects a validation.rules entry's link: that
+// names a serve.fields key whose Field is already the plain "spec.<name>"
+// form: link: only earns its keep when Field isn't a clean display name on
+// its own. Any other link is a display name. See ValidationRule.Link.
 func (c *checker) validateValidationRuleLinks() error {
 	for _, crd := range c.Blueprint.EnabledCRDs() {
 		if !crd.HasValidationRules() {
@@ -91,21 +97,13 @@ func (c *checker) validateValidationRuleLinks() error {
 }
 
 func checkLink(rule types.ValidationRule, crd types.CRDEntry) error {
-	if crd.ServeEnabled() {
-		if _, ok := crd.Serve.Fields[rule.Link]; ok {
-			if rule.Field == "spec."+rule.Link {
-				return errRedundantLink(rule.Link, crd.Name)
-			}
-			return nil
-		}
-		if _, ok := crd.ServeLabels()[rule.Link]; ok {
-			return nil
-		}
-		if _, ok := crd.ServeAnnotations()[rule.Link]; ok {
-			return nil
-		}
+	if !crd.ServeEnabled() {
+		return nil
 	}
-	return errUnknownLink(rule.Link, crd.Name, rule.Field)
+	if _, ok := crd.Serve.Fields[rule.Link]; ok && rule.Field == "spec."+rule.Link {
+		return errRedundantLink(rule.Link, crd.Name)
+	}
+	return nil
 }
 
 // validateMutationRules alks all declared and synthesized mutation rules
@@ -189,23 +187,84 @@ func (c *checker) validateValidationRules() error {
 			}
 			if rule.IsEmptyAssertions() {
 				return fmt.Errorf("%s CRD: %s - validation.rules[%d] declares no comparison: use one of %s",
-					failureMark(), crd.Name, i, strings.Join(types.ComparisonNames(), ", "))
+					failureMark(), crd.Name, i, strings.Join(condition.ComparisonNames(), ", "))
 			}
 		}
 	}
 	return nil
 }
 
-func errUnknownLink(link, crd, field string) error {
-	return fmt.Errorf(`
-──────────────────────────────────────────────
-%s link %q does not match any serve field
-   CRD: %s
-   field: %s
+// validateRuleFields checks what each validation and mutation rule reads or
+// writes before any object is admitted: an expression (a field, a message, a
+// default or override, a when: or or: field) is checked for unknown
+// functions and bad syntax, and a plain path that starts at a field of the
+// kind is checked against the kind's fields. A rule that can never read what
+// it means would otherwise fail on every object.
+func (c *checker) validateRuleFields() error {
+	funcMap := buildFuncMap(c.Blueprint.Functions)
+	for _, crd := range c.Blueprint.EnabledCRDs() {
+		check := func(where, field string, exprs map[string]string, when, or types.Conditions) error {
+			if err := checkRuleField(&crd, where+".field", field, funcMap); err != nil {
+				return fmt.Errorf("%s CRD %q: %v", failureMark(), crd.Name, err)
+			}
+			for name, expr := range exprs {
+				if err := checkExpression(where+"."+name, expr, funcMap); err != nil {
+					return fmt.Errorf("%s CRD %q: %v", failureMark(), crd.Name, err)
+				}
+			}
+			for j, cond := range append(append(types.Conditions{}, when...), or...) {
+				at := fmt.Sprintf("%s condition[%d].field", where, j)
+				if err := checkRuleField(&crd, at, cond.Field, funcMap); err != nil {
+					return fmt.Errorf("%s CRD %q: %v", failureMark(), crd.Name, err)
+				}
+			}
+			return nil
+		}
+		if crd.HasValidationRules() {
+			for i, rule := range crd.EffectiveValidation().Rules {
+				where := fmt.Sprintf("validation.rules[%d]", i)
+				if err := check(where, rule.Field, map[string]string{"message": rule.Message}, rule.When, rule.Or); err != nil {
+					return err
+				}
+			}
+		}
+		if crd.HasMutationRules() {
+			for i, rule := range crd.EffectiveMutation().Rules {
+				where := fmt.Sprintf("mutation.rules[%d]", i)
+				values := map[string]string{}
+				if s, ok := rule.Default.(string); ok {
+					values["default"] = s
+				}
+				if s, ok := rule.Override.(string); ok {
+					values["override"] = s
+				}
+				if err := check(where, rule.Field, values, rule.When, rule.Or); err != nil {
+					return err
+				}
+			}
+		}
+	}
+	return nil
+}
 
-link: must name a key declared in serve.fields, serve.labels,
-or serve.annotations for this CRD.
-──────────────────────────────────────────────`, failureMark(), link, crd, field)
+func checkRuleField(crd *types.CRDEntry, where, field string, funcMap texttemplate.FuncMap) error {
+	if isExpression(field) {
+		return checkExpression(where, field, funcMap)
+	}
+	if err := kube.CheckObjectPath(crd.GVK(), crd.ResolvedCRDFile, field); err != nil {
+		return fmt.Errorf("%s: %v", where, err)
+	}
+	return nil
+}
+
+func checkExpression(where, expr string, funcMap texttemplate.FuncMap) error {
+	if !isExpression(expr) {
+		return nil
+	}
+	if err := resolver.Check(expr, funcMap, nil); err != nil {
+		return fmt.Errorf("%s %q: %v", where, expr, err)
+	}
+	return nil
 }
 
 func errRedundantLink(link, crd string) error {

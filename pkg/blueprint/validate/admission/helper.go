@@ -4,5 +4,7 @@ import "github.com/intentd/inrun/pkg/blueprint/validate/internal/check"
 
 // Shared helpers, under the names the checks use.
 var (
-	failureMark = check.FailureMark
+	failureMark  = check.FailureMark
+	isExpression = check.IsExpression
+	buildFuncMap = check.FuncMap
 )

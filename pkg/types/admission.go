@@ -167,14 +167,15 @@ type ValidationRule struct {
 	// at the admission boundary, not during reconcile.
 	Fires *FiresConfig `yaml:"fires,omitempty" json:"fires,omitempty"`
 
-	// Link is the serve.fields, serve.labels or serve.annotations key this
-	// rule is about. Violations report it instead of Field, so a form (the
-	// Console, any Gateway API client) can highlight the input it rendered.
-	// Set it when Field is an expression rather than a plain path, for
-	// example a note call. A literal key, never a template; it must be
-	// declared on the CRD, and linking a plain "spec.<name>" Field is
-	// rejected as redundant. Rules synthesized from required or enum serve
-	// entries set it themselves.
+	// Link names what this rule is about. Violations report it instead of
+	// Field: set it when Field is an expression rather than a plain path,
+	// for example a function call. It is a display name, such as the path
+	// the rule reads (spec.template.spec.containers), and needs no serve
+	// block. When it names a serve.fields, serve.labels or serve.annotations
+	// key, a form (the Console, any Gateway API client) also highlights that
+	// input. A literal, never a template; linking a plain "spec.<name>"
+	// Field to its serve key is rejected as redundant. Rules synthesized
+	// from required or enum serve entries set it themselves.
 	//
 	//	validation:
 	//	  rules:
