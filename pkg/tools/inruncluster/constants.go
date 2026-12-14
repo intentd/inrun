@@ -20,11 +20,9 @@ const (
 	// InrunNamespace is the Kubernetes namespace Inrun deploys into.
 	InrunNamespace = "inrun-system"
 
-	// InrunChartRepo is the Helm repository URL for the Inrun chart.
-	InrunChartRepo = "https://intentd.github.io/inrun"
-
-	// InrunChartName is the chart name within the repository.
-	InrunChartName = "inrun"
+	// InrunChart is the published Inrun chart, an OCI artifact signed by the
+	// release workflow.
+	InrunChart = "oci://ghcr.io/intentd/charts/inrun"
 
 	// InrunConsole is the name of the Console Deployment.
 	InrunConsole = "inrun-console"

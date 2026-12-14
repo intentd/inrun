@@ -44,7 +44,8 @@ func (s *Simulator) Execute(backend Backend) (*Result, error) {
 	)
 	switch backend {
 	case Envtest:
-		if len(s.opts.CRDPaths) == 0 {
+		// A built-in owner needs no CRD: the API server already serves it.
+		if len(s.opts.CRDPaths) == 0 && !s.opts.Blueprint.EnabledCRDs()[s.opts.CRDName].IsBuiltIn {
 			return nil, fmt.Errorf("envtest requires spec.crd or spec.crdFiles to be set")
 		}
 		r, err = runWithEnvtest(s.ctx, s.opts)
@@ -92,7 +93,7 @@ func run(ctx context.Context, opts RunOptions) (*Result, error) {
 	// envtest installs. Without them the run still works, and says what it
 	// could not do.
 	crds := readCRDs(opts.CRDPaths)
-	if note := crds.missing(entry.GVK()); note != "" {
+	if note := crds.missing(entry.GVK()); note != "" && !entry.IsBuiltIn {
 		result.Notes = append(result.Notes, note)
 	}
 	fc, err := buildFakeCluster(scheme, cr, &entry, opts.ExistingInstances, opts.Prepare, crds)

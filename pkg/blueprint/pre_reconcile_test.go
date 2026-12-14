@@ -95,8 +95,7 @@ func TestIsEventAware(t *testing.T) {
 				ReconcileGate: &types.GateConditions{
 					When: types.Conditions{
 						{Condition: condition.Condition{
-							Field:  "{{ .metadata.name }}",
-							Equals: "app",
+							Field: "{{ .metadata.name }}", Compare: condition.Compare{Equals: "app"},
 						}},
 					},
 				},

@@ -22,7 +22,7 @@ func TestMigrationFor_Field(t *testing.T) {
 		}},
 		Migrate: &types.CRMigrate{Selection: types.MigrateSelection{
 			Namespaces: []string{"team"},
-			When:       types.Conditions{{Condition: condition.Condition{Field: "spec.env", Equals: "prod"}}},
+			When:       types.Conditions{{Condition: condition.Condition{Field: "spec.env", Compare: condition.Compare{Equals: "prod"}}}},
 		}},
 	}
 	m, label := migrationFor("website", crd)

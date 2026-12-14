@@ -22,6 +22,7 @@ package validate
 
 import (
 	"fmt"
+	"slices"
 	"strings"
 
 	"github.com/intentd/inrun/cmd/cli/cmdutil"
@@ -39,6 +40,7 @@ func printCRDValidationLine(bp *blueprint.Blueprint, entry types.CRDEntry) {
 	printKindInfo(entry)
 	printModeResync(entry)
 	printProtectionStatus(entry, bp.IsDeletionProtectionEnabled(), strictModeText)
+	printBuiltInScope(entry)
 	printInfo(entry.Info, bp.Info)
 	printWarnings(entry.Warnings, bp.Warnings)
 }
@@ -439,4 +441,32 @@ func presetLoc(resource, name, phase string) string {
 	default:
 		return "[" + phase + "]"
 	}
+}
+
+// printBuiltInScope prints which objects of a built-in kind the Blueprint
+// owns: its labelSelector and namespace rules narrow what the runtime
+// reconciles and what the admission webhooks are sent. Every other object of
+// the kind, and every one in Inrun's own namespace, is left alone.
+func printBuiltInScope(entry types.CRDEntry) {
+	if !entry.IsBuiltInType() {
+		return
+	}
+	parts := []string{"owns: " + entry.APITypes.Plural}
+	if len(entry.LabelSelector) == 0 {
+		parts = append(parts, "all (no labelSelector)")
+	} else {
+		labels := make([]string, 0, len(entry.LabelSelector))
+		for k, v := range entry.LabelSelector {
+			labels = append(labels, k+"="+v)
+		}
+		slices.Sort(labels)
+		parts = append(parts, "labelled "+strings.Join(labels, ","))
+	}
+	if allowed := entry.AllAllowedNamespaces(); len(allowed) > 0 {
+		parts = append(parts, "in "+strings.Join(allowed, ","))
+	}
+	if restricted := entry.AllRestrictedNamespaces(); len(restricted) > 0 {
+		parts = append(parts, "not in "+strings.Join(restricted, ","))
+	}
+	fmt.Printf("    %s\n", cmdutil.Gray(strings.Join(parts, " / ")))
 }

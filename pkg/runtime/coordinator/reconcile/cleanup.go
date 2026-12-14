@@ -90,7 +90,7 @@ func checkCleanup(
 
 	if box.HasCleanup() {
 		cleanup := box.EffectiveCleanup()
-		met := types.EvaluateConditions(resolver.Data(), cleanup.When, cleanup.Or, resolver.TemplateEvaluator())
+		met := types.EvaluateConditions(resolver.Data(), cleanup.When, cleanup.Or, resolver.Evaluator())
 		since, pending := ann[cleanupPendingAnnotation]
 
 		switch {

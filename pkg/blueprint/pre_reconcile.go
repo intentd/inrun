@@ -169,10 +169,10 @@ func (c *Blueprint) EvaluateQueueBehaviourConditions(ctx context.Context, gvk st
 	}
 
 	if q.HasOnLimitConditions() {
-		return types.EvaluateConditions(resolver.Data(), q.OnLimitWhen(), q.OnLimitOr(), resolver.TemplateEvaluator())
+		return types.EvaluateConditions(resolver.Data(), q.OnLimitWhen(), q.OnLimitOr(), resolver.Evaluator())
 	}
 	if q.HasOnThresholdConditions() {
-		return types.EvaluateConditions(resolver.Data(), q.OnThresholdWhen(), q.OnThresholdOr(), resolver.TemplateEvaluator())
+		return types.EvaluateConditions(resolver.Data(), q.OnThresholdWhen(), q.OnThresholdOr(), resolver.Evaluator())
 	}
 
 	return true
@@ -259,7 +259,7 @@ func (c *Blueprint) evaluateGate(
 		resolver.Data(),
 		g.WhenConditions(),
 		g.OrConditions(),
-		resolver.TemplateEvaluator(),
+		resolver.Evaluator(),
 	)
 }
 

@@ -5,7 +5,6 @@ import (
 	"reflect"
 
 	"github.com/intentd/inrun/pkg/template/funcs"
-	"github.com/intentd/inrun/pkg/types"
 	"github.com/intentd/tools/structured"
 )
 
@@ -111,12 +110,12 @@ func resolveLeaf(r *Resolver, s string, o nestedOpts) (any, error) {
 		return v, nil
 	}
 	if res == "" {
-		if o.dropEmpty && types.IsTemplate(s) {
+		if o.dropEmpty && structured.IsExpression(s) {
 			return nil, nil
 		}
 		return s, nil
 	}
-	if types.IsTemplate(s) {
+	if structured.IsExpression(s) {
 		return structured.TryCoerceString(res), nil
 	}
 	return res, nil

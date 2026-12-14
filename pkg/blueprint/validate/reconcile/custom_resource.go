@@ -145,7 +145,7 @@ func ValidateCustomResource(crd *types.CRDEntry, cr *types.CustomResourceTemplat
 	if strings.TrimSpace(name) == "" {
 		return fmt.Errorf("%s %s: metadata.name is required", failureMark(), path)
 	}
-	if isTemplate(name) {
+	if isExpression(name) {
 		// The text around the expressions is in every name it can produce.
 		if err := validateTemplate("custom", path, "metadata.name", "name", name, funcMap); err != nil {
 			return err
@@ -165,7 +165,7 @@ func ValidateCustomResource(crd *types.CRDEntry, cr *types.CustomResourceTemplat
 		if errs := isValidLabelKey(k); len(errs) > 0 {
 			return fmt.Errorf("%s %s: metadata.labels is not a valid label key", failureMark(), k)
 		}
-		if isTemplate(v) {
+		if isExpression(v) {
 			if err := validateTemplate("custom", path, "metadata.labels."+k, "value", v, funcMap); err != nil {
 				return err
 			}
@@ -206,7 +206,7 @@ func ValidateCustomResource(crd *types.CRDEntry, cr *types.CustomResourceTemplat
 	// --- spec against the child's CRD ---------------------------------------
 	if cr.ResolvedCRDFile != "" && len(cr.Spec) > 0 {
 		// A key holding a template expression is only known at reconcile.
-		unknown, err := kube.UnknownSpecFields(cr.ResolvedCRDFile, cr.Spec, isTemplate)
+		unknown, err := kube.UnknownSpecFields(cr.ResolvedCRDFile, cr.Spec, isExpression)
 		if err != nil {
 			return fmt.Errorf("%s %s: crdFile: %w", failureMark(), path, err)
 		}

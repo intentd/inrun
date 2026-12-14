@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	kubeutil "github.com/intentd/tools/kube"
+	"github.com/intentd/tools/structured"
 	"io"
 	"net/http"
 	"sort"
@@ -274,7 +275,7 @@ func randomSecretKeys(box *types.OperatorBoxConfig, functions types.KELFunctionR
 		}
 		for _, sec := range ht.Secrets {
 			for key, value := range sec.Data {
-				if types.IsTemplate(value) && functions.Calls(value, random...) {
+				if structured.IsExpression(value) && functions.Calls(value, random...) {
 					keys[key] = true
 				}
 			}

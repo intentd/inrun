@@ -43,7 +43,7 @@ func applyEmit(
 			continue
 		}
 
-		if !types.EvaluateConditions(data, entry.When, entry.Or, resolver.TemplateEvaluator()) {
+		if !types.EvaluateConditions(data, entry.When, entry.Or, resolver.Evaluator()) {
 			log.Debug().
 				Str("crd", in.CRD.GVKString()).
 				Str("name", obj.GetName()).

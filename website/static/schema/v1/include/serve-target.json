@@ -505,16 +505,15 @@
       "description": "Condition is one test against the CR or runtime state.",
       "properties": {
         "between": {
-          "description": "Between passes when the field's number is inside an inclusive \"min,max\" range.",
+          "description": "Between passes when the value is a number inside [min, max], inclusive.",
+          "items": true,
           "type": [
-            "string",
-            "number",
-            "boolean",
+            "array",
             "null"
           ]
         },
         "contains": {
-          "description": "Contains passes when the field's value contains this text.",
+          "description": "Contains passes when the value's text contains this text.",
           "type": [
             "string",
             "number",
@@ -553,24 +552,25 @@
           ],
           "description": "Duration — how long a cron-opened window remains active."
         },
-        "equals": {
-          "description": "Equals passes when the field's value is exactly this text.",
+        "empty": {
+          "description": "Empty, when true, passes when the value is empty whatever its type:\nabsent, null, \"\", [] or {}. false is notEmpty: true.",
           "type": [
-            "string",
-            "number",
             "boolean",
             "null"
           ]
         },
+        "equals": {
+          "description": "Equals passes when the value is this one: equals: 3, equals: true,\nequals: web. Numbers compare as numbers, bools as bools."
+        },
         "exists": {
-          "description": "Exists, when true, passes when the field is present and non-empty;\nfalse is notExists: true. A condition with no comparison at all means\nexists.",
+          "description": "Exists, when true, passes when the value is present: not absent, null\nor \"\". false is notExists: true.",
           "type": [
             "boolean",
             "null"
           ]
         },
         "field": {
-          "description": "Field — dot-notation path to the value tested, e.g. \"spec.environment\",\n\"metrics.queueDepth\". A template expression is resolved first.",
+          "description": "Field — dot-notation path to the value tested, e.g. \"spec.environment\",\n\"metrics.queueDepth\". An expression ({{ }} or ${ }) is resolved first.",
           "type": [
             "string",
             "number",
@@ -579,49 +579,24 @@
           ]
         },
         "greaterThan": {
-          "description": "GreaterThan passes when the field's number is above this one (strict).",
-          "type": [
-            "string",
-            "number",
-            "boolean",
-            "null"
-          ]
+          "description": "GreaterThan passes when the value is a number above this one."
         },
         "in": {
-          "description": "In passes when the field's value is one of a comma-separated list.",
+          "description": "In passes when the value equals one of these: in: [dev, prod].",
+          "items": true,
           "type": [
-            "string",
-            "number",
-            "boolean",
+            "array",
             "null"
           ]
         },
         "lessThan": {
-          "description": "LessThan passes when the field's number is below this one (strict).",
-          "type": [
-            "string",
-            "number",
-            "boolean",
-            "null"
-          ]
+          "description": "LessThan passes when the value is a number below this one."
         },
         "max": {
-          "description": "Max is an inclusive upper bound: the field's number is at most this.",
-          "type": [
-            "string",
-            "number",
-            "boolean",
-            "null"
-          ]
+          "description": "Max passes when the value is a number at most this one."
         },
         "min": {
-          "description": "Min is an inclusive lower bound: the field's number is at least this.",
-          "type": [
-            "string",
-            "number",
-            "boolean",
-            "null"
-          ]
+          "description": "Min passes when the value is a number at least this one."
         },
         "negate": {
           "description": "Negate — when true, the result of this condition is inverted.\nApplies to all condition types: field comparisons, time windows, dayOfWeek, cron.\n\n  when:\n    - dayOfWeek:\n        weekday: true\n      negate: true   # passes on weekends",
@@ -631,7 +606,15 @@
           ]
         },
         "notBetween": {
-          "description": "NotBetween passes when the field's number is outside an inclusive \"min,max\" range.",
+          "description": "NotBetween passes when the value is a number outside [min, max].",
+          "items": true,
+          "type": [
+            "array",
+            "null"
+          ]
+        },
+        "notContains": {
+          "description": "NotContains passes when the value's text does not contain this text.",
           "type": [
             "string",
             "number",
@@ -639,42 +622,33 @@
             "null"
           ]
         },
-        "notContains": {
-          "description": "NotContains passes when the field's value does not contain this text.",
+        "notEmpty": {
+          "description": "NotEmpty, when true, passes when the value is not empty, as Empty\nmeans it. false is empty: true.",
           "type": [
-            "string",
-            "number",
             "boolean",
             "null"
           ]
         },
         "notEquals": {
-          "description": "NotEquals passes when the field's value is not this text.",
-          "type": [
-            "string",
-            "number",
-            "boolean",
-            "null"
-          ]
+          "description": "NotEquals passes when the value is not this one."
         },
         "notExists": {
-          "description": "NotExists, when true, passes when the field is absent or empty;\nfalse is exists: true.",
+          "description": "NotExists, when true, passes when the value is absent, null or \"\".\nfalse is exists: true.",
           "type": [
             "boolean",
             "null"
           ]
         },
         "notIn": {
-          "description": "NotIn passes when the field's value is none of a comma-separated list.",
+          "description": "NotIn passes when the value equals none of these.",
+          "items": true,
           "type": [
-            "string",
-            "number",
-            "boolean",
+            "array",
             "null"
           ]
         },
         "notPrefix": {
-          "description": "NotPrefix passes when the field's value does not start with this text.",
+          "description": "NotPrefix passes when the value's text does not start with this text.",
           "type": [
             "string",
             "number",
@@ -683,7 +657,7 @@
           ]
         },
         "notSuffix": {
-          "description": "NotSuffix passes when the field's value does not end with this text.",
+          "description": "NotSuffix passes when the value's text does not end with this text.",
           "type": [
             "string",
             "number",
@@ -692,7 +666,7 @@
           ]
         },
         "prefix": {
-          "description": "Prefix passes when the field's value starts with this text.",
+          "description": "Prefix passes when the value's text starts with this text.",
           "type": [
             "string",
             "number",
@@ -701,7 +675,7 @@
           ]
         },
         "regex": {
-          "description": "Regex passes when the field's value matches this RE2 pattern.",
+          "description": "Regex passes when the value's text matches this RE2 pattern.",
           "type": [
             "string",
             "number",
@@ -721,7 +695,7 @@
           "description": "Source is the HTTP fallback for cross-binary metric observation.\nOnly used when field is a cross.\u003ccrd\u003e.metrics.* field and the CRD\nis not registered in GlobalCrossMetricsRegistry (different binary).\nThe endpoint must be the remote operator's /blueprint/{crd} URL.\n\n  when:\n    - field: cross.managed-database.metrics.queueDepth\n      greaterThan: \"500\"\n      source:\n        host: \"http://inrun-database-operator:8080\"\n\t\t   crd: managed-database\n  when:\n    - field: cross.managed-database.metrics.queueDepth\n      greaterThan: \"500\"\n      source:\n        endpoint: \"http://non-inrun-database-operator:8080/api/managed-database/metrics\""
         },
         "suffix": {
-          "description": "Suffix passes when the field's value ends with this text.",
+          "description": "Suffix passes when the value's text ends with this text.",
           "type": [
             "string",
             "number",
@@ -741,7 +715,7 @@
           "description": "Time — active when the current time is within the declared window.\nAfter and Before are both optional; omit one for a half-open range.\n  or:\n    - time:\n        after: \"08:00\"\n        before: \"20:00\""
         },
         "typeOf": {
-          "description": "TypeOf passes when the field's value has this type: map, slice,\nstring, number, bool or null.",
+          "description": "TypeOf passes when the value has this type: map, slice, string,\nnumber, bool or null.",
           "type": [
             "string",
             "number",
@@ -750,7 +724,7 @@
           ]
         },
         "unique": {
-          "description": "Unique, when true, passes when no other object has the same value at\nField. Always passes where no UniquenessChecker is in the data.",
+          "description": "Unique, when true, passes when no other object has the same value.\nAlways passes where no UniquenessChecker is in the data.",
           "type": [
             "boolean",
             "null"

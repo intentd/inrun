@@ -51,7 +51,7 @@ var (
 
 	ToStringSet         = structured.ToStringSet
 	IsNestedPath        = structured.IsNestedPath
-	IsTemplate          = types.IsTemplate
+	IsExpression        = structured.IsExpression
 	IsValidLabelKey     = content.IsLabelKey
 	IsValidLabelValue   = content.IsLabelValue
 	IsValidResolverName = template.ValidResolverName

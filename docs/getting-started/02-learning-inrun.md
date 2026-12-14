@@ -12,21 +12,31 @@ walks you through it; the examples are the source of truth.
 inrun init --list
 ```
 
+Every example runs and checks the same way, from its folder:
+
+```bash
+inrun                      # run it on your current cluster (--dev creates a kind cluster)
+inrun simulate             # check it without a cluster
+inrun simulate --envtest   # the same against a real API server and etcd, still no cluster
+inrun simulate --compare   # both, and check they agree
+inrun e2e                  # test it end to end on a kind cluster it creates and removes
+```
+
 ## 0. Your first reconciled resource
 
-`inrun init` with no pack scaffolds the canonical one: a `Website` CRD that
-becomes a Deployment and a Service.
+`inrun init` with no pack scaffolds the canonical one: a ConfigMap that is an app. Labelled `acme.dev/app: "true"`, it owns a Deployment built from its data, and admission refuses one without `data.image`. No CRD.
 
 ```bash
 inrun init my-operator && cd my-operator
 ```
 
 ```text
-blueprint.yaml        the operator
-manifests/crd.yaml    the Website CRD
-manifests/cr.yaml     one Website
-test/simulate.yaml    checks without a cluster
-test/e2e.yaml         checks on kind
+blueprint.yaml            the operator
+manifests/setup.yaml      the team-a namespace
+manifests/cr.yaml         one app: the payments ConfigMap
+manifests/no-image.yaml   an app admission refuses
+test/simulate.yaml        checks without a cluster
+test/e2e.yaml             checks on kind
 ```
 
 Check it without a cluster:
@@ -35,23 +45,31 @@ Check it without a cluster:
 inrun simulate
 ```
 
+And the admission rule, against the app without an image:
+
+```bash
+inrun gate --cr manifests/no-image.yaml
+```
+
 Then run it. `--dev` creates a kind cluster when none is reachable _(requires Docker)_:
 
 ```bash
 inrun --dev
 ```
 
-In a second terminal:
+In a second terminal, the Deployment the ConfigMap owns:
 
 ```bash
-kubectl get website hello-website -o jsonpath='{.status}'; echo
+kubectl get deployment payments -n team-a
 ```
+
+Change the app and the Deployment follows:
 
 ```bash
-kubectl get deployment,service
+kubectl patch configmap payments -n team-a -p '{"data":{"replicas":"3"}}'
 ```
 
-Edit `blueprint.yaml` (another replica count, a new status field), restart `inrun`, and watch the cluster follow. That loop (edit the Blueprint, simulate, run) is the same in every pack below.
+Edit `blueprint.yaml` (another child resource, a new admission rule), restart `inrun`, and watch the cluster follow. That loop (edit the Blueprint, simulate, run) is the same in every pack below.
 
 ## 1. Declarative: an operator with no code
 
@@ -59,11 +77,11 @@ Edit `blueprint.yaml` (another replica count, a new status field), restart `inru
 inrun init my-website --pack declarative
 ```
 
-A Blueprint describes what a CR becomes: `01-hello-website` turns a `Website` into a Deployment and a Service and writes its status. The next three add a ServiceAccount, status read from live children, and copying a Secret or ConfigMap across namespaces.
+A Blueprint describes what an object becomes: `00-configmap-app` is the ConfigMap app above, and `01-hello-website` turns a `Website` custom resource into a Deployment and a Service and writes its status. The next three add a ServiceAccount, status read from live children, and copying a Secret or ConfigMap across namespaces.
 
 You learn:
 
-- the Blueprint: the CRD it reconciles, `onCreate` / `onReconcile` templates, `emit.status`
+- the Blueprint: the kind it reconciles (built-in or a CRD), `onCreate` / `onReconcile` templates, admission rules, `emit.status`
 - `inrun` runs the runtime against your current cluster
 - `inrun simulate` replays reconciles in memory; `inrun e2e` checks the same example on kind
 
@@ -75,7 +93,7 @@ You learn:
 inrun init my-webapp --pack remote
 ```
 
-The reconciler is a small HTTP service (bash, Python or Go in the pack). Inrun calls it once per reconcile with the CR and the Blueprint's `args`, and applies what it returns: status, labels, annotations and resources. Turn `expose` off and watch `prune` delete the Service it stopped returning.
+The reconciler is a small HTTP service (bash, Python or Go in the pack). Inrun calls it once per reconcile with the object and the Blueprint's `args`, and applies what it returns: status, labels, annotations and resources. Turn `expose` off and watch `prune` delete the Service it stopped returning.
 
 You learn:
 
@@ -142,7 +160,14 @@ Run a published pattern without writing anything, publish your own through the s
 
 You learn:
 
-- `inrun patterns`, `inspect` and running a pattern by name
+- `inrun patterns`, `inspect` and running a pattern by name:
+
+  ```bash
+  inrun inspect postgres:v0.1.0             # version, description, test results
+  inrun postgres:v0.1.0 --apply-cr --dev    # run it
+  ```
+
+  `postgres:v0.1.0` is short for `ghcr.io/intentd/registry/patterns/blueprints/postgres:v0.1.0`. Patterns can live in any OCI registry: set `INRUN_REGISTRY` to use your own. The published ones are built from [inrun-registry](https://github.com/intentd/inrun-registry).
 - `inrun push` and the proof it records on the artifact
 - `lifecycle.deprecation`, and accepting it in a Stack
 

@@ -51,8 +51,8 @@ func (c *checker) validateServeFieldSelector() error {
 			// 2. Validate each field selector format and value
 			for path, value := range selector {
 				// Validate that there is no template in path or value
-				pathIsTemplate := isTemplate(path)
-				valueIsTemplate := isTemplate(value)
+				pathIsTemplate := isExpression(path)
+				valueIsTemplate := isExpression(value)
 
 				if pathIsTemplate && valueIsTemplate {
 					return fmt.Errorf(

@@ -167,3 +167,38 @@ func TestEnrichCRDEntry_CaseNormalization(t *testing.T) {
 		t.Errorf("expected Kind=Deployment after normalization, got %q", entry.APITypes.Kind)
 	}
 }
+
+// A bundle carries the enriched form of a kind-only built-in: it is still a
+// built-in.
+func TestEnrichCRDEntry_FullySpecifiedBuiltIn(t *testing.T) {
+	entry := &types.CRDEntry{
+		Name:     "deployment",
+		APITypes: types.APITypes{Group: "apps", Version: "v1", Kind: "Deployment", Plural: "deployments"},
+	}
+
+	outcome, err := EnrichCRDEntry(entry)
+
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	if outcome != types.EnrichmentNotNeeded {
+		t.Errorf("expected EnrichmentNotNeeded, got %v", outcome)
+	}
+	if !entry.IsBuiltIn {
+		t.Error("expected IsBuiltIn=true for a fully specified apps/v1 Deployment")
+	}
+}
+
+func TestEnrichCRDEntry_FullySpecifiedCustomSameKind(t *testing.T) {
+	entry := &types.CRDEntry{
+		Name:     "deployment",
+		APITypes: types.APITypes{Group: "example.com", Version: "v1", Kind: "Deployment", Plural: "deployments"},
+	}
+
+	if _, err := EnrichCRDEntry(entry); err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	if entry.IsBuiltIn {
+		t.Error("expected IsBuiltIn=false for a Deployment in another group")
+	}
+}

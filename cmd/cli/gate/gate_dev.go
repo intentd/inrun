@@ -22,6 +22,7 @@ package gate
 
 import (
 	"fmt"
+	"github.com/intentd/tools/condition"
 	"strings"
 
 	"github.com/intentd/inrun/cmd/cli/cmdutil"
@@ -31,8 +32,10 @@ import (
 	"github.com/intentd/inrun/pkg/gateway/app"
 	"github.com/intentd/inrun/pkg/merger"
 	"github.com/intentd/inrun/pkg/template"
+	"github.com/intentd/inrun/pkg/tools/inruncluster"
 	"github.com/intentd/inrun/pkg/types"
 	"github.com/spf13/cobra"
+	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
 )
 
 var gateRunCmd = &cobra.Command{
@@ -164,6 +167,14 @@ func gateEvalCRD(bp *blueprint.Blueprint, crd *types.CRDEntry, obj map[string]in
 		return false
 	}
 
+	// A built-in kind's webhooks see only the objects in its scope: the API
+	// server never sends the others, so no rule applies to them.
+	u := unstructured.Unstructured{Object: obj}
+	if ok, why := bp.AdmissionScope(crd).Admits(u.GetLabels(), u.GetNamespace(), inruncluster.InrunNamespace); !ok {
+		fmt.Printf("  %s out of scope (%s): the webhook never sees it\n\n", cmdutil.Dim("note:"), why)
+		return false
+	}
+
 	// Limitation notes — printed once for the CRD.
 	hasUnique := crd.EffectiveValidation().HasUniqueRule()
 	hasValidationExternal := crd.EffectiveValidation() != nil && len(crd.EffectiveValidation().AdmissionExternal()) > 0
@@ -176,7 +187,7 @@ func gateEvalCRD(bp *blueprint.Blueprint, crd *types.CRDEntry, obj map[string]in
 	}
 
 	resolver := template.NewResolverFromMap(obj).WithUserFunctions(bp.Functions)
-	eval := resolver.TemplateEvaluator()
+	eval := resolver.Evaluator()
 
 	// When mutateFirst is set the real webhook applies mutations before
 	// validation runs. Mirror that here so local results match cluster behaviour.
@@ -188,7 +199,7 @@ func gateEvalCRD(bp *blueprint.Blueprint, crd *types.CRDEntry, obj map[string]in
 			validationObj = applyMutationPreviews(obj, mutResult.Previews)
 			validationResolver := template.NewResolverFromMap(validationObj).WithUserFunctions(bp.Functions)
 			resolver = validationResolver
-			eval = resolver.TemplateEvaluator()
+			eval = resolver.Evaluator()
 		}
 	}
 
@@ -208,7 +219,7 @@ func gateEvalCRD(bp *blueprint.Blueprint, crd *types.CRDEntry, obj map[string]in
 	return denied
 }
 
-func gateValidate(obj map[string]interface{}, crd *types.CRDEntry, resolver *template.Resolver, eval types.TemplateEvaluator) bool {
+func gateValidate(obj map[string]interface{}, crd *types.CRDEntry, resolver *template.Resolver, eval condition.Evaluator) bool {
 	if !crd.HasValidationRules() {
 		return false
 	}
@@ -242,7 +253,7 @@ func gateValidate(obj map[string]interface{}, crd *types.CRDEntry, resolver *tem
 	return false
 }
 
-func gateMutate(obj map[string]interface{}, crd *types.CRDEntry, resolver *template.Resolver, eval types.TemplateEvaluator) {
+func gateMutate(obj map[string]interface{}, crd *types.CRDEntry, resolver *template.Resolver, eval condition.Evaluator) {
 	if !crd.HasMutationRules() {
 		return
 	}

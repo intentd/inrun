@@ -1,0 +1,11 @@
+# An app: the label makes it one, the data describes it.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: payments
+  namespace: team-a
+  labels:
+    acme.dev/app: "true"
+data:
+  image: nginx:1.25
+  replicas: "2"

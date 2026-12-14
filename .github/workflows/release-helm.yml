@@ -17,16 +17,6 @@ on:
         required: false
         type: string
         default: 'inrun'
-      helm_repo_url:
-        description: 'URL of the Helm repository (GitHub Pages)'
-        required: false
-        type: string
-        default: 'https://intentd.github.io/inrun'
-      helm_chart:
-        description: 'Helm chart reference (repo/chart) – used in summary'
-        required: false
-        type: string
-        default: ${{ github.repository }}
 
 jobs:
   # To be enabled after first release
@@ -42,16 +32,13 @@ jobs:
     name: Release Helm Chart
     runs-on: ubuntu-latest
     # needs: chart-e2e
+    permissions:
+      contents: read
+      packages: write   # the chart in ghcr.io
+      id-token: write   # keyless signing
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          fetch-depth: 0
-
-      - name: Configure Git
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "github-actions[bot]@users.noreply.github.com"
 
       - name: Install Helm
         uses: azure/setup-helm@2f5e7bc67f1f9972ab16657bb795f36d8f04de0e # v5.1.0
@@ -78,58 +65,44 @@ jobs:
           yq eval ".console.image.tag = \"${{ inputs.image_tag }}\"" -i charts/${{ inputs.inrun }}/values.yaml
           yq eval ".console.image.repository = \"ghcr.io/${REPOSITORY_LC}-console\"" -i charts/${{ inputs.inrun }}/values.yaml
 
-      - name: Package Helm chart and push to gh-pages
+      - name: Install cosign
+        uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
+
+      # The chart is an OCI artifact next to the images, at
+      # oci://ghcr.io/<owner>/charts/<chart>. Keyless: cosign signs its digest
+      # with this workflow's GitHub OIDC identity, so there is no key to keep.
+      - name: Package, push and sign the chart
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          set -eux
+          set -euo pipefail
           INRUN="${{ inputs.inrun }}"
-          CHART_DIR="charts/${INRUN}"
           TAG="${{ github.ref_name }}"
           VERSION="${TAG#v}"
-          IMAGE_TAG="${{ inputs.image_tag }}"
+          OWNER="${GITHUB_REPOSITORY_OWNER,,}"
 
-          helm package "$CHART_DIR" \
-            --version "$VERSION" --app-version "$IMAGE_TAG" \
-            -d .cr-release-packages
+          helm package "charts/${INRUN}" \
+            --version "$VERSION" --app-version "${{ inputs.image_tag }}" \
+            -d dist
 
-          git clone --branch gh-pages "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" /tmp/gh-pages
+          echo "$GH_TOKEN" | helm registry login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          echo "$GH_TOKEN" | cosign login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
 
-          # Charts live under versions/; index.yaml stays at the root.
-          mkdir -p /tmp/gh-pages/versions
-          cp ".cr-release-packages/${INRUN}-${VERSION}.tgz" /tmp/gh-pages/versions/
+          helm push "dist/${INRUN}-${VERSION}.tgz" "oci://ghcr.io/${OWNER}/charts" 2>&1 | tee dist/push.log
+          DIGEST="$(awk '/^Digest:/ {print $2}' dist/push.log)"
+          test -n "$DIGEST"
+          cosign sign --yes "ghcr.io/${OWNER}/charts/${INRUN}@${DIGEST}"
 
-          # Sync README with version badges
-          cp "${CHART_DIR}/README.md" /tmp/gh-pages/README.md
-          VERSION_BADGE="${VERSION//-/--}"
-          IMAGE_TAG_BADGE="${IMAGE_TAG//-/--}"
-          awk 'NR==1{print; print ""; print "![Chart Version](https://img.shields.io/badge/chart%20version-'"${VERSION_BADGE}"'-blue?style=flat-square) ![App Version](https://img.shields.io/badge/app%20version-'"${IMAGE_TAG_BADGE}"'-blue?style=flat-square)"; print ""; next}1' \
-            /tmp/gh-pages/README.md > /tmp/README.tmp && mv /tmp/README.tmp /tmp/gh-pages/README.md
+          cosign verify "ghcr.io/${OWNER}/charts/${INRUN}@${DIGEST}" \
+            --certificate-identity "https://github.com/${{ github.repository }}/.github/workflows/release-helm.yml@${{ github.ref }}" \
+            --certificate-oidc-issuer https://token.actions.githubusercontent.com >/dev/null
 
-          cp "charts/${INRUN}/values.yaml" /tmp/gh-pages/values.yaml
-
-          # helm repo index also reads versions/*.tgz and writes versions/<file>
-          # into each entry's URL.
-          cd /tmp/gh-pages
-          if [[ -f index.yaml ]]; then
-            helm repo index . --url "${{ inputs.helm_repo_url }}" --merge index.yaml
-          else
-            helm repo index . --url "${{ inputs.helm_repo_url }}"
-          fi
-
-          git config user.name "github-actions[bot]"
-          git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add "versions/*.tgz" index.yaml README.md values.yaml
-          git commit -m "Release ${INRUN}-${VERSION}"
-          git push origin gh-pages
-
-      - name: Write summary
-        run: |
-          echo "### ⎈ Helm chart published" >> "$GITHUB_STEP_SUMMARY"
-          echo "" >> "$GITHUB_STEP_SUMMARY"
-          echo '```bash' >> "$GITHUB_STEP_SUMMARY"
-          echo "helm repo add ${{ inputs.inrun }} ${{ inputs.helm_repo_url }}" >> "$GITHUB_STEP_SUMMARY"
-          echo "helm repo update" >> "$GITHUB_STEP_SUMMARY"
-          echo "helm upgrade --install ${{ inputs.inrun }} ${{ inputs.helm_chart }} --namespace ${{ inputs.inrun }}-system --create-namespace" >> "$GITHUB_STEP_SUMMARY"
-          echo '```' >> "$GITHUB_STEP_SUMMARY"
-          echo "" >> "$GITHUB_STEP_SUMMARY"
+          {
+            echo "### ⎈ Helm chart published"
+            echo ""
+            echo '```bash'
+            echo "helm upgrade --install ${INRUN} oci://ghcr.io/${OWNER}/charts/${INRUN} --version ${VERSION} --namespace ${INRUN}-system --create-namespace"
+            echo '```'
+            echo ""
+            echo "Signed: \`ghcr.io/${OWNER}/charts/${INRUN}@${DIGEST}\`"
+          } >> "$GITHUB_STEP_SUMMARY"

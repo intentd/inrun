@@ -40,5 +40,5 @@ func renderArgs(box types.OperatorBoxConfig, resolver *template.Resolver) domain
 	if resolver == nil {
 		return domain.Args(box.Reconcile.Args)
 	}
-	return domain.Args(structured.ResolveArgsMap(box.Reconcile.Args, resolver.TemplateEvaluator()))
+	return domain.Args(structured.ResolveArgsMap(box.Reconcile.Args, resolver.RenderString))
 }

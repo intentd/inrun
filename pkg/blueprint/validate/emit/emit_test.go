@@ -183,7 +183,7 @@ func TestValidateEmit_WithWhenCondition(t *testing.T) {
 				Reason:  "Ready",
 				Message: "{{ .spec.name }} is ready",
 				When: types.Conditions{
-					{Condition: condition.Condition{Field: ".status.phase", Equals: "Ready"}},
+					{Condition: condition.Condition{Field: ".status.phase", Compare: condition.Compare{Equals: "Ready"}}},
 				},
 			},
 		},

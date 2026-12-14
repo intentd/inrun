@@ -24,7 +24,6 @@ package template
 import (
 	"maps"
 
-	"github.com/intentd/inrun/pkg/types"
 	"github.com/intentd/tools/condition"
 	"github.com/intentd/tools/logger"
 )
@@ -328,7 +327,7 @@ func (r *Resolver) WithHealth(health map[string]interface{}) *Resolver {
 // condition.UniquenessCheckerKey, where unique: true in validation.rules and
 // when:/or: reads it. Not template-visible. A check that errors passes, and
 // is logged here.
-func (r *Resolver) WithUniquenessChecker(checker types.UniquenessChecker) *Resolver {
+func (r *Resolver) WithUniquenessChecker(checker condition.UniquenessChecker) *Resolver {
 	if checker == nil {
 		return r
 	}
@@ -338,7 +337,7 @@ func (r *Resolver) WithUniquenessChecker(checker types.UniquenessChecker) *Resol
 }
 
 // loggedChecker warns when a uniqueness check fails to run.
-type loggedChecker struct{ types.UniquenessChecker }
+type loggedChecker struct{ condition.UniquenessChecker }
 
 func (c loggedChecker) IsUnique(field, value, selfNamespace, selfName string) (bool, error) {
 	unique, err := c.UniquenessChecker.IsUnique(field, value, selfNamespace, selfName)

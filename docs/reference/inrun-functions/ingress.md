@@ -6,8 +6,9 @@ Read an Ingress: whether it has a load balancer address, its host and IP, its cl
 
 | Function | Description |
 |----------|-------------|
-| [`ingressClassName`](#ingressclassname) | Returns `spec.ingressClassName`, or `""` when not set. |
+| [`ingressClassName`](#ingressclassname) | Returns the Ingress's class: `spec.ingressClassName`, or the older `kubernetes.io/ingress.class` annotation many controllers still read. |
 | [`ingressHost`](#ingresshost) | Returns `status.loadBalancer.ingress[0].hostname` — cloud providers such as AWS ALB and GCP assign a hostname rather than an IP. |
+| [`ingressHostsWithoutTLS`](#ingresshostswithouttls) | Returns the hosts in spec.rules no spec.tls entry covers, served over plain HTTP. |
 | [`ingressIP`](#ingressip) | Returns `status.loadBalancer.ingress[0].ip`, or `""` while the LB is provisioning. |
 | [`ingressLoadBalancerIPs`](#ingressloadbalancerips) | Returns each load balancer address in status.loadBalancer.ingress: its IP, or its hostname when it has no IP. |
 | [`ingressReady`](#ingressready) | Returns `true` when at least one load-balancer entry has been assigned — either an IP or hostname. |
@@ -18,10 +19,11 @@ Read an Ingress: whether it has a load balancer address, its host and IP, its cl
 
 ### ingressClassName
 
-`ingressClassName` returns `spec.ingressClassName`, or `""` when not set.
+`ingressClassName` returns the Ingress's class: `spec.ingressClassName`, or the older `kubernetes.io/ingress.class` annotation many controllers still read. `""` when neither is set: the cluster's default IngressClass, if one is marked default, takes it.
 
 ```text
 {{ ingressClassName .ingress }}  → "nginx"
+{{ ingressClassName .legacyIngress }}  → "traefik"
 ```
 
 ### ingressHost
@@ -30,6 +32,14 @@ Read an Ingress: whether it has a load balancer address, its host and IP, its cl
 
 ```text
 {{ ingressHost .ingress }}  → "abc123.us-east-1.elb.amazonaws.com"
+```
+
+### ingressHostsWithoutTLS
+
+`ingressHostsWithoutTLS` returns the hosts in spec.rules no spec.tls entry covers, served over plain HTTP. A wildcard TLS host (*.example.com) covers one label (www.example.com, not a.b.example.com).
+
+```text
+{{ ingressHostsWithoutTLS .ingress }}  → [www.example.com]
 ```
 
 ### ingressIP

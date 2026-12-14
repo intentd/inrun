@@ -38,7 +38,7 @@ func (c *checker) validateServeView() error {
 			if path == "" {
 				continue
 			}
-			if isTemplate(path) {
+			if isExpression(path) {
 				// Still check if it references any payload keys in the template itself
 				for key := range payloadKeys {
 					if slices.Contains(excludePaths, key) {

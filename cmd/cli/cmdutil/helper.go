@@ -576,14 +576,8 @@ func summarizeHookTemplates(ht *types.HookTemplates) string {
 func printConditionLine(indent string, cond types.Condition) {
 	if cond.Field != "" {
 		line := fmt.Sprintf("%s- %s", indent, cond.Field)
-		if cond.GreaterThan != "" {
-			line += fmt.Sprintf(" > %s", Dim(cond.GreaterThan))
-		}
-		if cond.LessThan != "" {
-			line += fmt.Sprintf(" < %s", Dim(cond.LessThan))
-		}
-		if cond.Equals != "" {
-			line += fmt.Sprintf(" == %s", Dim(cond.Equals))
+		if cmp, value := cond.Resolve(); cmp.Name != "" {
+			line += fmt.Sprintf(" %s %s", cmp.Name, Dim(fmt.Sprint(value)))
 		}
 		fmt.Println(line)
 	}

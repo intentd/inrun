@@ -5,6 +5,6 @@ rules:
     message: "spec.team is required"
     action: deny
   - field: spec.environment
-    in: "staging,production"
+    in: [staging, production]
     message: "spec.environment must be staging or production"
     action: deny

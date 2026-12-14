@@ -3,6 +3,7 @@ package prepare
 import (
 	"context"
 	"fmt"
+	"github.com/intentd/tools/condition"
 
 	"github.com/intentd/inrun/pkg/types"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
@@ -21,7 +22,7 @@ type liveUniquenessChecker struct {
 	namespaced bool
 }
 
-func newUniquenessChecker(ctx context.Context, kube dynamicClientProvider, gvr schema.GroupVersionResource, namespaced bool) types.UniquenessChecker {
+func newUniquenessChecker(ctx context.Context, kube dynamicClientProvider, gvr schema.GroupVersionResource, namespaced bool) condition.UniquenessChecker {
 	return &liveUniquenessChecker{ctx: ctx, kube: kube, gvr: gvr, namespaced: namespaced}
 }
 

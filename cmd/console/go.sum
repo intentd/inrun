@@ -1,5 +1,5 @@
-github.com/intentd/tools v0.0.0-20261206203356-f63e465f2c9e h1:pta1A8OmbJ69tZFibuARQwBiI8mvXPV2NNnMFYuz8DU=
-github.com/intentd/tools v0.0.0-20261206203356-f63e465f2c9e/go.mod h1:86d1x9Mxq4LNR/aBCkc+z/NtRFDWuKPNKUE8k+4icjI=
+github.com/intentd/tools v0.0.0-20261214201231-8be95aeaa26f h1:nfgz8PDRW5Hl+ymtub6hKfSAyu2j/MFsBvhwPSfuvWQ=
+github.com/intentd/tools v0.0.0-20261214201231-8be95aeaa26f/go.mod h1:gykyas3Tzd/8flYo+QunrqBJBSmgV5mYqotndWrAzO4=
 github.com/stretchr/testify v1.12.1 h1:EuwCh5fleGS7H32xRwO3wRGT7DxrDhLAT6FF8MpWDWE=
 github.com/stretchr/testify v1.12.1/go.mod h1:MDEgiDPPsNp5cuIrHPPCyornHKgEVbtFUmoNlxoYthg=
 go.yaml.in/yaml/v3 v3.0.5 h1:N6y/pJk8buWs9NY5ERU2HSMfm+IuD/OtfdAnq6kESPw=

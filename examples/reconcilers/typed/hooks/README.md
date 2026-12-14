@@ -70,7 +70,7 @@ kubectl apply -f bundle.yaml
 Install Inrun with your image:
 
 ```bash
-helm upgrade --install inrun inrun/inrun \
+helm upgrade --install inrun oci://ghcr.io/intentd/charts/inrun \
   --set runtime.image.repository=<registry>/<image> \
   --set runtime.image.tag=<tag> \
   --namespace inrun-system --wait

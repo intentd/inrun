@@ -54,14 +54,14 @@ func (c *checker) validateMigrate() error {
 		// Validate them here so a malformed expression fails at blueprint load
 		// rather than midway through a migration.
 		for key, value := range to.Metadata.Annotations {
-			if isTemplate(value) {
+			if isExpression(value) {
 				if err := validateTemplate("annotations", name, key, "value", value, funcMap); err != nil {
 					return err
 				}
 			}
 		}
 		for key, value := range to.Metadata.Labels {
-			if isTemplate(value) {
+			if isExpression(value) {
 				if err := validateTemplate("labels", name, key, "value", value, funcMap); err != nil {
 					return err
 				}
@@ -189,7 +189,7 @@ func validateMigrateConfig(mig *types.CRMigrate) error {
 func literalValues(m map[string]string) map[string]string {
 	out := make(map[string]string, len(m))
 	for k, v := range m {
-		if isTemplate(v) {
+		if isExpression(v) {
 			v = ""
 		}
 		out[k] = v
@@ -277,7 +277,7 @@ func validateSelection(sel types.MigrateSelection) error {
 		}
 	}
 	for _, cond := range append(append(types.Conditions{}, sel.When...), sel.Or...) {
-		if err := cond.CheckComparison(); err != nil {
+		if err := cond.Check(); err != nil {
 			return fmt.Errorf("migrate.selection condition on %s %v", cond.Field, err)
 		}
 	}

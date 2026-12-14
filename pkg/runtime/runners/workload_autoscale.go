@@ -118,7 +118,7 @@ func evaluateWorkloadAutoscaleForKind(
 	max := cfg.Max
 
 	data := resolver.Data()
-	eval := resolver.TemplateEvaluator()
+	eval := resolver.Evaluator()
 
 	// ── Evaluate scale-up ────────────────────────────────────────────────────
 	if cfg.ScaleUp != nil && current < max {

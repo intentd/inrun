@@ -63,7 +63,7 @@ func RunSecrets(
 ) error {
 	activeNames := make(map[string]bool, len(srcs))
 	for _, s := range srcs {
-		if !types.EvaluateConditions(resolver.Data(), s.When, s.Or, resolver.TemplateEvaluator()) {
+		if !types.EvaluateConditions(resolver.Data(), s.When, s.Or, resolver.Evaluator()) {
 			continue
 		}
 		n, _ := resolver.Resolve(s.Name)
@@ -83,7 +83,7 @@ func RunSecrets(
 		// IMPORTANT: must use resolver.Data() not the owner object directly.
 		// resolver.Data() includes .children.*, .external.*, .cross.* — the owner
 		// object alone does not have these injected fields.
-		conditionPassed := types.EvaluateConditions(resolver.Data(), src.When, src.Or, resolver.TemplateEvaluator())
+		conditionPassed := types.EvaluateConditions(resolver.Data(), src.When, src.Or, resolver.Evaluator())
 
 		// Resolve name and namespace early — needed for guard check, once: checks,
 		// and DeleteIfOwned cleanup. resources.ResolveSecret resolves these again

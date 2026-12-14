@@ -32,8 +32,10 @@ import (
 func EnrichCRDEntry(entry *types.CRDEntry) (types.EnrichmentOutcome, error) {
 	apiTypes := &entry.APITypes
 
-	// Already fully specified — nothing to do
+	// Already fully specified — nothing to enrich. A built-in written out in
+	// full (a bundle carries the enriched form) is still a built-in.
 	if isFullySpecified(entry) {
+		markBuiltIn(entry)
 		return types.EnrichmentNotNeeded, nil
 	}
 
@@ -110,6 +112,21 @@ func EnrichCRDEntry(entry *types.CRDEntry) (types.EnrichmentOutcome, error) {
 		Msg("built-in: enriched kind-only declaration")
 
 	return types.EnrichmentApplied, nil
+}
+
+// markBuiltIn marks a fully specified entry as a built-in when its group,
+// version and kind are a built-in's.
+func markBuiltIn(entry *types.CRDEntry) {
+	if entry.IsBuiltIn {
+		return
+	}
+	a := &entry.APITypes
+	result := children.LookupBuiltIn(a.Kind)
+	if !result.Found() || !strings.EqualFold(result.Group(), a.Group) || result.Version() != a.Version {
+		return
+	}
+	entry.IsBuiltIn = true
+	entry.BuiltInGroup = result.DisplayGroup()
 }
 
 // isFullySpecified reports whether all required apiTypes fields are present.

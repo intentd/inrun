@@ -2,6 +2,8 @@
 
 Read the replica counts of a workload (desired, ready, available and updated) and whether all replicas are ready or a rollout has completed.
 
+How a workload's update strategy plays out: how many replicas a rollout may take down and add at once, with percentages resolved the way the controllers do, and whether a rollout takes the workload down.
+
 ## Reference
 
 | Function | Description |
@@ -10,7 +12,10 @@ Read the replica counts of a workload (desired, ready, available and updated) an
 | [`availableReplicas`](#availablereplicas) | Returns `status.availableReplicas` as `int`. |
 | [`desiredReplicas`](#desiredreplicas) | Returns `spec.replicas` as `int`. |
 | [`readyReplicas`](#readyreplicas) | Returns `status.readyReplicas` as `int`. |
+| [`rolloutCausesDowntime`](#rolloutcausesdowntime) | Reports whether a rollout may take every replica down at once: a Recreate strategy, or a maxUnavailable that resolves to all of them (a single replica with maxSurge 0, for one). |
 | [`rolloutComplete`](#rolloutcomplete) | Reports whether a workload's rollout has finished, by the rules kubectl rollout status uses for its kind. |
+| [`rolloutMaxSurge`](#rolloutmaxsurge) | Returns how many replicas above the desired count a rollout may add at once. |
+| [`rolloutMaxUnavailable`](#rolloutmaxunavailable) | Returns how many replicas a rollout may take down at once. |
 | [`updatedReplicas`](#updatedreplicas) | Returns `status.updatedReplicas` as `int` — pods running the current pod template. |
 
 ## Functions
@@ -47,6 +52,14 @@ Read the replica counts of a workload (desired, ready, available and updated) an
 {{ readyReplicas .deployment }}  → 3
 ```
 
+### rolloutCausesDowntime
+
+`rolloutCausesDowntime` reports whether a rollout may take every replica down at once: a Recreate strategy, or a maxUnavailable that resolves to all of them (a single replica with maxSurge 0, for one).
+
+```text
+{{ rolloutCausesDowntime .api }}  → false
+```
+
 ### rolloutComplete
 
 `rolloutComplete` reports whether a workload's rollout has finished, by the rules kubectl rollout status uses for its kind. In every case the status must describe the current spec (status.observedGeneration at least metadata.generation), so a change the controller has not seen yet is not complete.
@@ -60,6 +73,23 @@ An object without kind, such as a typed object from a list call converted to a m
 
 ```text
 {{ rolloutComplete .deployment }}  → true
+```
+
+### rolloutMaxSurge
+
+`rolloutMaxSurge` returns how many replicas above the desired count a rollout may add at once. Percentages round up. A Deployment defaults to 25%; a DaemonSet to 0; a StatefulSet never surges.
+
+```text
+{{ rolloutMaxSurge .api }}  → 1
+```
+
+### rolloutMaxUnavailable
+
+`rolloutMaxUnavailable` returns how many replicas a rollout may take down at once. Percentages round down. A Deployment defaults to 25%; a StatefulSet and a DaemonSet to 1. When a Deployment's or DaemonSet's maxUnavailable and maxSurge both resolve to 0, the controller uses 1. Recreate takes them all down; OnDelete takes none down by itself.
+
+```text
+{{ rolloutMaxUnavailable .api }}  → 0
+{{ rolloutMaxUnavailable .statefulset }}  → 1
 ```
 
 ### updatedReplicas

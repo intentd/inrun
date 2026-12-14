@@ -1,0 +1,8 @@
+# Findings accepted in the runtime, gateway and console images (make vuln-images).
+# Each entry says why and expires, so it is looked at again:
+#
+# vulnerabilities:
+#   - id: CVE-2026-00000
+#     statement: why it does not apply, or what it waits for
+#     expired_at: 2027-01-31
+vulnerabilities: []

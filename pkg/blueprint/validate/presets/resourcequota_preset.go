@@ -25,7 +25,7 @@ import (
 func (c *checker) validateResourceQuotaPresets() error {
 	for crdName, crd := range c.Blueprint.EnabledCRDs() {
 		for _, entry := range crd.CollectResourceQuotaPresetEntries() {
-			if isTemplate(entry.Preset) {
+			if isExpression(entry.Preset) {
 				if err := validateTemplate("resourceQuota.preset", crdName, entry.ResourceName, "preset", entry.Preset, funcMap(c.Blueprint.Functions)); err != nil {
 					return err
 				}

@@ -6,12 +6,12 @@ rules:
     action: deny
 
   - field: spec.workloadType
-    in: "app,cert,monitoring"
+    in: [app, cert, monitoring]
     message: "spec.workloadType must be one of: app, cert, monitoring"
     action: deny
 
   - field: spec.environment
-    in: "staging,production"
+    in: [staging, production]
     message: "spec.environment must be staging or production"
     action: deny
 

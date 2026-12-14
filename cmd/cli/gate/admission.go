@@ -4,6 +4,7 @@ package gate
 
 import (
 	"fmt"
+	"github.com/intentd/tools/condition"
 
 	"github.com/intentd/tools/structured"
 
@@ -74,7 +75,7 @@ func applyMutationPreviews(obj map[string]interface{}, previews []AdmissionMutat
 
 // EvalAdmissionValidation runs validation.rules against obj and returns the
 // result. It does not print — callers format the output for their context.
-func EvalAdmissionValidation(obj map[string]interface{}, crd *types.CRDEntry, resolver *template.Resolver, eval types.TemplateEvaluator) AdmissionValidationResult {
+func EvalAdmissionValidation(obj map[string]interface{}, crd *types.CRDEntry, resolver *template.Resolver, eval condition.Evaluator) AdmissionValidationResult {
 	if !crd.HasValidationRules() {
 		return AdmissionValidationResult{}
 	}
@@ -101,7 +102,7 @@ func EvalAdmissionValidation(obj map[string]interface{}, crd *types.CRDEntry, re
 
 // EvalAdmissionMutation previews mutation.rules against obj and returns what
 // would be applied. It does not print — callers format the output.
-func EvalAdmissionMutation(obj map[string]interface{}, crd *types.CRDEntry, resolver *template.Resolver, eval types.TemplateEvaluator) AdmissionMutationResult {
+func EvalAdmissionMutation(obj map[string]interface{}, crd *types.CRDEntry, resolver *template.Resolver, eval condition.Evaluator) AdmissionMutationResult {
 	var result AdmissionMutationResult
 	if !crd.HasMutationRules() {
 		return result
@@ -111,7 +112,7 @@ func EvalAdmissionMutation(obj map[string]interface{}, crd *types.CRDEntry, reso
 			continue
 		}
 		field := rule.Field
-		if types.IsTemplate(field) {
+		if structured.IsExpression(field) {
 			if resolved, err := resolver.Resolve(field); err == nil {
 				field = resolved
 			}

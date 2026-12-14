@@ -102,7 +102,7 @@ func validateServeClusterRefs(c *checker) error {
 					return err
 				}
 				// target.clusters entries must also appear in serve.clusters.
-				if !entry.Serve.ClusterAllowed(cluster) && !isTemplate(cluster) {
+				if !entry.Serve.ClusterAllowed(cluster) && !isExpression(cluster) {
 					return fmt.Errorf("%s %s: cluster %q not declared in serve.clusters", failureMark(), path, cluster)
 				}
 			}
@@ -120,7 +120,7 @@ func validateClusterRef(bp *blueprint.Blueprint, crdName, value, path string) er
 	}
 
 	funcMap := buildFuncMapForValidation(bp.Functions)
-	if isTemplate(value) {
+	if isExpression(value) {
 		if err := validateTemplate("serve.cluster", crdName, "cluster", path, value, funcMap); err != nil {
 			return err
 		}

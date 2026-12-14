@@ -4,6 +4,7 @@ Operators declared entirely in a Blueprint: no code. Work through them in order.
 
 | Example | Shows |
 |---------|-------|
+| [00-configmap-app](00-configmap-app/) | A ConfigMap is an app: it owns a Deployment and is checked at admission. No CRD |
 | [01-hello-website](01-hello-website/) | One CR → a Deployment and a Service, with status |
 | [02-with-serviceaccount](02-with-serviceaccount/) | A ServiceAccount wired into the Deployment; status read from live children |
 | [03-secret-copy](03-secret-copy/) | A built-in kind: copy a Secret into other namespaces and keep it in sync |
@@ -12,7 +13,7 @@ Operators declared entirely in a Blueprint: no code. Work through them in order.
 ### Run one
 
 ```bash
-cd 01-hello-website
+cd 00-configmap-app
 ```
 
 ```bash

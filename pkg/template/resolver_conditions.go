@@ -11,7 +11,7 @@ import (
 // condition failed, for logs and health. Used by preReconcile.reconcileGate
 // and reconcile.when/or.
 func (r *Resolver) EvaluateConditions(when, or types.Conditions) (met bool, reason string) {
-	eval := r.TemplateEvaluator()
+	eval := r.Evaluator()
 	if types.EvaluateConditions(r.Data(), when, or, eval) {
 		return true, ""
 	}

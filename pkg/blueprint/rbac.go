@@ -107,7 +107,7 @@ func secretNamesFrom(refs []*types.KubernetesSecretRef) (names []string, hasTemp
 		if ref == nil {
 			continue
 		}
-		if isTemplate(ref.Name) {
+		if isExpression(ref.Name) {
 			hasTemplate = true
 		} else {
 			names = append(names, ref.Name)
@@ -550,7 +550,7 @@ func (c *Blueprint) GatewayClusterRBACRules() (map[string][]rbacv1.PolicyRule, [
 		// Check clusters defined at CRD level
 		if crd.Serve != nil {
 			for _, sc := range crd.Serve.Clusters {
-				if isTemplate(sc) {
+				if isExpression(sc) {
 					hasTemplate = true
 				} else {
 					staticTargets[sc] = true
@@ -560,7 +560,7 @@ func (c *Blueprint) GatewayClusterRBACRules() (map[string][]rbacv1.PolicyRule, [
 			// Check clusters defined at target level
 			for _, entry := range crd.Serve.Target.Entries {
 				for _, tc := range entry.TargetClusters() {
-					if isTemplate(tc) {
+					if isExpression(tc) {
 						hasTemplate = true
 					} else {
 						staticTargets[tc] = true

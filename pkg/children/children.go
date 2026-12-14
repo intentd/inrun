@@ -302,7 +302,7 @@ func ReadChildren(
 	if !crd.EnrichAll && len(originalEnrich) > len(crd.Enrich) {
 		r2 := resolver.WithChildren(children)
 		crd.Enrich = originalEnrich
-		active := crd.ConditionalActiveEnrichTargets(r2.Data(), r2.TemplateEvaluator())
+		active := crd.ConditionalActiveEnrichTargets(r2.Data(), r2.Evaluator())
 		if len(active) > 0 {
 			crd.Enrich = active
 			applySecondPhaseEnrichments(ctx, kube, children, crd)

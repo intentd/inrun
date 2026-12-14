@@ -26,7 +26,7 @@ import (
 func (c *checker) validateNetworkPolicyPresets() error {
 	for crdName, crd := range c.Blueprint.EnabledCRDs() {
 		for _, entry := range crd.CollectNetworkPolicyPresetEntries() {
-			if isTemplate(entry.Preset) {
+			if isExpression(entry.Preset) {
 				if err := validateTemplate("networkPolicy.preset", crdName, entry.ResourceName, "preset", entry.Preset, funcMap(c.Blueprint.Functions)); err != nil {
 					return err
 				}

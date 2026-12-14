@@ -5,6 +5,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"github.com/intentd/tools/condition"
 	"io"
 	"net/http"
 	"time"
@@ -114,12 +115,12 @@ func (r *Reconciler) resolveEndpoint(req domain.Request) string {
 	if !ok {
 		return r.decl.Endpoint
 	}
-	eval := resolver.TemplateEvaluator()
+	eval := resolver.Evaluator()
 	resolved, ok := eval(r.decl.Endpoint)
 	if !ok {
 		return r.decl.Endpoint
 	}
-	return resolved
+	return condition.Text(resolved)
 }
 
 // requestHeaders returns request.headers rendered against the CR, plus the

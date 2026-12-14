@@ -28,7 +28,7 @@ func checkRequeueAfter(where, after string, funcMap texttemplate.FuncMap) error 
 	if after == "" {
 		return nil
 	}
-	if isTemplate(after) {
+	if isExpression(after) {
 		if _, err := texttemplate.New("").Funcs(funcMap).Parse(after); err != nil {
 			return fmt.Errorf("%s %s %q: invalid template: %v", failureMark(), where, after, err)
 		}

@@ -137,7 +137,7 @@ func (c *CRDEntry) EnumServeFieldRules() ValidationRules {
 		rules = append(rules, ValidationRule{
 			Field:   ref.field,
 			Link:    ref.link,
-			In:      strings.Join(ref.cfg.Enum, ","),
+			Compare: condition.Compare{In: anyOf(ref.cfg.Enum)},
 			Message: ref.label + " must be one of: " + strings.Join(ref.cfg.Enum, ", "),
 			Action:  ValidationActionDeny,
 			When:    when,
@@ -290,4 +290,13 @@ func (c *CRDEntry) DeduplicateSynthesizedServeRules(synth SynthDedup) {
 		}
 
 	}
+}
+
+// anyOf is values as the []any a comparison takes.
+func anyOf(values []string) []any {
+	out := make([]any, len(values))
+	for i, v := range values {
+		out[i] = v
+	}
+	return out
 }

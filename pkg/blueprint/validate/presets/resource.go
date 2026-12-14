@@ -31,7 +31,7 @@ import (
 func (c *checker) validateResourcePreset() error {
 	for crdName, crd := range c.Blueprint.EnabledCRDs() {
 		for _, entry := range crd.CollectResourcePresetEntries() {
-			if isTemplate(entry.Preset) {
+			if isExpression(entry.Preset) {
 				if err := validateTemplate("resources.preset", crdName, entry.ResourceName, "preset", entry.Preset, funcMap(c.Blueprint.Functions)); err != nil {
 					return err
 				}
@@ -60,7 +60,7 @@ func (c *checker) validateResourcePreset() error {
 func (c *checker) validateProbePresets() error {
 	for crdName, crd := range c.Blueprint.EnabledCRDs() {
 		for _, entry := range crd.CollectProbePresetEntries() {
-			if isTemplate(entry.Preset) {
+			if isExpression(entry.Preset) {
 				if err := validateTemplate("probe.preset", crdName, entry.ResourceName, "preset", entry.Preset, funcMap(c.Blueprint.Functions)); err != nil {
 					return err
 				}

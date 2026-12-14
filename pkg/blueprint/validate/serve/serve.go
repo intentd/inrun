@@ -171,7 +171,7 @@ func (c *checker) validateServeNamespace() error {
 		if !crd.IsNamespaced() && hasNamespace {
 			return errServeNamespaceOnClusterScoped(crdName, crd.Serve.Namespace)
 		}
-		if hasNamespace && isTemplate(crd.Serve.Namespace) && crd.PinnedToNamespace() {
+		if hasNamespace && isExpression(crd.Serve.Namespace) && crd.PinnedToNamespace() {
 			pinned := crd.SingleNamespace()
 			if pinned == "" {
 				pinned = crd.Namespace

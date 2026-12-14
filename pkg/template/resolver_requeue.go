@@ -16,7 +16,7 @@ func (r *Resolver) EvaluateRequeue(rq *types.RequeueConfig) time.Duration {
 	if r == nil || rq == nil || rq.After == "" {
 		return 0
 	}
-	if !types.EvaluateConditions(r.Data(), rq.When, rq.Or, r.TemplateEvaluator()) {
+	if !types.EvaluateConditions(r.Data(), rq.When, rq.Or, r.Evaluator()) {
 		return 0
 	}
 	rendered, ok := r.RenderString(rq.After)

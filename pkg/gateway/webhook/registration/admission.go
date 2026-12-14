@@ -3,8 +3,11 @@ package registration
 import (
 	"context"
 	"fmt"
+	"maps"
+	"slices"
 
 	admissionv1 "k8s.io/api/admissionregistration/v1"
+	corev1 "k8s.io/api/core/v1"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/client-go/kubernetes"
 	"k8s.io/utils/ptr"
@@ -86,46 +89,128 @@ func logApplied(caller, config, kind string, crds int) {
 }
 
 func validatingConfig(gvrs []blueprint.GVREntry, caBundle []byte, opts Options) *admissionv1.ValidatingWebhookConfiguration {
-	return &admissionv1.ValidatingWebhookConfiguration{
-		ObjectMeta: metav1.ObjectMeta{
-			Name:   ValidatingConfigName,
-			Labels: opts.InrunResourceLabels,
-		},
-		Webhooks: []admissionv1.ValidatingWebhook{{
-			Name: "validate.inrun.dev",
+	var webhooks []admissionv1.ValidatingWebhook
+	for _, group := range scopeGroups(gvrs, "validate.inrun.dev", opts.ServiceNamespace) {
+		webhooks = append(webhooks, admissionv1.ValidatingWebhook{
+			Name: group.name,
 			ClientConfig: admissionv1.WebhookClientConfig{
 				Service:  serviceRef(opts, "/validate"),
 				CABundle: caBundle,
 			},
-			Rules:                   buildRules(gvrs),
+			Rules:                   buildRules(group.gvrs),
+			NamespaceSelector:       group.namespaces,
+			ObjectSelector:          group.objects,
 			FailurePolicy:           ptr.To(opts.FailurePolicy),
 			MatchPolicy:             ptr.To(admissionv1.Exact),
 			AdmissionReviewVersions: []string{"v1"},
 			SideEffects:             ptr.To(admissionv1.SideEffectClassNone),
 			TimeoutSeconds:          ptr.To[int32](5),
-		}},
+		})
+	}
+	return &admissionv1.ValidatingWebhookConfiguration{
+		ObjectMeta: metav1.ObjectMeta{
+			Name:   ValidatingConfigName,
+			Labels: opts.InrunResourceLabels,
+		},
+		Webhooks: webhooks,
 	}
 }
 
 func mutatingConfig(gvrs []blueprint.GVREntry, caBundle []byte, opts Options) *admissionv1.MutatingWebhookConfiguration {
-	return &admissionv1.MutatingWebhookConfiguration{
-		ObjectMeta: metav1.ObjectMeta{
-			Name:   MutatingConfigName,
-			Labels: opts.InrunResourceLabels,
-		},
-		Webhooks: []admissionv1.MutatingWebhook{{
-			Name: "mutate.inrun.dev",
+	var webhooks []admissionv1.MutatingWebhook
+	for _, group := range scopeGroups(gvrs, "mutate.inrun.dev", opts.ServiceNamespace) {
+		webhooks = append(webhooks, admissionv1.MutatingWebhook{
+			Name: group.name,
 			ClientConfig: admissionv1.WebhookClientConfig{
 				Service:  serviceRef(opts, "/mutate"),
 				CABundle: caBundle,
 			},
-			Rules:                   buildRules(gvrs),
+			Rules:                   buildRules(group.gvrs),
+			NamespaceSelector:       group.namespaces,
+			ObjectSelector:          group.objects,
 			FailurePolicy:           ptr.To(opts.FailurePolicy),
 			MatchPolicy:             ptr.To(admissionv1.Exact),
 			AdmissionReviewVersions: []string{"v1"},
 			SideEffects:             ptr.To(admissionv1.SideEffectClassNone),
 			TimeoutSeconds:          ptr.To[int32](5),
 			ReinvocationPolicy:      ptr.To(admissionv1.IfNeededReinvocationPolicy),
-		}},
+		})
 	}
+	return &admissionv1.MutatingWebhookConfiguration{
+		ObjectMeta: metav1.ObjectMeta{
+			Name:   MutatingConfigName,
+			Labels: opts.InrunResourceLabels,
+		},
+		Webhooks: webhooks,
+	}
+}
+
+// webhookGroup is one webhook of a configuration: the kinds it covers and
+// the objects of them the API server sends.
+type webhookGroup struct {
+	name       string
+	gvrs       []blueprint.GVREntry
+	namespaces *metav1.LabelSelector
+	objects    *metav1.LabelSelector
+}
+
+// scopeGroups splits gvrs into webhooks. Custom kinds share one webhook named
+// base, with no selectors: all their objects are the Blueprint's. Each built-in
+// kind gets its own, named <resource>.<group>.<base>, narrowed to its scope and
+// never sent objects from Inrun's own namespace, so a gate on a kind the
+// cluster uses everywhere can't stop the cluster or Inrun itself.
+func scopeGroups(gvrs []blueprint.GVREntry, base, inrunNamespace string) []webhookGroup {
+	var groups []webhookGroup
+	var custom []blueprint.GVREntry
+	for _, gvr := range gvrs {
+		if gvr.Scope == nil {
+			custom = append(custom, gvr)
+			continue
+		}
+		group := gvr.Group
+		if group == "" {
+			group = "core"
+		}
+		groups = append(groups, webhookGroup{
+			name:       fmt.Sprintf("%s.%s.%s", gvr.Resource, group, base),
+			gvrs:       []blueprint.GVREntry{gvr},
+			namespaces: namespaceSelector(gvr.Scope, inrunNamespace),
+			objects:    objectSelector(gvr.Scope),
+		})
+	}
+	if len(custom) > 0 {
+		groups = append([]webhookGroup{{name: base, gvrs: custom}}, groups...)
+	}
+	return groups
+}
+
+// namespaceSelector selects the namespaces in scope: the allowed ones when
+// any are declared, never the restricted ones or Inrun's own.
+func namespaceSelector(scope *blueprint.AdmissionScope, inrunNamespace string) *metav1.LabelSelector {
+	excluded := []string{}
+	for _, ns := range append([]string{inrunNamespace}, scope.Restricted...) {
+		if ns != "" && !slices.Contains(excluded, ns) {
+			excluded = append(excluded, ns)
+		}
+	}
+	selector := &metav1.LabelSelector{}
+	if len(excluded) > 0 {
+		selector.MatchExpressions = append(selector.MatchExpressions, metav1.LabelSelectorRequirement{
+			Key: corev1.LabelMetadataName, Operator: metav1.LabelSelectorOpNotIn, Values: excluded,
+		})
+	}
+	if len(scope.Allowed) > 0 {
+		selector.MatchExpressions = append(selector.MatchExpressions, metav1.LabelSelectorRequirement{
+			Key: corev1.LabelMetadataName, Operator: metav1.LabelSelectorOpIn, Values: slices.Clone(scope.Allowed),
+		})
+	}
+	return selector
+}
+
+// objectSelector selects the objects with the scope's labels; nil selects all.
+func objectSelector(scope *blueprint.AdmissionScope) *metav1.LabelSelector {
+	if len(scope.Labels) == 0 {
+		return nil
+	}
+	return &metav1.LabelSelector{MatchLabels: maps.Clone(scope.Labels)}
 }

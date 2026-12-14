@@ -23,7 +23,7 @@ var Packs = map[string]Pack{
 		Name:        "declarative",
 		Description: "Start here. Operators declared in a Blueprint, no code.",
 		Path:        "reconcilers/declarative",
-		First:       "01-hello-website",
+		First:       "00-configmap-app",
 		Order:       1,
 	},
 	"remote": {

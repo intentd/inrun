@@ -60,7 +60,9 @@ type Status struct {
 
 // Decode reads the Review a webhook was POSTed. When the request is not a
 // Review with a Request, it answers with the error itself and returns nil;
-// handler names the webhook in the log.
+// handler names the webhook in the log. It answers an admission probe itself
+// too (answerProbe) and returns nil, so every webhook that decodes through it
+// answers the probe.
 func Decode(w http.ResponseWriter, r *http.Request, handler string) *Review {
 	if r.Method != http.MethodPost {
 		http.Error(w, "method not allowed", http.StatusMethodNotAllowed)
@@ -74,6 +76,9 @@ func Decode(w http.ResponseWriter, r *http.Request, handler string) *Review {
 	}
 	if rv.Request == nil {
 		http.Error(w, "missing request in AdmissionReview", http.StatusBadRequest)
+		return nil
+	}
+	if answerProbe(w, &rv) {
 		return nil
 	}
 	return &rv
@@ -102,12 +107,25 @@ func Deny(w http.ResponseWriter, rv *Review, message string) {
 	})
 }
 
-// answerProbe denies an admission probe, a server-side dry run annotated
-// inrunmeta.AnnotationAdmissionProbe, with inrunmeta.AdmissionProbeMessage,
-// and reports whether rv was one. Nothing is written for a dry run.
+// answerProbe denies an admission probe, a server-side dry run of an object
+// annotated inrunmeta.AnnotationAdmissionProbe, with
+// inrunmeta.AdmissionProbeMessage, and reports whether rv was one. The
+// object is the old one for a DELETE. Nothing is written for a dry run.
 func answerProbe(w http.ResponseWriter, rv *Review) bool {
 	req := rv.Request
 	if req.DryRun == nil || !*req.DryRun {
+		return false
+	}
+	if !probeAnnotated(req.Object) && !probeAnnotated(req.OldObject) {
+		return false
+	}
+	Deny(w, rv, inrunmeta.AdmissionProbeMessage)
+	return true
+}
+
+// probeAnnotated reports whether raw is an object annotated as a probe.
+func probeAnnotated(raw json.RawMessage) bool {
+	if len(raw) == 0 {
 		return false
 	}
 	var obj struct {
@@ -115,12 +133,9 @@ func answerProbe(w http.ResponseWriter, rv *Review) bool {
 			Annotations map[string]string `json:"annotations"`
 		} `json:"metadata"`
 	}
-	if err := json.Unmarshal(req.Object, &obj); err != nil {
+	if err := json.Unmarshal(raw, &obj); err != nil {
 		return false
 	}
-	if _, ok := obj.Metadata.Annotations[inrunmeta.AnnotationAdmissionProbe]; !ok {
-		return false
-	}
-	Deny(w, rv, inrunmeta.AdmissionProbeMessage)
-	return true
+	_, ok := obj.Metadata.Annotations[inrunmeta.AnnotationAdmissionProbe]
+	return ok
 }

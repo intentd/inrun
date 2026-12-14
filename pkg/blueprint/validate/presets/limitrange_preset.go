@@ -25,7 +25,7 @@ import (
 func (c *checker) validateLimitRangePresets() error {
 	for crdName, crd := range c.Blueprint.EnabledCRDs() {
 		for _, entry := range crd.CollectLimitRangePresetEntries() {
-			if isTemplate(entry.Preset) {
+			if isExpression(entry.Preset) {
 				if err := validateTemplate("limitRange.preset", crdName, entry.ResourceName, "preset", entry.Preset, funcMap(c.Blueprint.Functions)); err != nil {
 					return err
 				}

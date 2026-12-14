@@ -34,7 +34,7 @@ spec:
 - `inrun simulate ./...` runs every `simulate.yaml` below the current directory.
 - A remote reconciler is called for real on each cycle, so start it first.
 - `--envtest` runs the same thing against a local kube-apiserver and etcd, for behaviour the in-memory cluster cannot show (defaulting, validation by the API server).
-- `prepare:` lists manifests to apply before the CR, after the Blueprint's own `prepare:`, such as the CR's Namespace, which `--envtest` needs to exist. Simulate only applies them: `helm` and `wait` are validation errors.
+- `prepare:` lists manifests to apply before the object, after the Blueprint's own `prepare:`, such as its Namespace, which `--envtest` needs to exist. Simulate only applies them: `helm` and `wait` are validation errors.
 - `--dev-server` starts a mock HTTP server for testing `reconcile.external` calls.
 
 Because simulate runs the same pass as the cluster, a passing simulation exercises the real code path, not a copy of it.
@@ -45,7 +45,7 @@ Because simulate runs the same pass as the cluster, a passing simulation exercis
 inrun e2e
 ```
 
-Creates a kind cluster, installs Inrun with its Helm chart, applies the CRD and CR, and runs an `e2e.yaml`, written as a jig: `steps` of your own before the CR, and `checks` that run after it is applied or deleted and assert on resources (`count`, `ready`), `kubectl` reads (`field` with `equals`, `jq`, …) or commands (`exitCode`, and `contains`, `regex`, `equals`… on the output).
+Creates a kind cluster, installs Inrun with its Helm chart, applies the CRD (when the kind has one) and the object, and runs an `e2e.yaml`, written as a jig: `steps` of your own before the object, and `checks` that run after it is applied or deleted and assert on resources (`count`, `ready`), `kubectl` reads (`field` with `equals`, `jq`, …) or commands (`exitCode`, and `contains`, `regex`, `equals`… on the output).
 
 ```yaml
 apiVersion: inrun.dev/v1
@@ -99,5 +99,5 @@ A step can also make the calls a Blueprint's `external:` makes (HTTP, Prometheus
 | --- | --- |
 | `inrun validate` | a Blueprint, Stack, Module, E2E or Simulate file; `--full` prints the RBAC it needs |
 | `inrun serve play` | an intent through the gateway's stages, printing the CR it becomes |
-| `inrun gate` | a CR against the CRD's admission rules |
+| `inrun gate` | an object against its entry's admission rules, custom or built-in |
 | `inrun template` | the fully expanded Blueprint the runtime would run |

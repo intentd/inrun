@@ -2,6 +2,7 @@ package types
 
 import (
 	"fmt"
+	"github.com/intentd/tools/condition"
 	"strings"
 	"time"
 
@@ -136,7 +137,7 @@ func (c *CRDEntry) ShouldEnrich(target string) bool {
 // conditions pass for the given data map and evaluator. Unconditional entries
 // (no when: or or:) always pass. Called from ReadChildren to pre-filter
 // crd.Enrich before dispatching to individual enricher functions.
-func (c *CRDEntry) ActiveEnrichTargets(data map[string]interface{}, eval TemplateEvaluator) []EnrichTarget {
+func (c *CRDEntry) ActiveEnrichTargets(data map[string]interface{}, eval condition.Evaluator) []EnrichTarget {
 	if c.EnrichAll {
 		return c.Enrich
 	}
@@ -170,7 +171,7 @@ func (c *CRDEntry) UnconditionalEnrichTargets() []EnrichTarget {
 // conditions pass for the given data. Called in phase 2 of ReadChildren after
 // children data is available — gates like {{ allReplicasReady .children.deployment }}
 // can only be evaluated once the deployment has been read.
-func (c *CRDEntry) ConditionalActiveEnrichTargets(data map[string]interface{}, eval TemplateEvaluator) []EnrichTarget {
+func (c *CRDEntry) ConditionalActiveEnrichTargets(data map[string]interface{}, eval condition.Evaluator) []EnrichTarget {
 	result := make([]EnrichTarget, 0)
 	for _, t := range c.Enrich {
 		if len(t.When) == 0 && len(t.Or) == 0 {

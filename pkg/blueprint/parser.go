@@ -9,12 +9,6 @@ import (
 	"github.com/intentd/inrun/pkg/types"
 )
 
-// -----------------------------------------------------------------------------
-//
-//	YAML Builder
-//
-// -----------------------------------------------------------------------------
-
 // BuildRuntimeBlueprint composes the runtime Blueprint for Inrun from merged configuration sources.
 //
 // This function is the central entry point for transforming the declarative Blueprint

@@ -104,9 +104,8 @@ func ValidatePaths(baseDir string, spec *types.E2ESpec) []error {
 }
 
 // Validate checks the Inrun e2e test at path, offline: Inrun's own fields
-// first (the name, a crd with a blueprint, what a test without a cluster
-// can't install, the files they name, the imports), then the test mapped to
-// jig (Map), checked by jig. It returns the mapped test, for jig.Plan, and
+// first (the name, what a test without a cluster can't install, the files
+// they name, the imports), then the test mapped to jig (Map), checked by jig. It returns the mapped test, for jig.Plan, and
 // every problem; the test is nil when Inrun's own fields stop the mapping.
 func Validate(path string) (*jig.Declaration, []error) {
 	data, err := readLocal(path)
@@ -121,10 +120,6 @@ func Validate(path string) (*jig.Declaration, []error) {
 	var errs []error
 	if doc.Metadata.Name == "" {
 		errs = append(errs, fmt.Errorf("metadata.name is required"))
-	}
-	noCluster := !doc.Spec.RequiresCluster()
-	if doc.Spec.Blueprint != "" && doc.Spec.CRD == "" && !noCluster {
-		errs = append(errs, fmt.Errorf("spec.crd is required with spec.blueprint"))
 	}
 	aggregator := len(doc.Imports) > 0 && doc.Spec.Blueprint == "" && doc.Spec.Init == nil
 	if !aggregator && len(doc.Spec.Checks) == 0 {

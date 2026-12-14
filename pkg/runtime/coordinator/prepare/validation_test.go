@@ -1,6 +1,7 @@
 package prepare
 
 import (
+	"github.com/intentd/tools/condition"
 	"testing"
 
 	"k8s.io/utils/ptr"
@@ -44,7 +45,7 @@ func TestRunValidation_Equals_Passes(t *testing.T) {
 	obj := validationObj(map[string]interface{}{"env": "production"})
 	cfg := &types.ValidationConfig{
 		Rules: []types.ValidationRule{
-			{Field: "spec.env", Equals: "production", Message: "env must be production"},
+			{Field: "spec.env", Message: "env must be production", Compare: condition.Compare{Equals: "production"}},
 		},
 	}
 	result := runValidation(obj, nil, cfg, "Website")
@@ -57,7 +58,7 @@ func TestRunValidation_Equals_Fails(t *testing.T) {
 	obj := validationObj(map[string]interface{}{"env": "staging"})
 	cfg := &types.ValidationConfig{
 		Rules: []types.ValidationRule{
-			{Field: "spec.env", Equals: "production", Message: "env must be production"},
+			{Field: "spec.env", Message: "env must be production", Compare: condition.Compare{Equals: "production"}},
 		},
 	}
 	result := runValidation(obj, nil, cfg, "Website")
@@ -76,7 +77,7 @@ func TestRunValidation_Exists_FieldPresent_Passes(t *testing.T) {
 	obj := validationObj(map[string]interface{}{"image": "nginx:1.25"})
 	cfg := &types.ValidationConfig{
 		Rules: []types.ValidationRule{
-			{Field: "spec.image", Exists: ptr.To(true), Message: "image is required"},
+			{Field: "spec.image", Message: "image is required", Compare: condition.Compare{Exists: ptr.To(true)}},
 		},
 	}
 	result := runValidation(obj, nil, cfg, "Website")
@@ -89,7 +90,7 @@ func TestRunValidation_Exists_FieldAbsent_Fails(t *testing.T) {
 	obj := validationObj(map[string]interface{}{})
 	cfg := &types.ValidationConfig{
 		Rules: []types.ValidationRule{
-			{Field: "spec.image", Exists: ptr.To(true), Message: "image is required"},
+			{Field: "spec.image", Message: "image is required", Compare: condition.Compare{Exists: ptr.To(true)}},
 		},
 	}
 	result := runValidation(obj, nil, cfg, "Website")
@@ -102,7 +103,7 @@ func TestRunValidation_Prefix_Passes(t *testing.T) {
 	obj := validationObj(map[string]interface{}{"image": "myorg/nginx:1.25"})
 	cfg := &types.ValidationConfig{
 		Rules: []types.ValidationRule{
-			{Field: "spec.image", Prefix: "myorg/", Message: "image must come from myorg"},
+			{Field: "spec.image", Message: "image must come from myorg", Compare: condition.Compare{Prefix: "myorg/"}},
 		},
 	}
 	result := runValidation(obj, nil, cfg, "Website")
@@ -115,7 +116,7 @@ func TestRunValidation_Prefix_Fails(t *testing.T) {
 	obj := validationObj(map[string]interface{}{"image": "public.io/nginx:1.25"})
 	cfg := &types.ValidationConfig{
 		Rules: []types.ValidationRule{
-			{Field: "spec.image", Prefix: "myorg/", Message: "image must come from myorg"},
+			{Field: "spec.image", Message: "image must come from myorg", Compare: condition.Compare{Prefix: "myorg/"}},
 		},
 	}
 	result := runValidation(obj, nil, cfg, "Website")
@@ -128,7 +129,7 @@ func TestRunValidation_Suffix_Passes(t *testing.T) {
 	obj := validationObj(map[string]interface{}{"image": "myorg/nginx:1.25"})
 	cfg := &types.ValidationConfig{
 		Rules: []types.ValidationRule{
-			{Field: "spec.image", Suffix: ":1.25", Message: "must pin to 1.25"},
+			{Field: "spec.image", Message: "must pin to 1.25", Compare: condition.Compare{Suffix: ":1.25"}},
 		},
 	}
 	result := runValidation(obj, nil, cfg, "Website")
@@ -141,7 +142,7 @@ func TestRunValidation_Contains_Passes(t *testing.T) {
 	obj := validationObj(map[string]interface{}{"image": "myorg/nginx:1.25"})
 	cfg := &types.ValidationConfig{
 		Rules: []types.ValidationRule{
-			{Field: "spec.image", Contains: "nginx", Message: "must use nginx"},
+			{Field: "spec.image", Message: "must use nginx", Compare: condition.Compare{Contains: "nginx"}},
 		},
 	}
 	result := runValidation(obj, nil, cfg, "Website")
@@ -154,7 +155,7 @@ func TestRunValidation_Min_AtMinValue_Passes(t *testing.T) {
 	obj := validationObj(map[string]interface{}{"replicas": "3"})
 	cfg := &types.ValidationConfig{
 		Rules: []types.ValidationRule{
-			{Field: "spec.replicas", Min: "3", Message: "replicas must be >= 3"},
+			{Field: "spec.replicas", Message: "replicas must be >= 3", Compare: condition.Compare{Min: "3"}},
 		},
 	}
 	result := runValidation(obj, nil, cfg, "Website")
@@ -167,7 +168,7 @@ func TestRunValidation_Min_BelowMin_Fails(t *testing.T) {
 	obj := validationObj(map[string]interface{}{"replicas": "1"})
 	cfg := &types.ValidationConfig{
 		Rules: []types.ValidationRule{
-			{Field: "spec.replicas", Min: "3", Message: "replicas must be >= 3"},
+			{Field: "spec.replicas", Message: "replicas must be >= 3", Compare: condition.Compare{Min: "3"}},
 		},
 	}
 	result := runValidation(obj, nil, cfg, "Website")
@@ -180,7 +181,7 @@ func TestRunValidation_Max_AtMaxValue_Passes(t *testing.T) {
 	obj := validationObj(map[string]interface{}{"replicas": "10"})
 	cfg := &types.ValidationConfig{
 		Rules: []types.ValidationRule{
-			{Field: "spec.replicas", Max: "10", Message: "replicas must be <= 10"},
+			{Field: "spec.replicas", Message: "replicas must be <= 10", Compare: condition.Compare{Max: "10"}},
 		},
 	}
 	result := runValidation(obj, nil, cfg, "Website")
@@ -193,7 +194,7 @@ func TestRunValidation_Max_AboveMax_Fails(t *testing.T) {
 	obj := validationObj(map[string]interface{}{"replicas": "20"})
 	cfg := &types.ValidationConfig{
 		Rules: []types.ValidationRule{
-			{Field: "spec.replicas", Max: "10", Message: "replicas must be <= 10"},
+			{Field: "spec.replicas", Message: "replicas must be <= 10", Compare: condition.Compare{Max: "10"}},
 		},
 	}
 	result := runValidation(obj, nil, cfg, "Website")
@@ -206,7 +207,7 @@ func TestRunValidation_Min_NonNumericValue_IsSkipped(t *testing.T) {
 	obj := validationObj(map[string]interface{}{"replicas": "not-a-number"})
 	cfg := &types.ValidationConfig{
 		Rules: []types.ValidationRule{
-			{Field: "spec.replicas", Min: "3", Message: "must be >= 3"},
+			{Field: "spec.replicas", Message: "must be >= 3", Compare: condition.Compare{Min: "3"}},
 		},
 	}
 	result := runValidation(obj, nil, cfg, "Website")
@@ -217,8 +218,8 @@ func TestRunValidation_MultipleViolations_AllCollected(t *testing.T) {
 	obj := validationObj(map[string]interface{}{"env": "staging"})
 	cfg := &types.ValidationConfig{
 		Rules: []types.ValidationRule{
-			{Field: "spec.env", Equals: "production", Message: "env must be production"},
-			{Field: "spec.image", Exists: ptr.To(true), Message: "image required"},
+			{Field: "spec.env", Message: "env must be production", Compare: condition.Compare{Equals: "production"}},
+			{Field: "spec.image", Message: "image required", Compare: condition.Compare{Exists: ptr.To(true)}},
 		},
 	}
 	result := runValidation(obj, nil, cfg, "Website")
@@ -234,7 +235,7 @@ func TestValidationResult_Error_NilWhenPassed(t *testing.T) {
 	obj := validationObj(map[string]interface{}{"env": "production"})
 	cfg := &types.ValidationConfig{
 		Rules: []types.ValidationRule{
-			{Field: "spec.env", Equals: "production"},
+			{Field: "spec.env", Compare: condition.Compare{Equals: "production"}},
 		},
 	}
 	result := runValidation(obj, nil, cfg, "Website")
@@ -247,7 +248,7 @@ func TestValidationResult_Error_MessageIncludesViolation(t *testing.T) {
 	obj := validationObj(map[string]interface{}{"env": "staging"})
 	cfg := &types.ValidationConfig{
 		Rules: []types.ValidationRule{
-			{Field: "spec.env", Equals: "production", Message: "must be production"},
+			{Field: "spec.env", Message: "must be production", Compare: condition.Compare{Equals: "production"}},
 		},
 	}
 	result := runValidation(obj, nil, cfg, "Website")
@@ -264,7 +265,7 @@ func TestValidationResult_ViolationSummary_EmptyWhenPassed(t *testing.T) {
 	obj := validationObj(map[string]interface{}{"env": "production"})
 	cfg := &types.ValidationConfig{
 		Rules: []types.ValidationRule{
-			{Field: "spec.env", Equals: "production"},
+			{Field: "spec.env", Compare: condition.Compare{Equals: "production"}},
 		},
 	}
 	result := runValidation(obj, nil, cfg, "Website")
@@ -277,7 +278,7 @@ func TestValidationResult_ViolationSummary_NonEmpty(t *testing.T) {
 	obj := validationObj(map[string]interface{}{})
 	cfg := &types.ValidationConfig{
 		Rules: []types.ValidationRule{
-			{Field: "spec.image", Exists: ptr.To(true), Message: "image required"},
+			{Field: "spec.image", Message: "image required", Compare: condition.Compare{Exists: ptr.To(true)}},
 		},
 	}
 	result := runValidation(obj, nil, cfg, "Website")

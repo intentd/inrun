@@ -14,7 +14,7 @@ import (
 func (c *checker) validatePortProtocols() error {
 	for crdName, crd := range c.Blueprint.EnabledCRDs() {
 		for _, entry := range crd.CollectPortProtocolEntries() {
-			if isTemplate(entry.Protocol) {
+			if isExpression(entry.Protocol) {
 				if err := validateTemplate("protocol", crdName, entry.ResourceName, "protocol", entry.Protocol, buildFuncMapForValidation(c.Blueprint.Functions)); err != nil {
 					return err
 				}

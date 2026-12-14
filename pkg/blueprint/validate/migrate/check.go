@@ -22,7 +22,7 @@ var (
 	buildFuncMapForValidation = check.FuncMap
 	checkReserved             = check.CheckReserved
 	failureMark               = check.FailureMark
-	isTemplate                = check.IsTemplate
+	isExpression              = check.IsExpression
 	readCRDSchema             = kube.ReadSchemaFromCRDFile
 	compareSchemas            = kube.CompareSchemas
 	validateTemplate          = check.Template

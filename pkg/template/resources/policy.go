@@ -2,6 +2,7 @@ package resources
 
 import (
 	"fmt"
+	"github.com/intentd/tools/structured"
 	"strconv"
 
 	"github.com/intentd/inrun/domain"
@@ -132,7 +133,7 @@ func ResolveResourceQuota(r *template.Resolver, src types.ResourceQuotaTemplateS
 	}
 
 	for i, v := range src.ToNamespaces {
-		if !types.IsTemplate(v) {
+		if !structured.IsExpression(v) {
 			if v != "" {
 				resolved.ToNamespaces = append(resolved.ToNamespaces, v)
 			}
@@ -211,7 +212,7 @@ func ResolveLimitRange(r *template.Resolver, src types.LimitRangeTemplateSource)
 	}
 
 	for i, v := range src.ToNamespaces {
-		if !types.IsTemplate(v) {
+		if !structured.IsExpression(v) {
 			if v != "" {
 				resolved.ToNamespaces = append(resolved.ToNamespaces, v)
 			}

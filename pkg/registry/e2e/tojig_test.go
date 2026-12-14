@@ -326,3 +326,67 @@ func TestAdmissionProbe_EmptySpecWithoutAnAdmittedCR(t *testing.T) {
 		t.Fatalf("probe = %v, want %v", got, want)
 	}
 }
+
+// A built-in kind's webhook sees only its scope: the probe carries the
+// scope's labels, in the CR's namespace when the scope admits it.
+func TestAdmissionProbe_BuiltInInScope(t *testing.T) {
+	dir := t.TempDir()
+	cr := write(t, dir, "cr.yaml", `apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: payments
+  namespace: team-a
+data:
+  image: nginx:1.25
+`)
+	cm := blueprint.AdmittedKind{APIVersion: "v1", Kind: "ConfigMap", Namespaced: true, Scope: &blueprint.AdmissionScope{
+		Labels:  map[string]string{"acme.dev/app": "true"},
+		Allowed: []string{"team-b", "team-a"},
+	}}
+	r := &Runner{crFiles: []string{cr}, admittedKinds: map[string]blueprint.AdmittedKind{"/ConfigMap": cm}}
+	got, err := r.admissionProbe()
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := map[string]interface{}{
+		"apiVersion": "v1",
+		"kind":       "ConfigMap",
+		"metadata": map[string]interface{}{
+			"name":        "inrun-admission-probe",
+			"namespace":   "team-a",
+			"labels":      map[string]interface{}{"acme.dev/app": "true"},
+			"annotations": map[string]interface{}{inrunmeta.AnnotationAdmissionProbe: "true"},
+		},
+	}
+	if !reflect.DeepEqual(got, want) {
+		t.Fatalf("probe = %v, want %v", got, want)
+	}
+}
+
+// Without a CR in scope, a built-in kind's probe goes to the first allowed
+// namespace, else default, and has no spec.
+func TestAdmissionProbe_BuiltInNamespace(t *testing.T) {
+	dir := t.TempDir()
+	cr := write(t, dir, "cr.yaml", "apiVersion: v1\nkind: Namespace\nmetadata:\n  name: placeholder\n")
+	for _, tc := range []struct {
+		scope blueprint.AdmissionScope
+		want  string
+	}{
+		{blueprint.AdmissionScope{Allowed: []string{"team-a"}}, "team-a"},
+		{blueprint.AdmissionScope{Restricted: []string{"kube-system"}}, "default"},
+	} {
+		cm := blueprint.AdmittedKind{APIVersion: "v1", Kind: "ConfigMap", Namespaced: true, Scope: &tc.scope}
+		r := &Runner{crFiles: []string{cr}, admittedKinds: map[string]blueprint.AdmittedKind{"/ConfigMap": cm}}
+		got, err := r.admissionProbe()
+		if err != nil {
+			t.Fatal(err)
+		}
+		meta := got["metadata"].(map[string]interface{})
+		if meta["namespace"] != tc.want {
+			t.Errorf("scope %+v: namespace = %v, want %s", tc.scope, meta["namespace"], tc.want)
+		}
+		if _, ok := got["spec"]; ok {
+			t.Errorf("scope %+v: probe has a spec: %v", tc.scope, got)
+		}
+	}
+}

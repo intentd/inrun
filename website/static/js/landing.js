@@ -20,12 +20,8 @@ const S = { os: 'mac', mt: 'brew' };
 
 function qsContent(os, mt) {
 
-  if (mt === 'helm') return `<pre><span class="c"># Add the Inrun Helm repo</span>
-<span class="pr">$ </span><span class="kw">helm repo add</span> <span class="s">inrun https://intentd.github.io/inrun</span>
-<span class="pr">$ </span><span class="kw">helm repo update</span>
-
-<span class="c"># Runtime, gateway and console in your cluster</span>
-<span class="pr">$ </span><span class="kw">helm upgrade --install</span> <span class="s">inrun inrun/inrun \\
+  if (mt === 'helm') return `<pre><span class="c"># Runtime, gateway and console in your cluster</span>
+<span class="pr">$ </span><span class="kw">helm upgrade --install</span> <span class="s">inrun oci://ghcr.io/intentd/charts/inrun \\
     --namespace inrun-system \\
     --create-namespace</span>
 
@@ -40,7 +36,7 @@ function qsContent(os, mt) {
 
   return `<pre>${install}
 
-<span class="c"># Scaffold a Blueprint, a CRD and a CR</span>
+<span class="c"># Scaffold a ConfigMap app: a Blueprint and a ConfigMap that owns a Deployment</span>
 <span class="pr">$ </span><span class="kw">inrun init</span> <span class="s">my-app</span> && cd my-app
 
 <span class="c"># Check it with no cluster</span>
