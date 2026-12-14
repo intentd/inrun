@@ -66,6 +66,20 @@ cosign verify-blob checksums.txt \
 sha256sum -c checksums.txt --ignore-missing
 ```
 
+The chart and the runtime, gateway and console images are signed the same way, by digest, from the workflow that pushed them. For a release `vX.Y.Z`:
+
+```bash
+cosign verify ghcr.io/intentd/charts/inrun:X.Y.Z \
+  --certificate-identity https://github.com/intentd/inrun/.github/workflows/release-helm.yml@refs/tags/vX.Y.Z \
+  --certificate-oidc-issuer https://token.actions.githubusercontent.com
+
+cosign verify ghcr.io/intentd/inrun:X.Y.Z \
+  --certificate-identity https://github.com/intentd/inrun/.github/workflows/build-push-images.yml@refs/tags/vX.Y.Z \
+  --certificate-oidc-issuer https://token.actions.githubusercontent.com
+```
+
+`inrun-gateway` and `inrun-console` verify like `inrun`.
+
 ## From source
 
 With Go 1.26 or later:
@@ -80,4 +94,11 @@ go build -o ~/.inrun/bin/inrun ./cmd/inrun
 
 ## In a cluster
 
-The Helm chart installs the runtime, the gateway and the console. The CLI is enough to try everything in [Learning Inrun](02-learning-inrun.md); the chart is for running Inrun as a service. See the [Helm repository](https://intentd.github.io/inrun/).
+The Helm chart installs the runtime, the gateway and the console. The CLI is enough to try everything in [Learning Inrun](02-learning-inrun.md); the chart is for running Inrun as a service. It is published as an OCI artifact next to the images:
+
+```bash
+helm upgrade --install inrun oci://ghcr.io/intentd/charts/inrun \
+  --namespace inrun-system --create-namespace
+```
+
+The chart's [README](https://github.com/intentd/inrun/tree/main/charts/inrun) covers its values and topologies.

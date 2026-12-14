@@ -20,12 +20,8 @@ const S = { os: 'mac', mt: 'brew' };
 
 function qsContent(os, mt) {
 
-  if (mt === 'helm') return `<pre><span class="c"># Add the Inrun Helm repo</span>
-<span class="pr">$ </span><span class="kw">helm repo add</span> <span class="s">inrun https://intentd.github.io/inrun</span>
-<span class="pr">$ </span><span class="kw">helm repo update</span>
-
-<span class="c"># Runtime, gateway and console in your cluster</span>
-<span class="pr">$ </span><span class="kw">helm upgrade --install</span> <span class="s">inrun inrun/inrun \\
+  if (mt === 'helm') return `<pre><span class="c"># Runtime, gateway and console in your cluster</span>
+<span class="pr">$ </span><span class="kw">helm upgrade --install</span> <span class="s">inrun oci://ghcr.io/intentd/charts/inrun \\
     --namespace inrun-system \\
     --create-namespace</span>
 

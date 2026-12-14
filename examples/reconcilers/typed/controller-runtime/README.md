@@ -75,7 +75,7 @@ Set the same image under `runtime.image` in `test/values.yaml`, then install
 Inrun with it:
 
 ```bash
-helm upgrade --install inrun inrun/inrun -f test/values.yaml \
+helm upgrade --install inrun oci://ghcr.io/intentd/charts/inrun -f test/values.yaml \
   --namespace inrun-system --wait
 ```
 

@@ -62,6 +62,10 @@ jobs:
     name: Build and Push Image
     needs: [prepare, scan]
     uses: ./.github/workflows/build-push-images.yml
+    permissions:
+      contents: read
+      packages: write
+      id-token: write   # keyless signing of the images
     secrets: inherit
     with:
       image_tag: ${{ needs.prepare.outputs.image_tag }}
@@ -71,6 +75,10 @@ jobs:
     uses: ./.github/workflows/release-helm.yml
     needs: [prepare, build, image]
     if: ${{ !contains(github.ref_name, '-') }}
+    permissions:
+      contents: read
+      packages: write
+      id-token: write   # keyless signing of the chart
     secrets: inherit
     with:
       image_tag: ${{ needs.prepare.outputs.image_tag }}

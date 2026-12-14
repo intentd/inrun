@@ -94,11 +94,7 @@ ClusterRole with only the permissions the Blueprint needs, its binding, and the
 ### 5. Install the chart
 
 ```bash
-helm repo add inrun https://intentd.github.io/inrun
-```
-
-```bash
-helm upgrade --install inrun inrun/inrun \
+helm upgrade --install inrun oci://ghcr.io/intentd/charts/inrun \
   --namespace inrun-system \
   --set gateway.enabled=true
 ```

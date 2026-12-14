@@ -37,16 +37,11 @@ on:
         required: false
         type: string
         default: 'inrun-console'
-      helm_repo_url:
-        description: 'Helm repository URL'
-        required: false
-        type: string
-        default: 'https://intentd.github.io/inrun'
       helm_chart:
-        description: 'Helm chart reference (repo/chart)'
+        description: 'Helm chart reference (the OCI chart)'
         required: false
         type: string
-        default: ${{ github.repository }}
+        default: oci://ghcr.io/${{ github.repository_owner }}/charts/inrun
       brew_tap:
         description: 'Homebrew tap (owner/tap)'
         required: false
@@ -140,8 +135,7 @@ jobs:
           #### Helm
 
           \`\`\`bash
-          helm repo add ${{ inputs.inrun }} ${{ inputs.helm_repo_url }}
-          helm upgrade --install ${{ inputs.inrun }} ${{ inputs.helm_chart }} -n ${{ inputs.inrun }}-system --create-namespace
+          helm upgrade --install ${{ inputs.inrun }} ${{ inputs.helm_chart }} --version ${IMAGE_TAG} -n ${{ inputs.inrun }}-system --create-namespace
           \`\`\`
 
           #### Examples

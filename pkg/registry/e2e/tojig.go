@@ -259,7 +259,7 @@ func (r *Runner) inrunStep() (jig.Step, error) {
 		CreateNamespace: true,
 	}
 	if h.Chart == "" {
-		h.Repo, h.Chart = inruncluster.InrunChartRepo, inruncluster.InrunChartName
+		h.Chart = inruncluster.InrunChart
 	}
 	if !r.noRuntime {
 		h.Wait = append(h.Wait, jig.Wait{Kind: "Deployment", Name: inruncluster.InrunRuntime, Namespace: inruncluster.InrunNamespace, Ready: true})
