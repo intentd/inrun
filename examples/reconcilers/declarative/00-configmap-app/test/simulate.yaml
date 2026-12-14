@@ -1,0 +1,25 @@
+# yaml-language-server: $schema=https://inrun.dev/schema/v1/simulate.json
+apiVersion: inrun.dev/v1
+kind: Simulate
+metadata:
+  name: configmap-app-sim
+  description: >
+    The payments ConfigMap in team-a owns a Deployment named after it, with the
+    image and replicas from its data. The setup creates team-a, in memory and
+    on envtest.
+
+spec:
+  blueprint: ../blueprint.yaml
+  cr: ../manifests/cr.yaml
+  prepare:
+    - ../manifests/setup.yaml
+
+  expect:
+    steady: true
+    noErrors: true
+    ops:
+      - cycle: 1
+        verb: apply
+        resource: deployments
+        name: payments
+        namespace: team-a

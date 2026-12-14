@@ -122,15 +122,15 @@ func (c *Blueprint) registerCustomResourceScheme(scheme *runtime.Scheme) (*runti
 func (c *Blueprint) registerDynamicScheme(scheme *runtime.Scheme) (*runtime.Scheme, error) {
 	for _, crd := range c.enabledCRDs {
 		if crd.IsDynamic() && crd.APITypes.Location == "" && !crd.IsBuiltInType() {
+			gvk := schema.GroupVersionKind{Group: crd.APITypes.Group, Version: crd.APITypes.Version, Kind: crd.APITypes.Kind}
+			// A kind the scheme already has a type for keeps it: registering
+			// Unstructured over it panics.
+			if scheme.Recognizes(gvk) {
+				continue
+			}
+
 			// Register Object
-			scheme.AddKnownTypeWithName(
-				schema.GroupVersionKind{
-					Group:   crd.APITypes.Group,
-					Version: crd.APITypes.Version,
-					Kind:    crd.APITypes.Kind,
-				},
-				&unstructured.Unstructured{},
-			)
+			scheme.AddKnownTypeWithName(gvk, &unstructured.Unstructured{})
 
 			// Register List
 			scheme.AddKnownTypeWithName(

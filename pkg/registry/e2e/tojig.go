@@ -13,6 +13,7 @@ import (
 
 	"gopkg.in/yaml.v3"
 
+	"github.com/intentd/inrun/pkg/blueprint"
 	"github.com/intentd/inrun/pkg/tools/inruncluster"
 	"github.com/intentd/inrun/pkg/types"
 	"github.com/intentd/inrun/pkg/util/inrunmeta"
@@ -442,7 +443,8 @@ done
 // the CR is a placeholder, it is an admitted kind with an empty spec, which
 // a mutating webhook answers before the CRD's schema is checked; a
 // validating one only after, so a required field fails the step with the
-// schema's error.
+// schema's error. A built-in kind's webhook sees only its scope, so its
+// probe carries the scope's labels, in a namespace probeNamespace picks.
 func (r *Runner) admissionProbe() (map[string]interface{}, error) {
 	doc, err := r.admittedCR()
 	if err != nil {
@@ -458,14 +460,33 @@ func (r *Runner) admissionProbe() (map[string]interface{}, error) {
 		}
 		slices.Sort(keys)
 		k := r.admittedKinds[keys[0]]
-		doc = map[string]interface{}{"apiVersion": k.APIVersion, "kind": k.Kind, "spec": map[string]interface{}{}}
+		doc = map[string]interface{}{"apiVersion": k.APIVersion, "kind": k.Kind}
+		if k.Scope == nil {
+			doc["spec"] = map[string]interface{}{}
+		}
 	}
-	group, _, _ := strings.Cut(doc["apiVersion"].(string), "/")
+	group := ""
+	if g, _, ok := strings.Cut(doc["apiVersion"].(string), "/"); ok {
+		group = g
+	}
+	kind := r.admittedKinds[group+"/"+doc["kind"].(string)]
 	meta := map[string]interface{}{
 		"name":        "inrun-admission-probe",
 		"annotations": map[string]interface{}{inrunmeta.AnnotationAdmissionProbe: "true"},
 	}
-	if r.admittedKinds[group+"/"+doc["kind"].(string)].Namespaced {
+	switch {
+	case kind.Scope != nil:
+		if len(kind.Scope.Labels) > 0 {
+			labels := map[string]interface{}{}
+			for k, v := range kind.Scope.Labels {
+				labels[k] = v
+			}
+			meta["labels"] = labels
+		}
+		if kind.Namespaced {
+			meta["namespace"] = probeNamespace(kind.Scope, doc)
+		}
+	case kind.Namespaced:
 		meta["namespace"] = inruncluster.InrunNamespace
 	}
 	probe := map[string]interface{}{"apiVersion": doc["apiVersion"], "kind": doc["kind"], "metadata": meta}
@@ -473,6 +494,26 @@ func (r *Runner) admissionProbe() (map[string]interface{}, error) {
 		probe["spec"] = spec
 	}
 	return probe, nil
+}
+
+// probeNamespace is where a built-in kind's probe goes: a namespace its
+// webhook sees, which exists by the time the probe runs. The CR's namespace
+// when the scope admits it, else the first allowed one, else default.
+func probeNamespace(scope *blueprint.AdmissionScope, doc map[string]interface{}) string {
+	inScope := func(ns string) bool {
+		if ns == "" || ns == inruncluster.InrunNamespace || slices.Contains(scope.Restricted, ns) {
+			return false
+		}
+		return len(scope.Allowed) == 0 || slices.Contains(scope.Allowed, ns)
+	}
+	meta, _ := doc["metadata"].(map[string]interface{})
+	if ns, _ := meta["namespace"].(string); inScope(ns) {
+		return ns
+	}
+	if len(scope.Allowed) > 0 {
+		return scope.Allowed[0]
+	}
+	return "default"
 }
 
 // admittedCR is the first document in the CR files with an admitted kind;

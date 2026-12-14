@@ -31,8 +31,10 @@ import (
 	"github.com/intentd/inrun/pkg/gateway/app"
 	"github.com/intentd/inrun/pkg/merger"
 	"github.com/intentd/inrun/pkg/template"
+	"github.com/intentd/inrun/pkg/tools/inruncluster"
 	"github.com/intentd/inrun/pkg/types"
 	"github.com/spf13/cobra"
+	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
 )
 
 var gateRunCmd = &cobra.Command{
@@ -161,6 +163,14 @@ func gateEvalCRD(bp *blueprint.Blueprint, crd *types.CRDEntry, obj map[string]in
 
 	if !crd.HasValidationRules() && !crd.HasMutationRules() {
 		fmt.Printf("  %s no admission rules declared\n\n", cmdutil.Dim("note:"))
+		return false
+	}
+
+	// A built-in kind's webhooks see only the objects in its scope: the API
+	// server never sends the others, so no rule applies to them.
+	u := unstructured.Unstructured{Object: obj}
+	if ok, why := bp.AdmissionScope(crd).Admits(u.GetLabels(), u.GetNamespace(), inruncluster.InrunNamespace); !ok {
+		fmt.Printf("  %s out of scope (%s): the webhook never sees it\n\n", cmdutil.Dim("note:"), why)
 		return false
 	}
 

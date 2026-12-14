@@ -1,0 +1,35 @@
+# yaml-language-server: $schema=https://inrun.dev/schema/v1/e2e.json
+apiVersion: inrun.dev/v1
+kind: E2E
+metadata:
+  name: configmap-app-e2e
+  description: >
+    A labelled ConfigMap in team-a owns a Deployment, which goes when the
+    ConfigMap does.
+
+spec:
+  blueprint: ../blueprint.yaml
+  cr: ../manifests/cr.yaml
+
+  steps:
+    - name: install
+      apply:
+        - ../manifests/setup.yaml
+
+  checks:
+    - name: Deployment created
+      after: cr-applied
+      timeout: 60s
+      resources:
+        - kind: Deployment
+          name: payments
+          namespace: team-a
+
+    - name: Deployment removed with the ConfigMap
+      after: cr-deleted
+      timeout: 30s
+      resources:
+        - kind: Deployment
+          name: payments
+          namespace: team-a
+          count: 0

@@ -1,0 +1,10 @@
+# An app without an image: admission refuses it.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: broken
+  namespace: team-a
+  labels:
+    acme.dev/app: "true"
+data:
+  replicas: "1"

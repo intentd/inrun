@@ -185,7 +185,7 @@ func listPacks() error {
 		fmt.Printf("  %-25s → %s\n", p.Name, p.Description)
 	}
 
-	fmt.Printf("\nNo pack — canonical hello-website operator:\n")
+	fmt.Printf("\nNo pack — canonical configmap-app operator:\n")
 	fmt.Printf("  inrun init              # init in current directory\n")
 	fmt.Printf("  inrun init my-operator  # init in new folder\n\n")
 	fmt.Printf("With a pack:\n")

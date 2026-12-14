@@ -36,17 +36,19 @@ func extractEmbeddedPack(root, pack string) error {
 	)
 }
 
-// extractCanonical extracts the canonical hello-website operator files into
-// the project's standard directory layout.
+// extractCanonical extracts the canonical configmap-app operator files into
+// the project's standard directory layout: a ConfigMap that owns a
+// Deployment, no CRD.
 func extractCanonical(root string) error {
 	return toolsscaffold.ExtractCanonical(
 		root,
 		examples.FS,
-		"reconcilers/declarative/01-hello-website",
+		"reconcilers/declarative/00-configmap-app",
 		[]toolsscaffold.CanonicalFile{
 			{Source: "blueprint.yaml", Destination: "blueprint.yaml"},
-			{Source: "manifests/crd.yaml", Destination: "manifests/crd.yaml"},
+			{Source: "manifests/setup.yaml", Destination: "manifests/setup.yaml"},
 			{Source: "manifests/cr.yaml", Destination: "manifests/cr.yaml"},
+			{Source: "manifests/no-image.yaml", Destination: "manifests/no-image.yaml"},
 			{Source: "test/simulate.yaml", Destination: "test/simulate.yaml"},
 			{Source: "test/e2e.yaml", Destination: "test/e2e.yaml"},
 		},

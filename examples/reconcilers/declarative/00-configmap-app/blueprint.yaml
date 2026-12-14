@@ -1,0 +1,58 @@
+# yaml-language-server: $schema=https://inrun.dev/schema/v1/blueprint.json
+apiVersion: inrun.dev/v1
+kind: Blueprint
+metadata:
+  name: configmap-app
+  author: intentd
+  version: 0.1.0
+  tags:
+    - configmap
+    - built-in
+  description: >
+    A ConfigMap is an app: one labelled acme.dev/app=true in team-a owns a
+    Deployment built from its data, and one without data.image is refused at
+    admission. No CRD; every other ConfigMap is left alone.
+
+gateway:
+  enabled: true
+
+security:
+  webhooks:
+    admission:
+      enabled: true
+
+spec:
+  crds:
+    app:
+      # A built-in kind: the kind is enough, Inrun knows its group and version.
+      apiTypes:
+        kind: ConfigMap
+      # Which ConfigMaps are apps. Only these are reconciled and admitted.
+      labelSelector:
+        acme.dev/app: "true"
+      crFiles:
+        - ./manifests/cr.yaml
+      prepare:
+        apply:
+          - ./manifests/setup.yaml
+
+      # Checked before the ConfigMap is stored: kubectl apply fails without it.
+      admission:
+        validation:
+          rules:
+            - field: data.image
+              exists: true
+              action: deny
+              message: "an app needs data.image"
+
+      operatorBox:
+        reconcile:
+          onCreate:
+            deployments:
+              - name: "{{ .metadata.name }}"
+                image: "{{ .data.image }}"
+                replicas: "{{ default .data.replicas 1 }}"
+                reconcile: true
+        runtime:
+          allowedNamespaces:
+            - team-a

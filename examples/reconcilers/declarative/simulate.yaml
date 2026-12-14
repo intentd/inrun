@@ -7,6 +7,7 @@ metadata:
     Suite for the declarative pack — runs simulate for every example.
 
 imports:
+  - ./00-configmap-app/test/simulate.yaml
   - ./01-hello-website/test/simulate.yaml
   - ./02-with-serviceaccount/test/simulate.yaml
   - ./03-secret-copy/test/simulate.yaml

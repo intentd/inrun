@@ -66,3 +66,12 @@ func TestProbe_OnlyADryRunWithTheAnnotation(t *testing.T) {
 		assert.Zero(t, rec.Body.Len(), name)
 	}
 }
+
+// A DELETE carries the object as the old one: a probe of it is answered too.
+func TestProbe_DeleteAnsweredFromTheOldObject(t *testing.T) {
+	rv := probeReview(t, true, map[string]string{inrunmeta.AnnotationAdmissionProbe: "true"})
+	rv.Request.Operation = "DELETE"
+	rv.Request.OldObject, rv.Request.Object = rv.Request.Object, nil
+	rec := httptest.NewRecorder()
+	assert.True(t, answerProbe(rec, rv))
+}
