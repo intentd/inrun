@@ -3,7 +3,7 @@ module github.com/intentd/inrun
 go 1.27.5
 
 require (
-	github.com/go-jose/go-jose/v4 v4.1.4
+	github.com/go-jose/go-jose/v4 v4.1.6
 	github.com/go-logr/zerologr v1.2.3
 	github.com/go-playground/validator/v10 v10.30.2
 	github.com/intentd/jig v0.2.0
