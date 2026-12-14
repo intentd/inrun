@@ -1,4 +1,4 @@
-.PHONY: build inrun-console clean test test-unit test-console test-race test-integration test-all test-coverage test-coverage-text vet vuln vuln-inrun vuln-console vuln-runtime vuln-gateway certs docs docs-sync docs-build docs-serve hugo-install generate-functions generate-e2e-example generate-resource-docs generate-schema test-fixture-reconciler inrun-gateway-linux docker-gateway gateway-reload runtime-reload console-reload reload docker-devserver release-devserver devserver-reload
+.PHONY: build inrun-console clean test test-unit test-console test-race test-integration test-all test-coverage test-coverage-text vet vuln vuln-inrun vuln-console vuln-runtime vuln-gateway vuln-images certs docs docs-sync docs-build docs-serve hugo-install generate-functions generate-e2e-example generate-resource-docs generate-schema test-fixture-reconciler inrun-gateway-linux docker-gateway gateway-reload runtime-reload console-reload reload docker-devserver release-devserver devserver-reload
 
 # ── Configuration ────────────────────────────────────────────────────────────
 INRUN_DIR := .
@@ -468,7 +468,10 @@ vet:
 #     container-runtime feature nothing in this codebase calls. containerd is
 #     a transitive dependency of Helm's OCI-artifact getter package, pulled
 #     in for unrelated image/content/compression handling.
-vuln: vuln-inrun vuln-console vuln-runtime vuln-gateway
+GOVULNCHECK ?= go run golang.org/x/vuln/cmd/govulncheck@v1.11.0
+TRIVY ?= trivy
+
+vuln: vuln-inrun vuln-console vuln-runtime vuln-gateway vuln-images
 
 # Scans the whole module under Go's default build config — which is actually
 # cmd/cli/run_dev.go's dev-CLI build (no tags set), not either production
@@ -476,12 +479,12 @@ vuln: vuln-inrun vuln-console vuln-runtime vuln-gateway
 # matters (a compromised dev machine, supply-chain risk in what contributors
 # run locally) even though it never ships.
 vuln-inrun:
-	go run golang.org/x/vuln/cmd/govulncheck@v1.6.0 ./...
+	$(GOVULNCHECK) ./...
 
 # Console is a separate Go module — its own go.mod, own dependency
 # tree — so it needs its own govulncheck invocation from its directory.
 vuln-console:
-	cd $(CONSOLE_DIR) && go run golang.org/x/vuln/cmd/govulncheck@v1.6.0 ./...
+	cd $(CONSOLE_DIR) && $(GOVULNCHECK) ./...
 
 # These two scope govulncheck to exactly what's reachable in the two
 # binaries that actually run in a cluster — same -tags used to build them
@@ -490,10 +493,21 @@ vuln-console:
 # binary is actually affected; a finding only in vuln-inrun means it's
 # confined to dev tooling.
 vuln-runtime:
-	go run golang.org/x/vuln/cmd/govulncheck@v1.6.0 -tags runtime ./cmd/inrun/...
+	$(GOVULNCHECK) -tags runtime ./cmd/inrun/...
 
 vuln-gateway:
-	go run golang.org/x/vuln/cmd/govulncheck@v1.6.0 -tags gateway ./cmd/inrun/...
+	$(GOVULNCHECK) -tags gateway ./cmd/inrun/...
+
+# The three images as they ship: govulncheck sees only the Go code reachable
+# from source, not the base image, its OS packages or the Go toolchain the
+# binaries were built with. Fails on a CRITICAL or HIGH finding that has a fix;
+# accepted findings go in .trivyignore.yaml, each with an expiry.
+vuln-images: docker docker-gateway docker-console
+	@for image in $(INRUN_IMAGE) $(INRUN_GATEWAY_IMAGE) $(INRUN_CONSOLE_IMAGE); do \
+		echo "Scanning $$image"; \
+		$(TRIVY) image --quiet --scanners vuln --severity CRITICAL,HIGH --ignore-unfixed \
+			--ignorefile .trivyignore.yaml --exit-code 1 $$image || exit 1; \
+	done
 
 # The console embeds its own copy of the brand SVGs (go:embed can't reach
 # docs/); keep the copies identical to docs/assets.
