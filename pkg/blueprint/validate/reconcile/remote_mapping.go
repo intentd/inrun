@@ -16,7 +16,7 @@ func (c *checker) validateRemoteMapping(name string, crd *types.CRDEntry, remote
 	at := func(field string) string { return fmt.Sprintf("CRD %q: reconcile.remote.%s", name, field) }
 	funcMap := buildFuncMapForValidation(c.Blueprint.Functions)
 	body := func(field, value string) error {
-		if !isTemplate(value) {
+		if !isExpression(value) {
 			return nil
 		}
 		return validateTemplate("reconcile.remote", name, name, field, value, funcMap)
@@ -120,7 +120,7 @@ func (c *checker) checkCall(crd *types.CRDEntry, at func(string) string, field s
 // checkCallConditions checks a call's when/or: each condition compares one way.
 func checkCallConditions(where string, when, or types.Conditions) error {
 	for _, cond := range append(append(types.Conditions{}, when...), or...) {
-		if err := cond.CheckComparison(); err != nil {
+		if err := cond.Check(); err != nil {
 			return fmt.Errorf("%s %s condition on %s %v", failureMark(), where, cond.Field, err)
 		}
 	}

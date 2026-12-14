@@ -37,13 +37,13 @@ func (c *checker) validateCRDEntryLabels() error {
 			return err
 		}
 		for key, value := range lbls {
-			if isTemplate(key) {
+			if isExpression(key) {
 				return fmt.Errorf("%s CRD %q: labels: key %q must be a static label key, not a template", failureMark(), crdName, key)
 			}
 			if errs := isValidLabelKey(key); len(errs) > 0 {
 				return fmt.Errorf("%s CRD %q: labels: key %q is not a valid Kubernetes label key: %s", failureMark(), crdName, key, strings.Join(errs, "; "))
 			}
-			if isTemplate(value) {
+			if isExpression(value) {
 				if err := validateTemplate("labels", crdName, key, "value", value, funcMap); err != nil {
 					return err
 				}
@@ -76,7 +76,7 @@ func (c *checker) validateCRDEntryAnnotations() error {
 			return err
 		}
 		for key, value := range ann {
-			if isTemplate(key) {
+			if isExpression(key) {
 				return fmt.Errorf("%s CRD %q: annotations: key %q must be a static annotation key, not a template",
 					failureMark(), crdName, key,
 				)

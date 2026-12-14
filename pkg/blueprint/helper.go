@@ -6,6 +6,7 @@ import (
 	"github.com/intentd/kel/core"
 	"github.com/intentd/tools/fileio"
 	"github.com/intentd/tools/logger"
+	"github.com/intentd/tools/structured"
 	"github.com/intentd/tools/term"
 )
 
@@ -17,7 +18,7 @@ var (
 	failureMark       = term.FailureMark
 	warningMark       = term.WarningMark
 	parseTimeDuration = core.ParseTimeDuration
-	isTemplate        = types.IsTemplate
+	isExpression      = structured.IsExpression
 	readLocal         = fileio.ReadLocal
 )
 

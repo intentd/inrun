@@ -57,20 +57,20 @@ func validateEmitEventEntry(crdName, name string, entry *types.EmitEventEntry, f
 		return fmt.Errorf("%s crd %q: emit.events[%q]: message must not be empty",
 			failureMark(), crdName, name)
 	}
-	if isTemplate(entry.Message) {
+	if isExpression(entry.Message) {
 		if err := validateTemplate("emit.events", crdName, name, "message", entry.Message, funcMap); err != nil {
 			return err
 		}
 	}
 	for i, c := range entry.When {
-		if isTemplate(c.Field) {
+		if isExpression(c.Field) {
 			if err := validateTemplate("emit.events", crdName, name, fmt.Sprintf("when[%d].field", i), c.Field, funcMap); err != nil {
 				return err
 			}
 		}
 	}
 	for i, c := range entry.Or {
-		if isTemplate(c.Field) {
+		if isExpression(c.Field) {
 			if err := validateTemplate("emit.events", crdName, name, fmt.Sprintf("or[%d].field", i), c.Field, funcMap); err != nil {
 				return err
 			}

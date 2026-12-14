@@ -17,6 +17,8 @@ package module
 import (
 	"bytes"
 	"fmt"
+	"github.com/intentd/tools/condition"
+	"github.com/intentd/tools/structured"
 	"regexp"
 	"strings"
 	"text/template"
@@ -325,8 +327,7 @@ var inputReference = regexp.MustCompile(`\{\{[^}]*\binputs\.`)
 
 // readsInput reports whether c's field or comparison value reads an input.
 func readsInput(c types.Condition) bool {
-	_, val := types.ResolveConditionOp(c)
-	return inputReference.MatchString(c.Field) || inputReference.MatchString(val)
+	return inputReference.MatchString(c.Field) || inputReference.MatchString(c.Operand())
 }
 
 // inputUse records, per condition of one resource, whether it reads an input.
@@ -358,9 +359,8 @@ func inputUses(ht *types.HookTemplates) []inputUse {
 // evaluates.
 func splitConditions(conditions types.Conditions, readsInputs []bool) (static, runtime types.Conditions) {
 	for i, c := range conditions {
-		_, val := types.ResolveConditionOp(c)
 		decided := i < len(readsInputs) && readsInputs[i] &&
-			!types.IsTemplate(c.Field) && !types.IsTemplate(val)
+			!structured.IsExpression(c.Field) && !structured.IsExpression(c.Operand())
 		if decided {
 			static = append(static, c)
 		} else {
@@ -391,32 +391,8 @@ func filterExpandedResources(ht *types.HookTemplates, uses []inputUse) {
 // The field is treated as a literal value (not a dot-notation path to look up),
 // because inputs have already been substituted by renderInputs.
 func evalModuleCondition(cond types.Condition) bool {
-	field := cond.Field
-
-	// exists / notExists shorthands
-	if cond.Exists != nil {
-		return *cond.Exists == (field != "")
-	}
-	if cond.NotExists != nil {
-		return *cond.NotExists == (field == "")
-	}
-
-	// operator or shorthand comparisons
-	op, val := types.ResolveConditionOp(cond)
-	switch op {
-	case types.ConditionEquals:
-		return field == val
-	case types.ConditionNotEquals:
-		return field != val
-	case types.ConditionContains:
-		return strings.Contains(field, val)
-	case types.ConditionPrefix:
-		return strings.HasPrefix(field, val)
-	case types.ConditionSuffix:
-		return strings.HasSuffix(field, val)
-	}
-	// Unknown or empty operator — treat as pass (don't silently drop resources)
-	return true
+	cmp, expected := cond.Resolve()
+	return condition.Apply(cmp.Op, cond.Field, expected, nil, "")
 }
 
 // passesModuleConditions reports whether all conditions pass.

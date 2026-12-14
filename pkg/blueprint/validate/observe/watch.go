@@ -2,6 +2,7 @@ package observe
 
 import (
 	"fmt"
+	"github.com/intentd/tools/condition"
 	"github.com/intentd/tools/kube"
 	"strings"
 	texttemplate "text/template"
@@ -207,7 +208,7 @@ func (c *checker) validatePreReconcileGateTemplates(crdName string, crd types.CR
 			if err := parseGateTemplate(crdName, location, fmt.Sprintf("when[%d].field", i), cond.Field, funcMap); err != nil {
 				return err
 			}
-			if err := parseGateTemplate(crdName, location, fmt.Sprintf("when[%d].equals", i), cond.Equals, funcMap); err != nil {
+			if err := parseGateTemplate(crdName, location, fmt.Sprintf("when[%d].equals", i), condition.Text(cond.Equals), funcMap); err != nil {
 				return err
 			}
 		}
@@ -215,7 +216,7 @@ func (c *checker) validatePreReconcileGateTemplates(crdName string, crd types.CR
 			if err := parseGateTemplate(crdName, location, fmt.Sprintf("or[%d].field", i), cond.Field, funcMap); err != nil {
 				return err
 			}
-			if err := parseGateTemplate(crdName, location, fmt.Sprintf("or[%d].equals", i), cond.Equals, funcMap); err != nil {
+			if err := parseGateTemplate(crdName, location, fmt.Sprintf("or[%d].equals", i), condition.Text(cond.Equals), funcMap); err != nil {
 				return err
 			}
 		}
@@ -229,7 +230,7 @@ func (c *checker) validatePreReconcileGateTemplates(crdName string, crd types.CR
 }
 
 func parseGateTemplate(crdName, location, field, expr string, funcMap texttemplate.FuncMap) error {
-	if expr == "" || !isTemplate(expr) {
+	if expr == "" || !isExpression(expr) {
 		return nil
 	}
 	if _, err := texttemplate.New("").Funcs(funcMap).Parse(expr); err != nil {

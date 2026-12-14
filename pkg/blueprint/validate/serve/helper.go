@@ -7,7 +7,7 @@ var (
 	buildFuncMapForValidation = check.FuncMap
 	failureMark               = check.FailureMark
 	isNestedPath              = check.IsNestedPath
-	isTemplate                = check.IsTemplate
+	isExpression              = check.IsExpression
 	isValidLabelKey           = check.IsValidLabelKey
 	toStringSet               = check.ToStringSet
 	validatePathFormat        = check.PathFormat

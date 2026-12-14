@@ -6,7 +6,7 @@ import "github.com/intentd/inrun/pkg/blueprint/validate/internal/check"
 var (
 	buildFuncMapForValidation       = check.FuncMap
 	failureMark                     = check.FailureMark
-	isTemplate                      = check.IsTemplate
+	isExpression                    = check.IsExpression
 	isValidK8sName                  = check.IsValidK8sName
 	isValidLabelKey                 = check.IsValidLabelKey
 	isValidLabelValue               = check.IsValidLabelValue

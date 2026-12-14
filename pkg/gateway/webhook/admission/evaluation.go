@@ -3,6 +3,7 @@ package admission
 import (
 	"context"
 	"fmt"
+	"github.com/intentd/tools/structured"
 	"maps"
 
 	"github.com/intentd/inrun/pkg/runtimeapi"
@@ -77,7 +78,7 @@ func (h *Handler) evaluateValidationRules(
 	}
 	data := resolver.Data()
 	for _, rule := range cfg.Rules {
-		if !types.EvaluateConditions(data, rule.When, rule.Or, resolver.TemplateEvaluator()) {
+		if !types.EvaluateConditions(data, rule.When, rule.Or, resolver.Evaluator()) {
 			continue
 		}
 		rv := types.EvaluateValidationRule(data, resolver, rule)
@@ -162,13 +163,13 @@ func (h *Handler) applyMutationRules(
 
 	mdata := resolver.Data()
 	for _, rule := range cfg.Rules {
-		if !types.EvaluateConditions(mdata, rule.When, rule.Or, resolver.TemplateEvaluator()) {
+		if !types.EvaluateConditions(mdata, rule.When, rule.Or, resolver.Evaluator()) {
 			continue
 		}
 
 		// Resolve template expression in the field path.
 		targetField := rule.Field
-		if types.IsTemplate(targetField) {
+		if structured.IsExpression(targetField) {
 			if resolved, err := resolver.Resolve(targetField); err == nil {
 				targetField = resolved
 			}

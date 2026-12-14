@@ -14,7 +14,6 @@ import (
 	"fmt"
 	"regexp"
 	"strconv"
-	"strings"
 
 	"github.com/intentd/tools/condition"
 	"github.com/intentd/tools/structured"
@@ -22,23 +21,15 @@ import (
 	"github.com/intentd/tools/logger"
 )
 
-// TemplateResolver resolves a Go-template expression string against CR data
-// and functions. Satisfied structurally by *pkg/template.Resolver,
-// which this package can't import directly — that package already imports
-// pkg/types, so a reverse import would cycle.
-type TemplateResolver interface {
+// ExpressionResolver resolves expressions against CR data and functions:
+// Resolve to text (messages), Value to a typed value (a CEL expression's
+// result; a template's text). Satisfied by *pkg/template.Resolver, which this
+// package can't import directly — that package already imports pkg/types, so
+// a reverse import would cycle.
+type ExpressionResolver interface {
 	Resolve(value string) (string, error)
+	Value(expr string) (any, error)
 }
-
-// UniquenessChecker reports whether no other existing instance of the CRD
-// under evaluation currently has the same value for a given field. Two
-// implementations: pkg/runtime/coordinator/prepare's live-List() checker
-// (reconcile time, the authoritative one) and pkg/runtimeapi's HTTP-backed
-// checker (admission time, best-effort). Injected with
-// template.Resolver.WithUniquenessChecker; unique: true passes where none is.
-type UniquenessChecker = condition.UniquenessChecker
-
-const uniquenessCheckerKey = condition.UniquenessCheckerKey
 
 // RuleViolation is the outcome of one failed ValidationRule.
 type RuleViolation struct {
@@ -96,57 +87,43 @@ func ScalarToString(v interface{}) string {
 	}
 }
 
-// ResolveValidationOp resolves the effective operator and comparison value
-// from a ValidationRule, handling all shorthand fields. Falls back to an
-// explicit operator+value pair, or a bare exists check when neither is set.
-func ResolveValidationOp(r ValidationRule) (ConditionOperator, string) {
-	_, op, value := condition.Resolve(r.flagValues(), r.values())
-	return op, value
-}
-
 // RuleTypeLabel returns a short string identifying a ValidationRule's
-// effective comparison for use as a low-cardinality metric label. Prefers
-// the shorthand name the blueprint author actually wrote (e.g. "min", "max")
-// over the operator it resolves to (min resolves to ConditionGte, not a
-// distinct "min" operator), since that's the more actionable label for
-// "which rule type is causing the most friction" alerting.
+// effective comparison for use as a low-cardinality metric label: the name
+// the blueprint author wrote (e.g. "min", "max").
 func RuleTypeLabel(r ValidationRule) string {
-	name, _, _ := condition.Resolve(r.flagValues(), r.values())
-	return name
-}
-
-// inCommaList reports whether value equals one of expected's comma-separated
-// entries (each trimmed of surrounding whitespace).
-func inCommaList(value, expected string) bool {
-	for _, v := range strings.Split(expected, ",") {
-		if strings.TrimSpace(v) == value {
-			return true
-		}
-	}
-	return false
+	cmp, _ := r.Resolve()
+	return cmp.Name
 }
 
 // EvaluateValidationRule evaluates one ValidationRule against CR data and
-// returns the violation if it fails, nil if it passes.
+// returns the violation if it fails, nil if it passes. The field's value and
+// the rule's are compared as their types (condition.Apply).
+//
+// A rule needs its field: a missing one fails every comparison but exists,
+// notExists, notEquals, empty, notEmpty and typeOf, which decide on absence
+// themselves. A rule that can't be evaluated — a regex that isn't one, a
+// bound that isn't a number — is skipped with a warning, and unique passes
+// without a condition.UniquenessChecker in the data.
 //
 // resolver may be nil — the reconciler runs without one when no resolver
-// context is available; template expressions in field/value/message are
-// then left unresolved and matched against the raw value instead. Callers
-// passing a possibly-nil concrete resolver type must nil-check before
-// converting to this interface, since a typed nil wrapped in an interface
-// is not itself nil.
-func EvaluateValidationRule(data map[string]interface{}, resolver TemplateResolver, rule ValidationRule) *RuleViolation {
-	op, expected := ResolveValidationOp(rule)
+// context is available; expressions in field/value/message are then left
+// unresolved and matched against the raw value instead. Callers passing a
+// possibly-nil concrete resolver type must nil-check before converting to
+// this interface, since a typed nil wrapped in an interface is not itself
+// nil.
+func EvaluateValidationRule(data map[string]interface{}, resolver ExpressionResolver, rule ValidationRule) *RuleViolation {
+	cmp, expected := rule.Resolve()
+	op := cmp.Op
 
-	// Resolve template expressions in comparison values and messages.
-	// Functions are called by name directly: {{ inBusinessHours }}, {{ allowedRegistry }}.
-	if resolver != nil && IsTemplate(expected) {
-		if resolved, err := resolver.Resolve(expected); err == nil {
-			expected = resolved
+	// Resolve expressions in comparison values and messages. Functions are
+	// called by name directly: {{ inBusinessHours }}, {{ allowedRegistry }}.
+	if s, ok := expected.(string); ok && resolver != nil && structured.IsExpression(s) {
+		if v, err := resolver.Value(s); err == nil {
+			expected = v
 		}
 	}
 	message := rule.Message
-	if resolver != nil && IsTemplate(message) {
+	if resolver != nil && structured.IsExpression(message) {
 		if resolved, err := resolver.Resolve(message); err == nil {
 			message = resolved
 		}
@@ -155,205 +132,99 @@ func EvaluateValidationRule(data map[string]interface{}, resolver TemplateResolv
 	// displayField is shown in violation messages and is what UI clients
 	// (the Console IDP form) match back to the field they rendered.
 	// rule.Link overrides it when set — see ValidationRule.Link. Otherwise
-	// it's the original expression: when field is a template, the resolved
-	// value is the result of the expression directly (not a CR path), so we
-	// skip ResolveScalarField and use it as fieldVal.
+	// it's the original expression.
 	displayField := rule.Field
 	if rule.Link != "" {
 		displayField = rule.Link
 	}
-	isTemplate := IsTemplate(rule.Field)
 
-	var fieldVal string
-	var found bool
-	if isTemplate && resolver != nil {
-		fieldVal, _ = resolver.Resolve(rule.Field)
-		found = fieldVal != ""
-	} else {
-		fieldVal, found = ResolveScalarField(data, rule.Field)
-		// Plain path not found in the CR object — try the resolver data.
-		// This lets rules use bare paths like "request.schedule" for resolver-injected
-		// fields (e.g. WithIntent) without needing {{ }} template syntax.
-		if !found && resolver != nil {
-			if resolved, err := resolver.Resolve("{{ ." + rule.Field + " }}"); err == nil && resolved != "" {
-				fieldVal = resolved
-				found = true
-			}
-		}
-	}
+	actual, found := ruleValue(data, resolver, rule.Field)
 
 	fail := func() *RuleViolation {
 		return &RuleViolation{
 			Field:   displayField,
 			Rule:    string(op),
-			Value:   fieldVal,
+			Value:   condition.Text(actual),
 			Message: message,
 			Action:  rule.Action,
 		}
 	}
+	skip := func(why string) *RuleViolation {
+		logger.Warn().Str("field", rule.Field).Str("rule", cmp.Name).Str("val", condition.Text(expected)).
+			Msgf("validation: %s — rule skipped", why)
+		return nil
+	}
 
 	switch op {
-	case ConditionExists:
-		if !found || fieldVal == "" {
-			return fail()
+	case condition.OpRegex:
+		if _, err := regexp.Compile(condition.Text(expected)); err != nil {
+			return skip("regex is not a valid pattern")
 		}
-
-	case ConditionNotExists:
-		if found && fieldVal != "" {
-			return fail()
+	case condition.OpGt, condition.OpLt, condition.OpGte, condition.OpLte:
+		if _, ok := condition.Number(expected); !ok {
+			return skip(cmp.Name + " requires a number")
 		}
-
-	case ConditionEquals:
-		if !found || fieldVal != expected {
-			return fail()
+	case condition.OpBetween, condition.OpNotBetween:
+		r, _ := expected.([]any)
+		if len(r) != 2 {
+			return skip(cmp.Name + " requires [min, max]")
 		}
-
-	case ConditionNotEquals:
-		if found && fieldVal == expected {
-			return fail()
+		for _, b := range r {
+			if _, ok := condition.Number(b); !ok {
+				return skip(cmp.Name + " requires [min, max] numbers")
+			}
 		}
-
-	case ConditionContains:
-		if !found || !strings.Contains(fieldVal, expected) {
-			return fail()
-		}
-
-	case ConditionPrefix:
-		if !found || !strings.HasPrefix(fieldVal, expected) {
-			return fail()
-		}
-
-	case ConditionNotPrefix:
-		if !found || strings.HasPrefix(fieldVal, expected) {
-			return fail()
-		}
-
-	case ConditionSuffix:
-		if !found || !strings.HasSuffix(fieldVal, expected) {
-			return fail()
-		}
-
-	case ConditionNotSuffix:
-		if !found || strings.HasSuffix(fieldVal, expected) {
-			return fail()
-		}
-
-	case ConditionIn:
-		if !found || !inCommaList(fieldVal, expected) {
-			return fail()
-		}
-
-	case ConditionNotIn:
-		if !found || inCommaList(fieldVal, expected) {
-			return fail()
-		}
-
-	case ConditionNotContains:
-		if !found || strings.Contains(fieldVal, expected) {
-			return fail()
-		}
-
-	case ConditionRegex:
-		re, err := regexp.Compile(expected)
-		if err != nil {
-			logger.Warn().Str("field", rule.Field).Str("val", expected).
-				Msg("validation: regex is not a valid pattern — rule skipped")
-			return nil
-		}
-		if !found || !re.MatchString(fieldVal) {
-			return fail()
-		}
-
-	case ConditionGt: // strict — use min: or gte: for an inclusive bound
-		cv, err := strconv.ParseFloat(expected, 64)
-		if err != nil {
-			logger.Warn().Str("field", rule.Field).Str("val", expected).
-				Msg("validation: gt requires a numeric value — rule skipped")
-			return nil
-		}
-		fv, err := strconv.ParseFloat(fieldVal, 64)
-		if err != nil || fv <= cv {
-			return fail()
-		}
-
-	case ConditionLt: // strict — use max: or lte: for an inclusive bound
-		cv, err := strconv.ParseFloat(expected, 64)
-		if err != nil {
-			logger.Warn().Str("field", rule.Field).Str("val", expected).
-				Msg("validation: lt requires a numeric value — rule skipped")
-			return nil
-		}
-		fv, err := strconv.ParseFloat(fieldVal, 64)
-		if err != nil || fv >= cv {
-			return fail()
-		}
-
-	case ConditionGte: // used as Min when coming from rule.Min
-		cv, err := strconv.ParseFloat(expected, 64)
-		if err != nil {
-			logger.Warn().Str("field", rule.Field).Str("val", expected).
-				Msg("validation: gte requires a numeric value — rule skipped")
-			return nil
-		}
-		fv, err := strconv.ParseFloat(fieldVal, 64)
-		if err != nil || fv < cv {
-			return fail()
-		}
-
-	case ConditionLte: // used as Max when coming from rule.Max
-		cv, err := strconv.ParseFloat(expected, 64)
-		if err != nil {
-			logger.Warn().Str("field", rule.Field).Str("val", expected).
-				Msg("validation: lte requires a numeric value — rule skipped")
-			return nil
-		}
-		fv, err := strconv.ParseFloat(fieldVal, 64)
-		if err != nil || fv > cv {
-			return fail()
-		}
-
-	case ConditionBetween:
-		lo, hi, ok := condition.ParseBetween(expected)
-		if !ok {
-			logger.Warn().Str("field", rule.Field).Str("val", expected).
-				Msg("validation: between requires \"min,max\" numeric values — rule skipped")
-			return nil
-		}
-		fv, err := strconv.ParseFloat(fieldVal, 64)
-		if err != nil || fv < lo || fv > hi {
-			return fail()
-		}
-
-	case ConditionNotBetween:
-		lo, hi, ok := condition.ParseBetween(expected)
-		if !ok {
-			logger.Warn().Str("field", rule.Field).Str("val", expected).
-				Msg("validation: notBetween requires \"min,max\" numeric values — rule skipped")
-			return nil
-		}
-		fv, err := strconv.ParseFloat(fieldVal, 64)
-		if err != nil || (fv >= lo && fv <= hi) {
-			return fail()
-		}
-
-	case ConditionTypeOf:
-		if condition.TypeOf(NavigateRawPath(data, rule.Field)) != expected {
-			return fail()
-		}
-
-	case ConditionUnique:
-		if _, hasChecker := data[uniquenessCheckerKey].(UniquenessChecker); !hasChecker {
+	case condition.OpUnique:
+		if _, hasChecker := data[condition.UniquenessCheckerKey].(condition.UniquenessChecker); !hasChecker {
 			// No checker injected (e2e, simulate without a seeded fixture,
 			// or a CRD the webhook couldn't resolve) — always passes, same
 			// as EvaluateOneCond.
 			return nil
 		}
-		if !found || !condition.IsUnique(data, rule.Field, fieldVal) {
-			return fail()
-		}
 	}
 
+	if !found && needsField(op) {
+		return fail()
+	}
+	if !condition.Apply(op, actual, expected, data, rule.Field) {
+		return fail()
+	}
 	return nil // rule passed
+}
+
+// ruleValue is the value a rule's field names, typed, and whether it is
+// there: an expression's result, else the value at the path in data, else
+// the path in the resolver's data (a resolver-injected field such as
+// request.schedule, without {{ }}).
+func ruleValue(data map[string]interface{}, resolver ExpressionResolver, field string) (any, bool) {
+	if structured.IsExpression(field) {
+		if resolver == nil {
+			return nil, false
+		}
+		v, err := resolver.Value(field)
+		if err != nil {
+			return nil, false
+		}
+		return v, condition.Text(v) != ""
+	}
+	if v := condition.NavigateRawPath(data, field); v != nil {
+		return v, true
+	}
+	if resolver != nil {
+		if v, err := resolver.Value("{{ ." + field + " }}"); err == nil && condition.Text(v) != "" {
+			return v, true
+		}
+	}
+	return nil, false
+}
+
+// needsField reports whether a rule with op fails when its field is missing.
+func needsField(op condition.Operator) bool {
+	switch op {
+	case condition.OpExists, condition.OpNotExists, condition.OpNotEquals, condition.OpEmpty, condition.OpNotEmpty, condition.OpTypeOf:
+		return false
+	}
+	return true
 }
 
 // ConvertToType converts a string value to the requested type.

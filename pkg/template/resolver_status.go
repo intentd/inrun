@@ -41,7 +41,7 @@ func (r *Resolver) ResolveStatusFields(fields []types.StatusFieldSpec) (map[stri
 
 		// ── Evaluate when:/or: conditions ─────────────────────────────────
 		// r.data already includes .children.* if WithChildren was called.
-		if (len(f.When) > 0 || len(f.Or) > 0) && !types.EvaluateConditions(r.data, f.When, f.Or, r.TemplateEvaluator()) {
+		if (len(f.When) > 0 || len(f.Or) > 0) && !types.EvaluateConditions(r.data, f.When, f.Or, r.Evaluator()) {
 			if f.ClearOnFalse {
 				if err := setNestedStatusField(result, f.Path, ""); err != nil {
 					errs = append(errs, fmt.Sprintf("status.%s: clearOnFalse: %v", f.Path, err))

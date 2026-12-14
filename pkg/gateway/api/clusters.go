@@ -3,6 +3,7 @@ package api
 import (
 	"context"
 	"fmt"
+	"github.com/intentd/tools/structured"
 	"net/http"
 	"strings"
 
@@ -205,7 +206,7 @@ func resolveClusterTargets(
 	var targets []clusterTarget
 	for _, expr := range names {
 		name := expr
-		if types.IsTemplate(expr) {
+		if structured.IsExpression(expr) {
 			if fields == nil {
 				return []clusterTarget{{name: "", kube: localKube}}, nil
 			}

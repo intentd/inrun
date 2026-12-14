@@ -2,6 +2,7 @@ package resources
 
 import (
 	"fmt"
+	"github.com/intentd/tools/structured"
 
 	"github.com/intentd/inrun/domain"
 	"github.com/intentd/inrun/pkg/util/inrunmeta"
@@ -86,7 +87,7 @@ func ResolveConfigMap(r *template.Resolver, src types.ConfigMapTemplateSource) (
 	// where .spec.targetNamespaces is a YAML list in the CR.
 
 	for i, v := range src.ToNamespaces {
-		if !types.IsTemplate(v) {
+		if !structured.IsExpression(v) {
 			// Static string — no resolution needed
 			if v != "" {
 				resolved.ToNamespaces = append(resolved.ToNamespaces, v)
@@ -173,7 +174,7 @@ func ResolveSecret(r *template.Resolver, src types.SecretTemplateSource) (types.
 	// where .spec.targetNamespaces is a YAML list in the CR.
 
 	for i, v := range src.ToNamespaces {
-		if !types.IsTemplate(v) {
+		if !structured.IsExpression(v) {
 			// Static string — no resolution needed
 			if v != "" {
 				resolved.ToNamespaces = append(resolved.ToNamespaces, v)

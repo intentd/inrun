@@ -1,6 +1,7 @@
 package types
 
 import (
+	"reflect"
 	"testing"
 
 	"github.com/intentd/tools/condition"
@@ -82,10 +83,10 @@ func TestRequiredServeFieldRules_SpecField(t *testing.T) {
 }
 
 func TestRequiredServeFieldRules_InheritsWhenAndOr(t *testing.T) {
-	appOnly := []Condition{{Condition: condition.Condition{Field: "spec.workloadType", Equals: "app"}}}
+	appOnly := []Condition{{Condition: condition.Condition{Field: "spec.workloadType", Compare: condition.Compare{Equals: "app"}}}}
 	certOrApp := []Condition{
-		{Condition: condition.Condition{Field: "spec.workloadType", Equals: "cert"}},
-		{Condition: condition.Condition{Field: "spec.workloadType", Equals: "app"}},
+		{Condition: condition.Condition{Field: "spec.workloadType", Compare: condition.Compare{Equals: "cert"}}},
+		{Condition: condition.Condition{Field: "spec.workloadType", Compare: condition.Compare{Equals: "app"}}},
 	}
 
 	c := &CRDEntry{Serve: &ServeConfig{
@@ -347,8 +348,8 @@ func TestEnumServeFieldRules_SpecField(t *testing.T) {
 	if r.Field != "spec.workloadType" {
 		t.Errorf("Field = %q, want %q", r.Field, "spec.workloadType")
 	}
-	if r.In != "app,cert" {
-		t.Errorf("In = %q, want %q", r.In, "app,cert")
+	if want := []any{"app", "cert"}; !reflect.DeepEqual(r.In, want) {
+		t.Errorf("In = %v, want %v", r.In, want)
 	}
 	if r.Message != "Workload Type must be one of: app, cert" {
 		t.Errorf("Message = %q, want %q", r.Message, "Workload Type must be one of: app, cert")
@@ -361,12 +362,12 @@ func TestEnumServeFieldRules_SpecField(t *testing.T) {
 // TestEnumServeFieldRules_ExistsGateIndependentOfRequired guards the exact bug
 // caught while testing this against a live example: without an always-added
 // exists gate, a non-required enum field that a CR simply omits would be
-// denied anyway (ConditionIn fails closed on a missing field, same as
+// denied anyway (condition.OpIn fails closed on a missing field, same as
 // exists) — silently turning an optional field into a required one.
 // required: true must stay the only thing that makes a field
 // mandatory; enum membership must only apply when a value is present.
 func TestEnumServeFieldRules_ExistsGateIndependentOfRequired(t *testing.T) {
-	appOnly := []Condition{{Condition: condition.Condition{Field: "spec.workloadType", Equals: "app"}}}
+	appOnly := []Condition{{Condition: condition.Condition{Field: "spec.workloadType", Compare: condition.Compare{Equals: "app"}}}}
 
 	c := &CRDEntry{Serve: &ServeConfig{
 		Fields: map[string]ServeFieldConfig{
@@ -413,8 +414,8 @@ func TestEnumServeFieldRules_LabelsAndAnnotationsUsePaths(t *testing.T) {
 
 	field := `metadata.labels.tier`
 	r := findValidationRule(t, rules, field)
-	if r.In != "free,pro,enterprise" {
-		t.Errorf("In = %q, want %q", r.In, "free,pro,enterprise")
+	if want := []any{"free", "pro", "enterprise"}; !reflect.DeepEqual(r.In, want) {
+		t.Errorf("In = %v, want %v", r.In, want)
 	}
 	if len(r.When) != 1 || r.When[0].Field != field || !isTrue(r.When[0].Exists) {
 		t.Errorf("When = %+v, want a single synthesized exists gate on the same label path", r.When)
@@ -543,10 +544,10 @@ func TestServeFieldMutationRules_SpecFieldDefaultUsePath(t *testing.T) {
 }
 
 func TestServeFieldMutationRules_SpecFieldInheritsWhenAndOr(t *testing.T) {
-	appOnly := []Condition{{Condition: condition.Condition{Field: "spec.workloadType", Equals: "app"}}}
+	appOnly := []Condition{{Condition: condition.Condition{Field: "spec.workloadType", Compare: condition.Compare{Equals: "app"}}}}
 	certOrApp := []Condition{
-		{Condition: condition.Condition{Field: "spec.workloadType", Equals: "cert"}},
-		{Condition: condition.Condition{Field: "spec.workloadType", Equals: "app"}},
+		{Condition: condition.Condition{Field: "spec.workloadType", Compare: condition.Compare{Equals: "cert"}}},
+		{Condition: condition.Condition{Field: "spec.workloadType", Compare: condition.Compare{Equals: "app"}}},
 	}
 
 	c := &CRDEntry{Serve: &ServeConfig{
@@ -625,10 +626,10 @@ func TestServeFieldMutationRules_LabelsAndAnnotationsUsePaths(t *testing.T) {
 }
 
 func TestServeFieldMutationRules_LabelsAndAnnotationsInheritsWhenAndOr(t *testing.T) {
-	appOnly := []Condition{{Condition: condition.Condition{Field: "spec.workloadType", Equals: "app"}}}
+	appOnly := []Condition{{Condition: condition.Condition{Field: "spec.workloadType", Compare: condition.Compare{Equals: "app"}}}}
 	certOrApp := []Condition{
-		{Condition: condition.Condition{Field: "spec.workloadType", Equals: "cert"}},
-		{Condition: condition.Condition{Field: "spec.workloadType", Equals: "app"}},
+		{Condition: condition.Condition{Field: "spec.workloadType", Compare: condition.Compare{Equals: "cert"}}},
+		{Condition: condition.Condition{Field: "spec.workloadType", Compare: condition.Compare{Equals: "app"}}},
 	}
 
 	c := &CRDEntry{Serve: &ServeConfig{

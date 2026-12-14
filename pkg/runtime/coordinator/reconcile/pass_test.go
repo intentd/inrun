@@ -124,7 +124,7 @@ func runFinalizing(t *testing.T, deps reconcile.Deps, entry contract.RegistryEnt
 func TestRun_Finalizing_ConditionalRequeueHolds(t *testing.T) {
 	waitWhilePending := &types.RequeueConfig{
 		After: "10s",
-		When:  types.Conditions{{Condition: condition.Condition{Field: "spec.waiting", Equals: "true"}}},
+		When:  types.Conditions{{Condition: condition.Condition{Field: "spec.waiting", Compare: condition.Compare{Equals: "true"}}}},
 	}
 
 	deps, entry := finalizingFixture(t, waitWhilePending, "true")
@@ -151,8 +151,8 @@ func TestRun_ValidationDenialWritesStatus(t *testing.T) {
 	bp := blueprint.NewBlueprintForTest(map[string]types.CRDEntry{"app": {
 		APITypes: types.APITypes{Group: "demo.inrun.dev", Version: "v1", Kind: "App", Plural: "apps"},
 		Admission: &types.AdmissionConfig{Validation: &types.ValidationConfig{Rules: []types.ValidationRule{{
-			Field: "spec.image", Prefix: "approved/", Message: "images come from approved/",
-			Action: types.ValidationActionDeny,
+			Field: "spec.image", Message: "images come from approved/",
+			Action: types.ValidationActionDeny, Compare: condition.Compare{Prefix: "approved/"},
 		}}}},
 	}})
 	crd := bp.EnabledCRDs()["app"]

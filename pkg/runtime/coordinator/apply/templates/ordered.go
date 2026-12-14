@@ -71,7 +71,7 @@ func (w Writer) runOrderedDelete(
 		stageLog := sl.Logger()
 		stageLog.Info().Msg("ordered delete: processing stage")
 
-		if !types.EvaluateConditions(resolver.Data(), stage.When, stage.Or, resolver.TemplateEvaluator()) {
+		if !types.EvaluateConditions(resolver.Data(), stage.When, stage.Or, resolver.Evaluator()) {
 			stageLog.Debug().Msg("ordered delete: stage conditions not met — skipping")
 			continue
 		}

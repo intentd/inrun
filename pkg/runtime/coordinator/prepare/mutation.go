@@ -86,12 +86,12 @@ func runMutation(
 		if !rule.Fires.FiresAtReconcile() {
 			continue
 		}
-		if !types.EvaluateConditions(data, rule.When, rule.Or, resolver.TemplateEvaluator()) {
+		if !types.EvaluateConditions(data, rule.When, rule.Or, resolver.Evaluator()) {
 			continue
 		}
 
 		targetField := rule.Field
-		if types.IsTemplate(targetField) {
+		if structured.IsExpression(targetField) {
 			if resolved, resolveErr := resolver.Resolve(targetField); resolveErr == nil {
 				targetField = resolved
 			}
@@ -199,7 +199,7 @@ func ResolveRuleValue(
 
 func resolveTypedValue(val interface{}, valueType string, resolver *template.Resolver) (interface{}, error) {
 	strVal, isStr := val.(string)
-	if isStr && types.IsTemplate(strVal) {
+	if isStr && structured.IsExpression(strVal) {
 		resolved, err := resolver.Resolve(strVal)
 		if err != nil {
 			return nil, fmt.Errorf("resolving template %q: %w", strVal, err)

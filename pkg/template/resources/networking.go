@@ -2,6 +2,7 @@ package resources
 
 import (
 	"fmt"
+	"github.com/intentd/tools/structured"
 	"strconv"
 
 	"github.com/intentd/inrun/domain"
@@ -166,7 +167,7 @@ func ResolveNetworkPolicy(r *template.Resolver, src types.NetworkPolicyTemplateS
 	}
 
 	for i, v := range src.ToNamespaces {
-		if !types.IsTemplate(v) {
+		if !structured.IsExpression(v) {
 			if v != "" {
 				resolved.ToNamespaces = append(resolved.ToNamespaces, v)
 			}

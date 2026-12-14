@@ -54,7 +54,7 @@ spec:
 
             # Hard rule — environment must be a known value
             - field: spec.environment
-              in: "development,staging,production"
+              in: [development, staging, production]
               message: "environment must be one of: development, staging, production"
               action: deny
 

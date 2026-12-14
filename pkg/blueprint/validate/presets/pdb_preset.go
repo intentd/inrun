@@ -24,7 +24,7 @@ import (
 func (c *checker) validatePDBBehaviorPresets() error {
 	for crdName, crd := range c.Blueprint.EnabledCRDs() {
 		for _, entry := range crd.CollectPDBPresetEntries() {
-			if isTemplate(entry.Preset) {
+			if isExpression(entry.Preset) {
 				if err := validateTemplate("pdb.preset", crdName, entry.ResourceName, "preset", entry.Preset, funcMap(c.Blueprint.Functions)); err != nil {
 					return err
 				}

@@ -5,6 +5,7 @@ package cluster
 import (
 	"context"
 	"fmt"
+	"github.com/intentd/tools/structured"
 	"strings"
 
 	"github.com/intentd/inrun/cmd/cli/cmdutil"
@@ -317,13 +318,13 @@ func buildClusterRefIndex(bp *blueprint.Blueprint) map[string][]string {
 			continue
 		}
 		for _, v := range entry.Serve.Clusters {
-			if !types.IsTemplate(v) {
+			if !structured.IsExpression(v) {
 				idx[v] = append(idx[v], crdName+".serve.clusters")
 			}
 		}
 		for targetName, target := range entry.Serve.Target.Entries {
 			for _, v := range target.TargetClusters() {
-				if !types.IsTemplate(v) {
+				if !structured.IsExpression(v) {
 					idx[v] = append(idx[v], fmt.Sprintf("%s.serve.target.%s.clusters", crdName, targetName))
 				}
 			}

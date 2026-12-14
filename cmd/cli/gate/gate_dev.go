@@ -22,6 +22,7 @@ package gate
 
 import (
 	"fmt"
+	"github.com/intentd/tools/condition"
 	"strings"
 
 	"github.com/intentd/inrun/cmd/cli/cmdutil"
@@ -186,7 +187,7 @@ func gateEvalCRD(bp *blueprint.Blueprint, crd *types.CRDEntry, obj map[string]in
 	}
 
 	resolver := template.NewResolverFromMap(obj).WithUserFunctions(bp.Functions)
-	eval := resolver.TemplateEvaluator()
+	eval := resolver.Evaluator()
 
 	// When mutateFirst is set the real webhook applies mutations before
 	// validation runs. Mirror that here so local results match cluster behaviour.
@@ -198,7 +199,7 @@ func gateEvalCRD(bp *blueprint.Blueprint, crd *types.CRDEntry, obj map[string]in
 			validationObj = applyMutationPreviews(obj, mutResult.Previews)
 			validationResolver := template.NewResolverFromMap(validationObj).WithUserFunctions(bp.Functions)
 			resolver = validationResolver
-			eval = resolver.TemplateEvaluator()
+			eval = resolver.Evaluator()
 		}
 	}
 
@@ -218,7 +219,7 @@ func gateEvalCRD(bp *blueprint.Blueprint, crd *types.CRDEntry, obj map[string]in
 	return denied
 }
 
-func gateValidate(obj map[string]interface{}, crd *types.CRDEntry, resolver *template.Resolver, eval types.TemplateEvaluator) bool {
+func gateValidate(obj map[string]interface{}, crd *types.CRDEntry, resolver *template.Resolver, eval condition.Evaluator) bool {
 	if !crd.HasValidationRules() {
 		return false
 	}
@@ -252,7 +253,7 @@ func gateValidate(obj map[string]interface{}, crd *types.CRDEntry, resolver *tem
 	return false
 }
 
-func gateMutate(obj map[string]interface{}, crd *types.CRDEntry, resolver *template.Resolver, eval types.TemplateEvaluator) {
+func gateMutate(obj map[string]interface{}, crd *types.CRDEntry, resolver *template.Resolver, eval condition.Evaluator) {
 	if !crd.HasMutationRules() {
 		return
 	}

@@ -38,7 +38,7 @@ func Assert(result *Result, expect *types.SimulateExpect, resolver *template.Res
 
 	var results AssertionResults
 
-	if !types.EvaluateConditions(data, expect.When, expect.Or, resolver.TemplateEvaluator()) {
+	if !types.EvaluateConditions(data, expect.When, expect.Or, resolver.Evaluator()) {
 		return results.SetSkipped("expect")
 	}
 
@@ -78,7 +78,7 @@ func Assert(result *Result, expect *types.SimulateExpect, resolver *template.Res
 	for i, rule := range expect.Ops {
 		field := fmt.Sprintf("ops[%d]", i)
 
-		if !types.EvaluateConditions(data, rule.When, rule.Or, resolver.TemplateEvaluator()) {
+		if !types.EvaluateConditions(data, rule.When, rule.Or, resolver.Evaluator()) {
 			results = results.SetSkipped(field)
 			continue
 		}
@@ -121,7 +121,7 @@ func Assert(result *Result, expect *types.SimulateExpect, resolver *template.Res
 	for i, rule := range expect.Absent {
 		field := fmt.Sprintf("absent[%d]", i)
 
-		if !types.EvaluateConditions(data, rule.When, rule.Or, resolver.TemplateEvaluator()) {
+		if !types.EvaluateConditions(data, rule.When, rule.Or, resolver.Evaluator()) {
 			results = results.SetSkipped(field)
 			continue
 		}

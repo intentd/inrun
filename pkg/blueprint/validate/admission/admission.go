@@ -34,7 +34,7 @@ func (c *checker) validateAdmissionComparisons() error {
 		if crd.HasValidationRules() {
 			for i, rule := range crd.EffectiveValidation().Rules {
 				where := fmt.Sprintf("validation.rules[%d] (%s)", i, rule.Field)
-				if err := rule.CheckComparison(); err != nil {
+				if err := rule.Check(); err != nil {
 					return comparisonError(crd.Name, where, err)
 				}
 				if err := checkConditions(crd.Name, where, rule.When, rule.Or); err != nil {
@@ -56,7 +56,7 @@ func (c *checker) validateAdmissionComparisons() error {
 
 func checkConditions(crdName, where string, when, or types.Conditions) error {
 	for _, cond := range append(append(types.Conditions{}, when...), or...) {
-		if err := cond.CheckComparison(); err != nil {
+		if err := cond.Check(); err != nil {
 			return comparisonError(crdName, fmt.Sprintf("%s condition on %s", where, cond.Field), err)
 		}
 	}

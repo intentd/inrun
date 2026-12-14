@@ -1,6 +1,7 @@
 package blueprint
 
 import (
+	"github.com/intentd/tools/structured"
 	"sort"
 	"strings"
 
@@ -92,13 +93,13 @@ func (c *Blueprint) ServeEnabledCRDsForCluster(clusterName string) []*types.CRDE
 // crdRoutesToCluster reports whether a serve config routes to the named cluster.
 func crdRoutesToCluster(s *types.ServeConfig, clusterName string) bool {
 	for _, c := range s.Clusters {
-		if types.IsTemplate(c) || c == clusterName {
+		if structured.IsExpression(c) || c == clusterName {
 			return true
 		}
 	}
 	for _, target := range s.Target.Entries {
 		for _, c := range target.TargetClusters() {
-			if types.IsTemplate(c) || c == clusterName {
+			if structured.IsExpression(c) || c == clusterName {
 				return true
 			}
 		}

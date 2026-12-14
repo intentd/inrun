@@ -59,7 +59,7 @@ func (w Writer) runGroup(
 	t *types.HookTemplates,
 	update bool,
 ) error {
-	if !types.EvaluateConditions(resolver.Data(), t.When, t.Or, resolver.TemplateEvaluator()) {
+	if !types.EvaluateConditions(resolver.Data(), t.When, t.Or, resolver.Evaluator()) {
 		return nil
 	}
 
@@ -181,7 +181,7 @@ func (w Writer) RunOnDelete(ctx context.Context, kube kubeclient.Interface, reso
 	guard := w.namespaceGuard()
 
 	if t := box.EffectiveOnDelete(); t != nil {
-		if types.EvaluateConditions(resolver.Data(), t.When, t.Or, resolver.TemplateEvaluator()) {
+		if types.EvaluateConditions(resolver.Data(), t.When, t.Or, resolver.Evaluator()) {
 			if t.Ordered {
 				if err := w.runOrderedDelete(ctx, kube, resolver, obj, t, guard); err != nil {
 					return err

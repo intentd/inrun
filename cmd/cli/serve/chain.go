@@ -92,7 +92,7 @@ func planChain(c *blueprint.Blueprint, raw map[string]interface{}, tokenName str
 	n.stage(5, "Admission validation")
 	{
 		resolver := template.NewResolverFromMap(obj.Object).WithUserFunctions(c.Functions).WithIntent(raw)
-		eval := resolver.TemplateEvaluator()
+		eval := resolver.Evaluator()
 		r := gate.EvalAdmissionValidation(obj.Object, crd, resolver, eval)
 		for _, v := range r.Violations {
 			if v.Deny {
@@ -318,7 +318,7 @@ func RunIntentPlay(blueprintPath, intentFile string) (string, error) {
 	}
 
 	resolver := template.NewResolverFromMap(obj.Object).WithUserFunctions(c.Functions).WithIntent(raw)
-	eval := resolver.TemplateEvaluator()
+	eval := resolver.Evaluator()
 	r := gate.EvalAdmissionValidation(obj.Object, crd, resolver, eval)
 	denied := r.Denied()
 	violationTxt := "violations"

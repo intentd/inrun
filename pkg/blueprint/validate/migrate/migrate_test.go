@@ -647,7 +647,7 @@ func TestValidateCRMigrate_BadSelectionCondition(t *testing.T) {
 	c := blueprintWithMigrate(&types.CRMigrate{
 		To: types.CRMigrateTarget{APIVersion: "test.migrate/v1", Kind: "App"},
 		Selection: types.MigrateSelection{
-			When: types.Conditions{{Condition: condition.Condition{Field: "spec.tier", Equals: "a", NotEquals: "b"}}},
+			When: types.Conditions{{Condition: condition.Condition{Field: "spec.tier", Compare: condition.Compare{Equals: "a", NotEquals: "b"}}}},
 		},
 	})
 	err := c.validateMigrate()
@@ -659,7 +659,7 @@ func TestValidateCRMigrate_GoodSelectionCondition(t *testing.T) {
 	c := blueprintWithMigrate(&types.CRMigrate{
 		To: types.CRMigrateTarget{APIVersion: "test.migrate/v1", Kind: "App"},
 		Selection: types.MigrateSelection{
-			Or: types.Conditions{{Condition: condition.Condition{Field: "status.phase", Equals: "Ready"}}},
+			Or: types.Conditions{{Condition: condition.Condition{Field: "status.phase", Compare: condition.Compare{Equals: "Ready"}}}},
 		},
 	})
 	require.NoError(t, c.validateMigrate())
@@ -750,7 +750,7 @@ func fieldServe() *types.ServeConfig {
 
 func TestValidateMigrate_SelectionScopesFieldMigration(t *testing.T) {
 	c := blueprintWithMigrateAndField(&types.CRMigrate{
-		Selection: types.MigrateSelection{Selector: "tier=gold", When: types.Conditions{{Condition: condition.Condition{Field: "spec.env", Equals: "prod"}}}},
+		Selection: types.MigrateSelection{Selector: "tier=gold", When: types.Conditions{{Condition: condition.Condition{Field: "spec.env", Compare: condition.Compare{Equals: "prod"}}}}},
 	}, fieldServe())
 	require.NoError(t, c.validateMigrate())
 }

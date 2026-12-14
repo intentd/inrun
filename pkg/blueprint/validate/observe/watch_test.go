@@ -195,7 +195,7 @@ func TestValidateGateTemplate_DeclaredSentinelParsesOK(t *testing.T) {
 			Sentinels: []string{"generationChanged"},
 			EnqueueGate: &types.GateConditions{
 				When: types.Conditions{
-					{Condition: condition.Condition{Field: `{{ generationChanged }}`, Equals: "true"}},
+					{Condition: condition.Condition{Field: `{{ generationChanged }}`, Compare: condition.Compare{Equals: "true"}}},
 				},
 			},
 		},
@@ -209,7 +209,7 @@ func TestValidateGateTemplate_UndeclaredSentinelFails(t *testing.T) {
 			Sentinels: []string{"generationChanged"},
 			EnqueueGate: &types.GateConditions{
 				When: types.Conditions{
-					{Condition: condition.Condition{Field: `{{ labelsChanged }}`, Equals: "true"}},
+					{Condition: condition.Condition{Field: `{{ labelsChanged }}`, Compare: condition.Compare{Equals: "true"}}},
 				},
 			},
 		},

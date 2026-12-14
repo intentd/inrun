@@ -2,6 +2,7 @@ package types
 
 import (
 	"fmt"
+	"github.com/intentd/tools/condition"
 	"testing"
 
 	"k8s.io/utils/ptr"
@@ -110,36 +111,6 @@ func TestResolveScalarField_EmptyObject(t *testing.T) {
 
 // ── ResolveValidationOp ──────────────────────────────────────────────────────
 
-func TestResolveValidationOp_Shorthands(t *testing.T) {
-	tests := []struct {
-		name    string
-		rule    ValidationRule
-		wantOp  ConditionOperator
-		wantVal string
-	}{
-		{"equals", ValidationRule{Equals: "production"}, ConditionEquals, "production"},
-		{"notEquals", ValidationRule{NotEquals: "test"}, ConditionNotEquals, "test"},
-		{"prefix", ValidationRule{Prefix: "myorg/"}, ConditionPrefix, "myorg/"},
-		{"suffix", ValidationRule{Suffix: ":latest"}, ConditionSuffix, ":latest"},
-		{"contains", ValidationRule{Contains: "nginx"}, ConditionContains, "nginx"},
-		{"min maps to gte", ValidationRule{Min: "1"}, ConditionGte, "1"},
-		{"max maps to lte", ValidationRule{Max: "10"}, ConditionLte, "10"},
-		{"greaterThan maps to gt", ValidationRule{GreaterThan: "5"}, ConditionGt, "5"},
-		{"lessThan maps to lt", ValidationRule{LessThan: "5"}, ConditionLt, "5"},
-		{"explicit operator", ValidationRule{In: "a,b"}, ConditionIn, "a,b"},
-		{"no shorthand defaults to exists", ValidationRule{Field: "spec.image"}, ConditionExists, ""},
-	}
-
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			op, val := ResolveValidationOp(tt.rule)
-			if op != tt.wantOp || val != tt.wantVal {
-				t.Errorf("got (%q, %q), want (%q, %q)", op, val, tt.wantOp, tt.wantVal)
-			}
-		})
-	}
-}
-
 // ── EvaluateValidationRule ────────────────────────────────────────────────────
 
 func specData(fields map[string]interface{}) map[string]interface{} {
@@ -154,97 +125,127 @@ func TestEvaluateValidationRule_Operators(t *testing.T) {
 		wantPass bool
 	}{
 		// ── exists ──────────────────────────────────────────────────────────
-		{"exists: field present with value — passes", specData(map[string]interface{}{"image": "myorg/app:v1"}), ValidationRule{Field: "spec.image", Exists: ptr.To(true), Message: "required"}, true},
-		{"exists: field missing — fails", specData(map[string]interface{}{}), ValidationRule{Field: "spec.image", Exists: ptr.To(true), Message: "required"}, false},
-		{"exists: field present but empty string — fails", specData(map[string]interface{}{"image": ""}), ValidationRule{Field: "spec.image", Exists: ptr.To(true), Message: "required"}, false},
+		{"exists: field present with value — passes", specData(map[string]interface{}{"image": "myorg/app:v1"}), ValidationRule{Field: "spec.image", Message: "required", Compare: condition.Compare{Exists: ptr.To(true)}}, true},
+		{"exists: field missing — fails", specData(map[string]interface{}{}), ValidationRule{Field: "spec.image", Message: "required", Compare: condition.Compare{Exists: ptr.To(true)}}, false},
+		{"exists: field present but empty string — fails", specData(map[string]interface{}{"image": ""}), ValidationRule{Field: "spec.image", Message: "required", Compare: condition.
 
-		// ── notExists ───────────────────────────────────────────────────────
-		{"notExists: field absent — passes", specData(map[string]interface{}{}), ValidationRule{Field: "spec.debug", NotExists: ptr.To(true), Message: "debug not allowed"}, true},
-		{"notExists: field present with value — fails", specData(map[string]interface{}{"debug": "true"}), ValidationRule{Field: "spec.debug", NotExists: ptr.To(true), Message: "debug not allowed"}, false},
-		{"notExists: field present but empty — passes", specData(map[string]interface{}{"debug": ""}), ValidationRule{Field: "spec.debug", NotExists: ptr.To(true), Message: "debug not allowed"}, true},
+			// ── notExists ───────────────────────────────────────────────────────
+			Compare{Exists: ptr.To(true)}}, false},
 
-		// ── equals ──────────────────────────────────────────────────────────
-		{"equals: exact match — passes", specData(map[string]interface{}{"env": "production"}), ValidationRule{Field: "spec.env", Equals: "production", Message: "must be production"}, true},
-		{"equals: no match — fails", specData(map[string]interface{}{"env": "staging"}), ValidationRule{Field: "spec.env", Equals: "production", Message: "must be production"}, false},
-		{"equals: field missing — fails", specData(map[string]interface{}{}), ValidationRule{Field: "spec.env", Equals: "production", Message: "must be production"}, false},
+		{"notExists: field absent — passes", specData(map[string]interface{}{}), ValidationRule{Field: "spec.debug", Message: "debug not allowed", Compare: condition.Compare{NotExists: ptr.To(true)}}, true},
+		{"notExists: field present with value — fails", specData(map[string]interface{}{"debug": "true"}), ValidationRule{Field: "spec.debug", Message: "debug not allowed", Compare: condition.Compare{NotExists: ptr.To(true)}}, false},
+		{"notExists: field present but empty — passes", specData(map[string]interface{}{"debug": ""}), ValidationRule{Field: "spec.debug", Message: "debug not allowed", Compare: condition.
 
-		// ── notEquals ───────────────────────────────────────────────────────
-		{"notEquals: different value — passes", specData(map[string]interface{}{"env": "staging"}), ValidationRule{Field: "spec.env", NotEquals: "production", Message: "must not be production"}, true},
-		{"notEquals: matching value — fails", specData(map[string]interface{}{"env": "production"}), ValidationRule{Field: "spec.env", NotEquals: "production", Message: "must not be production"}, false},
-		{"notEquals: field missing — passes", specData(map[string]interface{}{}), ValidationRule{Field: "spec.env", NotEquals: "production", Message: "must not be production"}, true},
+			// ── equals ──────────────────────────────────────────────────────────
+			Compare{NotExists: ptr.To(true)}}, true},
 
-		// ── prefix ──────────────────────────────────────────────────────────
-		{"prefix: correct prefix — passes", specData(map[string]interface{}{"image": "myorg/nginx:1.25"}), ValidationRule{Field: "spec.image", Prefix: "myorg/", Message: "must use myorg registry"}, true},
-		{"prefix: wrong prefix — fails", specData(map[string]interface{}{"image": "docker.io/nginx:1.25"}), ValidationRule{Field: "spec.image", Prefix: "myorg/", Message: "must use myorg registry"}, false},
-		{"prefix: field missing — fails", specData(map[string]interface{}{}), ValidationRule{Field: "spec.image", Prefix: "myorg/", Message: "must use myorg registry"}, false},
+		{"equals: exact match — passes", specData(map[string]interface{}{"env": "production"}), ValidationRule{Field: "spec.env", Message: "must be production", Compare: condition.Compare{Equals: "production"}}, true},
+		{"equals: no match — fails", specData(map[string]interface{}{"env": "staging"}), ValidationRule{Field: "spec.env", Message: "must be production", Compare: condition.Compare{Equals: "production"}}, false},
+		{"equals: field missing — fails", specData(map[string]interface{}{}), ValidationRule{Field: "spec.env", Message: "must be production", Compare: condition.
 
-		// ── suffix ──────────────────────────────────────────────────────────
-		{"suffix: correct suffix — passes", specData(map[string]interface{}{"image": "myorg/app:v1.0"}), ValidationRule{Field: "spec.image", Suffix: ":v1.0", Message: "must use v1.0 tag"}, true},
-		{"suffix: wrong suffix — fails", specData(map[string]interface{}{"image": "myorg/app:latest"}), ValidationRule{Field: "spec.image", Suffix: ":v1.0", Message: "must use v1.0 tag"}, false},
+			// ── notEquals ───────────────────────────────────────────────────────
+			Compare{Equals: "production"}}, false},
 
-		// ── contains ────────────────────────────────────────────────────────
-		{"contains: substring present — passes", specData(map[string]interface{}{"image": "registry.myorg.io/nginx:1.25"}), ValidationRule{Field: "spec.image", Contains: "myorg", Message: "must be from myorg"}, true},
-		{"contains: substring absent — fails", specData(map[string]interface{}{"image": "docker.io/nginx:1.25"}), ValidationRule{Field: "spec.image", Contains: "myorg", Message: "must be from myorg"}, false},
+		{"notEquals: different value — passes", specData(map[string]interface{}{"env": "staging"}), ValidationRule{Field: "spec.env", Message: "must not be production", Compare: condition.Compare{NotEquals: "production"}}, true},
+		{"notEquals: matching value — fails", specData(map[string]interface{}{"env": "production"}), ValidationRule{Field: "spec.env", Message: "must not be production", Compare: condition.Compare{NotEquals: "production"}}, false},
+		{"notEquals: field missing — passes", specData(map[string]interface{}{}), ValidationRule{Field: "spec.env", Message: "must not be production", Compare: condition.
 
-		// ── in ──────────────────────────────────────────────────────────────
-		// The exact regression this suite guards: operator: in was defined
-		// for when:/or: conditions but missing from the validation-rule
-		// evaluation switch, so a rule using it always passed silently, in
-		// both the reconciler and the webhook, at once.
-		{"in: value in list — passes", specData(map[string]interface{}{"workloadType": "app"}), ValidationRule{Field: "spec.workloadType", In: "app,cert,monitoring,infra", Message: "invalid"}, true},
-		{"in: value not in list — fails", specData(map[string]interface{}{"workloadType": "bogus"}), ValidationRule{Field: "spec.workloadType", In: "app,cert,monitoring,infra", Message: "invalid"}, false},
-		{"in: field missing — fails", specData(map[string]interface{}{}), ValidationRule{Field: "spec.workloadType", In: "app,cert", Message: "invalid"}, false},
-		{"in: whitespace around list entries is trimmed", specData(map[string]interface{}{"env": "prod"}), ValidationRule{Field: "spec.env", In: "dev, staging, prod", Message: "invalid"}, true},
+			// ── prefix ──────────────────────────────────────────────────────────
+			Compare{NotEquals: "production"}}, true},
 
-		// ── min (ConditionGte) — inclusive ───────────────────────────────────
-		{"min: value exactly at minimum — passes", specData(map[string]interface{}{"replicas": float64(1)}), ValidationRule{Field: "spec.replicas", Min: "1", Message: "at least 1 replica"}, true},
-		{"min: value above minimum — passes", specData(map[string]interface{}{"replicas": float64(5)}), ValidationRule{Field: "spec.replicas", Min: "1", Message: "at least 1 replica"}, true},
-		{"min: value below minimum — fails", specData(map[string]interface{}{"replicas": float64(0)}), ValidationRule{Field: "spec.replicas", Min: "1", Message: "at least 1 replica"}, false},
-		{"min: field missing — fails", specData(map[string]interface{}{}), ValidationRule{Field: "spec.replicas", Min: "1", Message: "at least 1 replica"}, false},
-		{"min: non-numeric field value — fails", specData(map[string]interface{}{"replicas": "lots"}), ValidationRule{Field: "spec.replicas", Min: "1", Message: "at least 1 replica"}, false},
-		{"min: non-numeric config value — rule skipped (passes)", specData(map[string]interface{}{"replicas": float64(5)}), ValidationRule{Field: "spec.replicas", Min: "not-a-number", Message: "invalid config"}, true},
+		{"prefix: correct prefix — passes", specData(map[string]interface{}{"image": "myorg/nginx:1.25"}), ValidationRule{Field: "spec.image", Message: "must use myorg registry", Compare: condition.Compare{Prefix: "myorg/"}}, true},
+		{"prefix: wrong prefix — fails", specData(map[string]interface{}{"image": "docker.io/nginx:1.25"}), ValidationRule{Field: "spec.image", Message: "must use myorg registry", Compare: condition.Compare{Prefix: "myorg/"}}, false},
+		{"prefix: field missing — fails", specData(map[string]interface{}{}), ValidationRule{Field: "spec.image", Message: "must use myorg registry", Compare: condition.
 
-		// ── max (ConditionLte) — inclusive ───────────────────────────────────
-		{"max: value at maximum — passes", specData(map[string]interface{}{"replicas": float64(10)}), ValidationRule{Field: "spec.replicas", Max: "10", Message: "no more than 10"}, true},
-		{"max: value above maximum — fails", specData(map[string]interface{}{"replicas": float64(15)}), ValidationRule{Field: "spec.replicas", Max: "10", Message: "no more than 10"}, false},
-		{"max: value below maximum — passes", specData(map[string]interface{}{"replicas": float64(3)}), ValidationRule{Field: "spec.replicas", Max: "10", Message: "no more than 10"}, true},
-		{"max: field missing — fails", specData(map[string]interface{}{}), ValidationRule{Field: "spec.replicas", Max: "10", Message: "no more than 10"}, false},
-		{"max: non-numeric field value — fails", specData(map[string]interface{}{"replicas": "many"}), ValidationRule{Field: "spec.replicas", Max: "10", Message: "no more than 10"}, false},
-		{"max: non-numeric config value — rule skipped (passes)", specData(map[string]interface{}{"replicas": float64(5)}), ValidationRule{Field: "spec.replicas", Max: "not-a-number", Message: "invalid config"}, true},
+			// ── suffix ──────────────────────────────────────────────────────────
+			Compare{Prefix: "myorg/"}}, false},
 
-		// ── explicit gt/lt — strict, unlike min/max ──────────────────────────
-		{"gt: value equal to bound — fails (strict)", specData(map[string]interface{}{"replicas": float64(1)}), ValidationRule{Field: "spec.replicas", GreaterThan: "1", Message: "must exceed 1"}, false},
-		{"gt: value above bound — passes", specData(map[string]interface{}{"replicas": float64(2)}), ValidationRule{Field: "spec.replicas", GreaterThan: "1", Message: "must exceed 1"}, true},
-		{"lt: value equal to bound — fails (strict)", specData(map[string]interface{}{"replicas": float64(10)}), ValidationRule{Field: "spec.replicas", LessThan: "10", Message: "must be under 10"}, false},
-		{"lt: value below bound — passes", specData(map[string]interface{}{"replicas": float64(9)}), ValidationRule{Field: "spec.replicas", LessThan: "10", Message: "must be under 10"}, true},
+		{"suffix: correct suffix — passes", specData(map[string]interface{}{"image": "myorg/app:v1.0"}), ValidationRule{Field: "spec.image", Message: "must use v1.0 tag", Compare: condition.Compare{Suffix: ":v1.0"}}, true},
+		{"suffix: wrong suffix — fails", specData(map[string]interface{}{"image": "myorg/app:latest"}), ValidationRule{Field: "spec.image", Message: "must use v1.0 tag", Compare: condition.
 
-		// ── explicit gte/lte — inclusive ──────────────────────────────────────
-		{"gte: value equal to bound — passes", specData(map[string]interface{}{"replicas": float64(1)}), ValidationRule{Field: "spec.replicas", Min: "1", Message: "at least 1"}, true},
-		{"gte: value below bound — fails", specData(map[string]interface{}{"replicas": float64(0)}), ValidationRule{Field: "spec.replicas", Min: "1", Message: "at least 1"}, false},
-		{"lte: value equal to bound — passes", specData(map[string]interface{}{"replicas": float64(10)}), ValidationRule{Field: "spec.replicas", Max: "10", Message: "at most 10"}, true},
-		{"lte: value above bound — fails", specData(map[string]interface{}{"replicas": float64(11)}), ValidationRule{Field: "spec.replicas", Max: "10", Message: "at most 10"}, false},
+			// ── contains ────────────────────────────────────────────────────────
+			Compare{Suffix: ":v1.0"}}, false},
 
-		// ── between / notBetween — inclusive bounds ──────────────────────────
-		{"between: value inside range — passes", specData(map[string]interface{}{"replicas": float64(5)}), ValidationRule{Field: "spec.replicas", Between: "1,10", Message: "must be 1-10"}, true},
-		{"between: value at lower bound — passes", specData(map[string]interface{}{"replicas": float64(1)}), ValidationRule{Field: "spec.replicas", Between: "1,10", Message: "must be 1-10"}, true},
-		{"between: value at upper bound — passes", specData(map[string]interface{}{"replicas": float64(10)}), ValidationRule{Field: "spec.replicas", Between: "1,10", Message: "must be 1-10"}, true},
-		{"between: value outside range — fails", specData(map[string]interface{}{"replicas": float64(11)}), ValidationRule{Field: "spec.replicas", Between: "1,10", Message: "must be 1-10"}, false},
-		{"between: malformed range — rule skipped (passes)", specData(map[string]interface{}{"replicas": float64(5)}), ValidationRule{Field: "spec.replicas", Between: "not,numbers", Message: "invalid"}, true},
-		{"notBetween: value outside range — passes", specData(map[string]interface{}{"replicas": float64(11)}), ValidationRule{Field: "spec.replicas", NotBetween: "1,10", Message: "must not be 1-10"}, true},
-		{"notBetween: value inside range — fails", specData(map[string]interface{}{"replicas": float64(5)}), ValidationRule{Field: "spec.replicas", NotBetween: "1,10", Message: "must not be 1-10"}, false},
+		{"contains: substring present — passes", specData(map[string]interface{}{"image": "registry.myorg.io/nginx:1.25"}), ValidationRule{Field: "spec.image", Message: "must be from myorg", Compare: condition.Compare{Contains: "myorg"}}, true},
+		{"contains: substring absent — fails", specData(map[string]interface{}{"image": "docker.io/nginx:1.25"}), ValidationRule{Field: "spec.image", Message: "must be from myorg", Compare: condition.
 
-		// ── notIn ─────────────────────────────────────────────────────────────
-		{"notIn: value not in list — passes", specData(map[string]interface{}{"workloadType": "custom"}), ValidationRule{Field: "spec.workloadType", NotIn: "app,cert,monitoring", Message: "reserved type"}, true},
-		{"notIn: value in list — fails", specData(map[string]interface{}{"workloadType": "app"}), ValidationRule{Field: "spec.workloadType", NotIn: "app,cert,monitoring", Message: "reserved type"}, false},
+			// ── in ──────────────────────────────────────────────────────────────
+			// The exact regression this suite guards: operator: in was defined
+			// for when:/or: conditions but missing from the validation-rule
+			// evaluation switch, so a rule using it always passed silently, in
+			// both the reconciler and the webhook, at once.
+			Compare{Contains: "myorg"}}, false},
 
-		// ── contains / notContains ────────────────────────────────────────────
-		{"notContains: substring absent — passes", specData(map[string]interface{}{"image": "myorg/app:latest"}), ValidationRule{Field: "spec.image", NotContains: "docker.io", Message: "must not use docker.io"}, true},
-		{"notContains: substring present — fails", specData(map[string]interface{}{"image": "docker.io/app:latest"}), ValidationRule{Field: "spec.image", NotContains: "docker.io", Message: "must not use docker.io"}, false},
+		{"in: value in list — passes", specData(map[string]interface{}{"workloadType": "app"}), ValidationRule{Field: "spec.workloadType", Message: "invalid", Compare: condition.Compare{In: []any{"app", "cert", "monitoring", "infra"}}}, true},
+		{"in: value not in list — fails", specData(map[string]interface{}{"workloadType": "bogus"}), ValidationRule{Field: "spec.workloadType", Message: "invalid", Compare: condition.Compare{In: []any{"app", "cert", "monitoring", "infra"}}}, false},
+		{"in: field missing — fails", specData(map[string]interface{}{}), ValidationRule{Field: "spec.workloadType", Message: "invalid", Compare: condition.Compare{In: []any{"app", "cert"}}}, false},
+		{"in: whitespace around list entries is trimmed", specData(map[string]interface{}{"env": "prod"}), ValidationRule{Field: "spec.env", Message: "invalid", Compare: condition.
 
-		// ── regex ─────────────────────────────────────────────────────────────
-		{"regex: matches pattern — passes", specData(map[string]interface{}{"name": "app-prod-01"}), ValidationRule{Field: "spec.name", Regex: `^app-\w+-\d+$`, Message: "invalid name format"}, true},
-		{"regex: does not match pattern — fails", specData(map[string]interface{}{"name": "APP"}), ValidationRule{Field: "spec.name", Regex: `^app-\w+-\d+$`, Message: "invalid name format"}, false},
-		{"regex: invalid pattern — rule skipped (passes)", specData(map[string]interface{}{"name": "app"}), ValidationRule{Field: "spec.name", Regex: `(unclosed`, Message: "invalid"}, true},
+			// ── min (condition.OpGte) — inclusive ───────────────────────────────────
+			Compare{In: []any{"dev", "staging", "prod"}}}, true},
+
+		{"min: value exactly at minimum — passes", specData(map[string]interface{}{"replicas": float64(1)}), ValidationRule{Field: "spec.replicas", Message: "at least 1 replica", Compare: condition.Compare{Min: "1"}}, true},
+		{"min: value above minimum — passes", specData(map[string]interface{}{"replicas": float64(5)}), ValidationRule{Field: "spec.replicas", Message: "at least 1 replica", Compare: condition.Compare{Min: "1"}}, true},
+		{"min: value below minimum — fails", specData(map[string]interface{}{"replicas": float64(0)}), ValidationRule{Field: "spec.replicas", Message: "at least 1 replica", Compare: condition.Compare{Min: "1"}}, false},
+		{"min: field missing — fails", specData(map[string]interface{}{}), ValidationRule{Field: "spec.replicas", Message: "at least 1 replica", Compare: condition.Compare{Min: "1"}}, false},
+		{"min: non-numeric field value — fails", specData(map[string]interface{}{"replicas": "lots"}), ValidationRule{Field: "spec.replicas", Message: "at least 1 replica", Compare: condition.Compare{Min: "1"}}, false},
+		{"min: non-numeric config value — rule skipped (passes)", specData(map[string]interface{}{"replicas": float64(5)}), ValidationRule{Field: "spec.replicas", Message: "invalid config", Compare: condition.
+
+			// ── max (condition.OpLte) — inclusive ───────────────────────────────────
+			Compare{Min: "not-a-number"}}, true},
+
+		{"max: value at maximum — passes", specData(map[string]interface{}{"replicas": float64(10)}), ValidationRule{Field: "spec.replicas", Message: "no more than 10", Compare: condition.Compare{Max: "10"}}, true},
+		{"max: value above maximum — fails", specData(map[string]interface{}{"replicas": float64(15)}), ValidationRule{Field: "spec.replicas", Message: "no more than 10", Compare: condition.Compare{Max: "10"}}, false},
+		{"max: value below maximum — passes", specData(map[string]interface{}{"replicas": float64(3)}), ValidationRule{Field: "spec.replicas", Message: "no more than 10", Compare: condition.Compare{Max: "10"}}, true},
+		{"max: field missing — fails", specData(map[string]interface{}{}), ValidationRule{Field: "spec.replicas", Message: "no more than 10", Compare: condition.Compare{Max: "10"}}, false},
+		{"max: non-numeric field value — fails", specData(map[string]interface{}{"replicas": "many"}), ValidationRule{Field: "spec.replicas", Message: "no more than 10", Compare: condition.Compare{Max: "10"}}, false},
+		{"max: non-numeric config value — rule skipped (passes)", specData(map[string]interface{}{"replicas": float64(5)}), ValidationRule{Field: "spec.replicas", Message: "invalid config", Compare: condition.
+
+			// ── explicit gt/lt — strict, unlike min/max ──────────────────────────
+			Compare{Max: "not-a-number"}}, true},
+
+		{"gt: value equal to bound — fails (strict)", specData(map[string]interface{}{"replicas": float64(1)}), ValidationRule{Field: "spec.replicas", Message: "must exceed 1", Compare: condition.Compare{GreaterThan: "1"}}, false},
+		{"gt: value above bound — passes", specData(map[string]interface{}{"replicas": float64(2)}), ValidationRule{Field: "spec.replicas", Message: "must exceed 1", Compare: condition.Compare{GreaterThan: "1"}}, true},
+		{"lt: value equal to bound — fails (strict)", specData(map[string]interface{}{"replicas": float64(10)}), ValidationRule{Field: "spec.replicas", Message: "must be under 10", Compare: condition.Compare{LessThan: "10"}}, false},
+		{"lt: value below bound — passes", specData(map[string]interface{}{"replicas": float64(9)}), ValidationRule{Field: "spec.replicas", Message: "must be under 10", Compare: condition.
+
+			// ── explicit gte/lte — inclusive ──────────────────────────────────────
+			Compare{LessThan: "10"}}, true},
+
+		{"gte: value equal to bound — passes", specData(map[string]interface{}{"replicas": float64(1)}), ValidationRule{Field: "spec.replicas", Message: "at least 1", Compare: condition.Compare{Min: "1"}}, true},
+		{"gte: value below bound — fails", specData(map[string]interface{}{"replicas": float64(0)}), ValidationRule{Field: "spec.replicas", Message: "at least 1", Compare: condition.Compare{Min: "1"}}, false},
+		{"lte: value equal to bound — passes", specData(map[string]interface{}{"replicas": float64(10)}), ValidationRule{Field: "spec.replicas", Message: "at most 10", Compare: condition.Compare{Max: "10"}}, true},
+		{"lte: value above bound — fails", specData(map[string]interface{}{"replicas": float64(11)}), ValidationRule{Field: "spec.replicas", Message: "at most 10", Compare: condition.
+
+			// ── between / notBetween — inclusive bounds ──────────────────────────
+			Compare{Max: "10"}}, false},
+
+		{"between: value inside range — passes", specData(map[string]interface{}{"replicas": float64(5)}), ValidationRule{Field: "spec.replicas", Message: "must be 1-10", Compare: condition.Compare{Between: []any{"1", "10"}}}, true},
+		{"between: value at lower bound — passes", specData(map[string]interface{}{"replicas": float64(1)}), ValidationRule{Field: "spec.replicas", Message: "must be 1-10", Compare: condition.Compare{Between: []any{"1", "10"}}}, true},
+		{"between: value at upper bound — passes", specData(map[string]interface{}{"replicas": float64(10)}), ValidationRule{Field: "spec.replicas", Message: "must be 1-10", Compare: condition.Compare{Between: []any{"1", "10"}}}, true},
+		{"between: value outside range — fails", specData(map[string]interface{}{"replicas": float64(11)}), ValidationRule{Field: "spec.replicas", Message: "must be 1-10", Compare: condition.Compare{Between: []any{"1", "10"}}}, false},
+		{"between: malformed range — rule skipped (passes)", specData(map[string]interface{}{"replicas": float64(5)}), ValidationRule{Field: "spec.replicas", Message: "invalid", Compare: condition.Compare{Between: []any{"not", "numbers"}}}, true},
+		{"notBetween: value outside range — passes", specData(map[string]interface{}{"replicas": float64(11)}), ValidationRule{Field: "spec.replicas", Message: "must not be 1-10", Compare: condition.Compare{NotBetween: []any{"1", "10"}}}, true},
+		{"notBetween: value inside range — fails", specData(map[string]interface{}{"replicas": float64(5)}), ValidationRule{Field: "spec.replicas", Message: "must not be 1-10", Compare: condition.
+
+			// ── notIn ─────────────────────────────────────────────────────────────
+			Compare{NotBetween: []any{"1", "10"}}}, false},
+
+		{"notIn: value not in list — passes", specData(map[string]interface{}{"workloadType": "custom"}), ValidationRule{Field: "spec.workloadType", Message: "reserved type", Compare: condition.Compare{NotIn: []any{"app", "cert", "monitoring"}}}, true},
+		{"notIn: value in list — fails", specData(map[string]interface{}{"workloadType": "app"}), ValidationRule{Field: "spec.workloadType", Message: "reserved type", Compare: condition.
+
+			// ── contains / notContains ────────────────────────────────────────────
+			Compare{NotIn: []any{"app", "cert", "monitoring"}}}, false},
+
+		{"notContains: substring absent — passes", specData(map[string]interface{}{"image": "myorg/app:latest"}), ValidationRule{Field: "spec.image", Message: "must not use docker.io", Compare: condition.Compare{NotContains: "docker.io"}}, true},
+		{"notContains: substring present — fails", specData(map[string]interface{}{"image": "docker.io/app:latest"}), ValidationRule{Field: "spec.image", Message: "must not use docker.io", Compare: condition.
+
+			// ── regex ─────────────────────────────────────────────────────────────
+			Compare{NotContains: "docker.io"}}, false},
+
+		{"regex: matches pattern — passes", specData(map[string]interface{}{"name": "app-prod-01"}), ValidationRule{Field: "spec.name", Message: "invalid name format", Compare: condition.Compare{Regex: `^app-\w+-\d+$`}}, true},
+		{"regex: does not match pattern — fails", specData(map[string]interface{}{"name": "APP"}), ValidationRule{Field: "spec.name", Message: "invalid name format", Compare: condition.Compare{Regex: `^app-\w+-\d+$`}}, false},
+		{"regex: invalid pattern — rule skipped (passes)", specData(map[string]interface{}{"name": "app"}), ValidationRule{Field: "spec.name", Message: "invalid", Compare: condition.Compare{Regex: `(unclosed`}}, true},
 	}
 
 	for _, tt := range tests {
@@ -260,7 +261,7 @@ func TestEvaluateValidationRule_Operators(t *testing.T) {
 	}
 }
 
-// fakeUniquenessChecker is a test double for UniquenessChecker — the
+// fakeUniquenessChecker is a test double for condition.UniquenessChecker — the
 // concrete live-list-backed implementation lives in
 // pkg/runtime/reconciler/uniqueness.go and can't be imported here (this
 // package can't import the reconciler, same reverse-cycle reason the
@@ -274,17 +275,17 @@ func (f *fakeUniquenessChecker) IsUnique(field, value, selfNamespace, selfName s
 	return f.unique, f.err
 }
 
-func withUniqueChecker(data map[string]interface{}, checker UniquenessChecker) map[string]interface{} {
+func withUniqueChecker(data map[string]interface{}, checker condition.UniquenessChecker) map[string]interface{} {
 	out := make(map[string]interface{}, len(data)+1)
 	for k, v := range data {
 		out[k] = v
 	}
-	out[uniquenessCheckerKey] = checker
+	out[condition.UniquenessCheckerKey] = checker
 	return out
 }
 
 func TestEvaluateValidationRule_Unique(t *testing.T) {
-	rule := ValidationRule{Field: "spec.domain", Unique: ptr.To(true), Message: "must be unique"}
+	rule := ValidationRule{Field: "spec.domain", Message: "must be unique", Compare: condition.Compare{Unique: ptr.To(true)}}
 	data := specData(map[string]interface{}{"domain": "a.example.com"})
 
 	t.Run("no checker injected — always passes", func(t *testing.T) {
@@ -337,10 +338,10 @@ func TestEvaluateValidationRule_Unique(t *testing.T) {
 func TestEvaluateValidationRule_ViolationFieldsArePopulated(t *testing.T) {
 	data := specData(map[string]interface{}{"image": "docker.io/nginx:1.25"})
 	rule := ValidationRule{
-		Field:   "spec.image",
-		Prefix:  "myorg/",
+		Field: "spec.image",
+
 		Message: "image must be from the myorg registry",
-		Action:  ValidationActionDeny,
+		Action:  ValidationActionDeny, Compare: condition.Compare{Prefix: "myorg/"},
 	}
 
 	v := EvaluateValidationRule(data, nil, rule)
@@ -357,19 +358,19 @@ func TestEvaluateValidationRule_ViolationFieldsArePopulated(t *testing.T) {
 	if v.Value != "docker.io/nginx:1.25" {
 		t.Errorf("Value = %q, want %q", v.Value, "docker.io/nginx:1.25")
 	}
-	if v.Rule != string(ConditionPrefix) {
-		t.Errorf("Rule = %q, want %q", v.Rule, string(ConditionPrefix))
+	if v.Rule != string(condition.OpPrefix) {
+		t.Errorf("Rule = %q, want %q", v.Rule, string(condition.OpPrefix))
 	}
 }
 
 func TestEvaluateValidationRule_LinkOverridesDisplayField(t *testing.T) {
 	data := specData(map[string]interface{}{"team": ""})
 	rule := ValidationRule{
-		Field:   `{{ getLabel . "team" }}`,
-		Link:    "team",
-		Exists:  ptr.To(true),
+		Field: `{{ getLabel . "team" }}`,
+		Link:  "team",
+
 		Message: "team is required",
-		Action:  ValidationActionDeny,
+		Action:  ValidationActionDeny, Compare: condition.Compare{Exists: ptr.To(true)},
 	}
 
 	v := EvaluateValidationRule(data, nil, rule)
@@ -385,10 +386,10 @@ func TestEvaluateValidationRule_LinkOverridesDisplayField(t *testing.T) {
 func TestEvaluateValidationRule_NoLinkUsesFieldAsDisplayField(t *testing.T) {
 	data := specData(map[string]interface{}{})
 	rule := ValidationRule{
-		Field:   `{{ getLabel . "team" }}`,
-		Exists:  ptr.To(true),
+		Field: `{{ getLabel . "team" }}`,
+
 		Message: "team is required",
-		Action:  ValidationActionDeny,
+		Action:  ValidationActionDeny, Compare: condition.Compare{Exists: ptr.To(true)},
 	}
 
 	v := EvaluateValidationRule(data, nil, rule)

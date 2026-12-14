@@ -5,7 +5,15 @@
       "description": "Assertions checks a step's output: one comparison inline, a list under text, path-scoped ones under json.",
       "properties": {
         "between": {
-          "description": "Between — the output, as a number, is inside an inclusive \"min,max\".",
+          "description": "Between passes when the value is a number inside [min, max], inclusive.",
+          "items": true,
+          "type": [
+            "array",
+            "null"
+          ]
+        },
+        "contains": {
+          "description": "Contains passes when the value's text contains this text.",
           "type": [
             "string",
             "number",
@@ -13,26 +21,18 @@
             "null"
           ]
         },
-        "contains": {
-          "description": "Contains — the output contains this text.",
+        "empty": {
+          "description": "Empty, when true, passes when the value is empty whatever its type:\nabsent, null, \"\", [] or {}. false is notEmpty: true.",
           "type": [
-            "string",
-            "number",
             "boolean",
             "null"
           ]
         },
         "equals": {
-          "description": "Equals — the output is exactly this text.",
-          "type": [
-            "string",
-            "number",
-            "boolean",
-            "null"
-          ]
+          "description": "Equals passes when the value is this one: equals: 3, equals: true,\nequals: web. Numbers compare as numbers, bools as bools."
         },
         "exists": {
-          "description": "Exists — true: the output is non-empty; false: it is empty.",
+          "description": "Exists, when true, passes when the value is present: not absent, null\nor \"\". false is notExists: true.",
           "type": [
             "boolean",
             "null"
@@ -50,20 +50,13 @@
           "description": "Expr — expressions that must each come out true (one line, or a\nlist): ${ … } is CEL, {{ … }} a template, both with KEL's functions.\nvalue is what is asserted on (a number, boolean, list or map when it\nis JSON, else the text); object is the whole document, when there is\none."
         },
         "greaterThan": {
-          "description": "GreaterThan — the output, as a number, is above this one (strict).",
-          "type": [
-            "string",
-            "number",
-            "boolean",
-            "null"
-          ]
+          "description": "GreaterThan passes when the value is a number above this one."
         },
         "in": {
-          "description": "In — the output is one of a comma-separated list.",
+          "description": "In passes when the value equals one of these: in: [dev, prod].",
+          "items": true,
           "type": [
-            "string",
-            "number",
-            "boolean",
+            "array",
             "null"
           ]
         },
@@ -79,13 +72,7 @@
           "description": "JSON — comparisons on values in JSON output, by dot path."
         },
         "lessThan": {
-          "description": "LessThan — the output, as a number, is below this one (strict).",
-          "type": [
-            "string",
-            "number",
-            "boolean",
-            "null"
-          ]
+          "description": "LessThan passes when the value is a number below this one."
         },
         "match": {
           "description": "Match — what the JSON output must contain, in its own shape: every\nkey given there and matching, lists element by element, a literal\nequal, a ${ … } or {{ … }} value an expression that must be true. It\nis checked as the json: assertions MatchAssertions makes of it.",
@@ -95,68 +82,55 @@
           ]
         },
         "max": {
-          "description": "Max — the output, as a number, is at most this.",
-          "type": [
-            "string",
-            "number",
-            "boolean",
-            "null"
-          ]
+          "description": "Max passes when the value is a number at most this one."
         },
         "min": {
-          "description": "Min — the output, as a number, is at least this.",
-          "type": [
-            "string",
-            "number",
-            "boolean",
-            "null"
-          ]
+          "description": "Min passes when the value is a number at least this one."
         },
         "notBetween": {
-          "description": "NotBetween — the output, as a number, is outside an inclusive \"min,max\".",
+          "description": "NotBetween passes when the value is a number outside [min, max].",
+          "items": true,
           "type": [
-            "string",
-            "number",
-            "boolean",
+            "array",
             "null"
           ]
         },
         "notContains": {
-          "description": "NotContains — the output does not contain this text.",
+          "description": "NotContains passes when the value's text does not contain this text.",
           "type": [
             "string",
             "number",
+            "boolean",
+            "null"
+          ]
+        },
+        "notEmpty": {
+          "description": "NotEmpty, when true, passes when the value is not empty, as Empty\nmeans it. false is empty: true.",
+          "type": [
             "boolean",
             "null"
           ]
         },
         "notEquals": {
-          "description": "NotEquals — the output is not this text.",
-          "type": [
-            "string",
-            "number",
-            "boolean",
-            "null"
-          ]
+          "description": "NotEquals passes when the value is not this one."
         },
         "notExists": {
-          "description": "NotExists — true: the output is empty; false: it is non-empty.",
+          "description": "NotExists, when true, passes when the value is absent, null or \"\".\nfalse is exists: true.",
           "type": [
             "boolean",
             "null"
           ]
         },
         "notIn": {
-          "description": "NotIn — the output is none of a comma-separated list.",
+          "description": "NotIn passes when the value equals none of these.",
+          "items": true,
           "type": [
-            "string",
-            "number",
-            "boolean",
+            "array",
             "null"
           ]
         },
         "notPrefix": {
-          "description": "NotPrefix — the output does not start with this text.",
+          "description": "NotPrefix passes when the value's text does not start with this text.",
           "type": [
             "string",
             "number",
@@ -165,7 +139,7 @@
           ]
         },
         "notSuffix": {
-          "description": "NotSuffix — the output does not end with this text.",
+          "description": "NotSuffix passes when the value's text does not end with this text.",
           "type": [
             "string",
             "number",
@@ -174,7 +148,7 @@
           ]
         },
         "prefix": {
-          "description": "Prefix — the output starts with this text.",
+          "description": "Prefix passes when the value's text starts with this text.",
           "type": [
             "string",
             "number",
@@ -183,7 +157,7 @@
           ]
         },
         "regex": {
-          "description": "Regex — the output matches this RE2 pattern.",
+          "description": "Regex passes when the value's text matches this RE2 pattern.",
           "type": [
             "string",
             "number",
@@ -192,7 +166,7 @@
           ]
         },
         "suffix": {
-          "description": "Suffix — the output ends with this text.",
+          "description": "Suffix passes when the value's text ends with this text.",
           "type": [
             "string",
             "number",
@@ -210,6 +184,22 @@
             }
           ],
           "description": "Text — comparisons on the output, in order."
+        },
+        "typeOf": {
+          "description": "TypeOf passes when the value has this type: map, slice, string,\nnumber, bool or null.",
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "null"
+          ]
+        },
+        "unique": {
+          "description": "Unique, when true, passes when no other object has the same value.\nAlways passes where no UniquenessChecker is in the data.",
+          "type": [
+            "boolean",
+            "null"
+          ]
         }
       },
       "type": "object"
@@ -240,11 +230,10 @@
       "description": "JSONAssertion asserts on one value in a JSON document.",
       "properties": {
         "between": {
-          "description": "Between — the output, as a number, is inside an inclusive \"min,max\".",
+          "description": "Between passes when the value is a number inside [min, max], inclusive.",
+          "items": true,
           "type": [
-            "string",
-            "number",
-            "boolean",
+            "array",
             "null"
           ]
         },
@@ -258,25 +247,26 @@
           ]
         },
         "contains": {
-          "description": "Contains — the output contains this text.",
+          "description": "Contains passes when the value's text contains this text.",
           "type": [
             "string",
             "number",
+            "boolean",
+            "null"
+          ]
+        },
+        "empty": {
+          "description": "Empty, when true, passes when the value is empty whatever its type:\nabsent, null, \"\", [] or {}. false is notEmpty: true.",
+          "type": [
             "boolean",
             "null"
           ]
         },
         "equals": {
-          "description": "Equals — the output is exactly this text.",
-          "type": [
-            "string",
-            "number",
-            "boolean",
-            "null"
-          ]
+          "description": "Equals passes when the value is this one: equals: 3, equals: true,\nequals: web. Numbers compare as numbers, bools as bools."
         },
         "exists": {
-          "description": "Exists — true: the output is non-empty; false: it is empty.",
+          "description": "Exists, when true, passes when the value is present: not absent, null\nor \"\". false is notExists: true.",
           "type": [
             "boolean",
             "null"
@@ -294,95 +284,69 @@
           "description": "Expr — expressions that must each come out true (one line, or a\nlist): ${ … } is CEL, {{ … }} a template, both with KEL's functions.\nvalue is what is asserted on (a number, boolean, list or map when it\nis JSON, else the text); object is the whole document, when there is\none."
         },
         "greaterThan": {
-          "description": "GreaterThan — the output, as a number, is above this one (strict).",
-          "type": [
-            "string",
-            "number",
-            "boolean",
-            "null"
-          ]
+          "description": "GreaterThan passes when the value is a number above this one."
         },
         "in": {
-          "description": "In — the output is one of a comma-separated list.",
+          "description": "In passes when the value equals one of these: in: [dev, prod].",
+          "items": true,
           "type": [
-            "string",
-            "number",
-            "boolean",
+            "array",
             "null"
           ]
         },
         "lessThan": {
-          "description": "LessThan — the output, as a number, is below this one (strict).",
-          "type": [
-            "string",
-            "number",
-            "boolean",
-            "null"
-          ]
+          "description": "LessThan passes when the value is a number below this one."
         },
         "max": {
-          "description": "Max — the output, as a number, is at most this.",
-          "type": [
-            "string",
-            "number",
-            "boolean",
-            "null"
-          ]
+          "description": "Max passes when the value is a number at most this one."
         },
         "min": {
-          "description": "Min — the output, as a number, is at least this.",
-          "type": [
-            "string",
-            "number",
-            "boolean",
-            "null"
-          ]
+          "description": "Min passes when the value is a number at least this one."
         },
         "notBetween": {
-          "description": "NotBetween — the output, as a number, is outside an inclusive \"min,max\".",
+          "description": "NotBetween passes when the value is a number outside [min, max].",
+          "items": true,
           "type": [
-            "string",
-            "number",
-            "boolean",
+            "array",
             "null"
           ]
         },
         "notContains": {
-          "description": "NotContains — the output does not contain this text.",
+          "description": "NotContains passes when the value's text does not contain this text.",
           "type": [
             "string",
             "number",
+            "boolean",
+            "null"
+          ]
+        },
+        "notEmpty": {
+          "description": "NotEmpty, when true, passes when the value is not empty, as Empty\nmeans it. false is empty: true.",
+          "type": [
             "boolean",
             "null"
           ]
         },
         "notEquals": {
-          "description": "NotEquals — the output is not this text.",
-          "type": [
-            "string",
-            "number",
-            "boolean",
-            "null"
-          ]
+          "description": "NotEquals passes when the value is not this one."
         },
         "notExists": {
-          "description": "NotExists — true: the output is empty; false: it is non-empty.",
+          "description": "NotExists, when true, passes when the value is absent, null or \"\".\nfalse is exists: true.",
           "type": [
             "boolean",
             "null"
           ]
         },
         "notIn": {
-          "description": "NotIn — the output is none of a comma-separated list.",
+          "description": "NotIn passes when the value equals none of these.",
+          "items": true,
           "type": [
-            "string",
-            "number",
-            "boolean",
+            "array",
             "null"
           ]
         },
         "notPrefix": {
-          "description": "NotPrefix — the output does not start with this text.",
+          "description": "NotPrefix passes when the value's text does not start with this text.",
           "type": [
             "string",
             "number",
@@ -391,7 +355,7 @@
           ]
         },
         "notSuffix": {
-          "description": "NotSuffix — the output does not end with this text.",
+          "description": "NotSuffix passes when the value's text does not end with this text.",
           "type": [
             "string",
             "number",
@@ -409,7 +373,7 @@
           ]
         },
         "prefix": {
-          "description": "Prefix — the output starts with this text.",
+          "description": "Prefix passes when the value's text starts with this text.",
           "type": [
             "string",
             "number",
@@ -418,7 +382,7 @@
           ]
         },
         "regex": {
-          "description": "Regex — the output matches this RE2 pattern.",
+          "description": "Regex passes when the value's text matches this RE2 pattern.",
           "type": [
             "string",
             "number",
@@ -427,10 +391,26 @@
           ]
         },
         "suffix": {
-          "description": "Suffix — the output ends with this text.",
+          "description": "Suffix passes when the value's text ends with this text.",
           "type": [
             "string",
             "number",
+            "boolean",
+            "null"
+          ]
+        },
+        "typeOf": {
+          "description": "TypeOf passes when the value has this type: map, slice, string,\nnumber, bool or null.",
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "null"
+          ]
+        },
+        "unique": {
+          "description": "Unique, when true, passes when no other object has the same value.\nAlways passes where no UniquenessChecker is in the data.",
+          "type": [
             "boolean",
             "null"
           ]
@@ -467,10 +447,18 @@
     },
     "assert.TextAssertion": {
       "additionalProperties": false,
-      "description": "TextAssertion compares an output, trimmed, by the condition operators.",
+      "description": "TextAssertion compares an output, trimmed, by the condition comparisons: each one set must hold.",
       "properties": {
         "between": {
-          "description": "Between — the output, as a number, is inside an inclusive \"min,max\".",
+          "description": "Between passes when the value is a number inside [min, max], inclusive.",
+          "items": true,
+          "type": [
+            "array",
+            "null"
+          ]
+        },
+        "contains": {
+          "description": "Contains passes when the value's text contains this text.",
           "type": [
             "string",
             "number",
@@ -478,26 +466,18 @@
             "null"
           ]
         },
-        "contains": {
-          "description": "Contains — the output contains this text.",
+        "empty": {
+          "description": "Empty, when true, passes when the value is empty whatever its type:\nabsent, null, \"\", [] or {}. false is notEmpty: true.",
           "type": [
-            "string",
-            "number",
             "boolean",
             "null"
           ]
         },
         "equals": {
-          "description": "Equals — the output is exactly this text.",
-          "type": [
-            "string",
-            "number",
-            "boolean",
-            "null"
-          ]
+          "description": "Equals passes when the value is this one: equals: 3, equals: true,\nequals: web. Numbers compare as numbers, bools as bools."
         },
         "exists": {
-          "description": "Exists — true: the output is non-empty; false: it is empty.",
+          "description": "Exists, when true, passes when the value is present: not absent, null\nor \"\". false is notExists: true.",
           "type": [
             "boolean",
             "null"
@@ -515,95 +495,69 @@
           "description": "Expr — expressions that must each come out true (one line, or a\nlist): ${ … } is CEL, {{ … }} a template, both with KEL's functions.\nvalue is what is asserted on (a number, boolean, list or map when it\nis JSON, else the text); object is the whole document, when there is\none."
         },
         "greaterThan": {
-          "description": "GreaterThan — the output, as a number, is above this one (strict).",
-          "type": [
-            "string",
-            "number",
-            "boolean",
-            "null"
-          ]
+          "description": "GreaterThan passes when the value is a number above this one."
         },
         "in": {
-          "description": "In — the output is one of a comma-separated list.",
+          "description": "In passes when the value equals one of these: in: [dev, prod].",
+          "items": true,
           "type": [
-            "string",
-            "number",
-            "boolean",
+            "array",
             "null"
           ]
         },
         "lessThan": {
-          "description": "LessThan — the output, as a number, is below this one (strict).",
-          "type": [
-            "string",
-            "number",
-            "boolean",
-            "null"
-          ]
+          "description": "LessThan passes when the value is a number below this one."
         },
         "max": {
-          "description": "Max — the output, as a number, is at most this.",
-          "type": [
-            "string",
-            "number",
-            "boolean",
-            "null"
-          ]
+          "description": "Max passes when the value is a number at most this one."
         },
         "min": {
-          "description": "Min — the output, as a number, is at least this.",
-          "type": [
-            "string",
-            "number",
-            "boolean",
-            "null"
-          ]
+          "description": "Min passes when the value is a number at least this one."
         },
         "notBetween": {
-          "description": "NotBetween — the output, as a number, is outside an inclusive \"min,max\".",
+          "description": "NotBetween passes when the value is a number outside [min, max].",
+          "items": true,
           "type": [
-            "string",
-            "number",
-            "boolean",
+            "array",
             "null"
           ]
         },
         "notContains": {
-          "description": "NotContains — the output does not contain this text.",
+          "description": "NotContains passes when the value's text does not contain this text.",
           "type": [
             "string",
             "number",
+            "boolean",
+            "null"
+          ]
+        },
+        "notEmpty": {
+          "description": "NotEmpty, when true, passes when the value is not empty, as Empty\nmeans it. false is empty: true.",
+          "type": [
             "boolean",
             "null"
           ]
         },
         "notEquals": {
-          "description": "NotEquals — the output is not this text.",
-          "type": [
-            "string",
-            "number",
-            "boolean",
-            "null"
-          ]
+          "description": "NotEquals passes when the value is not this one."
         },
         "notExists": {
-          "description": "NotExists — true: the output is empty; false: it is non-empty.",
+          "description": "NotExists, when true, passes when the value is absent, null or \"\".\nfalse is exists: true.",
           "type": [
             "boolean",
             "null"
           ]
         },
         "notIn": {
-          "description": "NotIn — the output is none of a comma-separated list.",
+          "description": "NotIn passes when the value equals none of these.",
+          "items": true,
           "type": [
-            "string",
-            "number",
-            "boolean",
+            "array",
             "null"
           ]
         },
         "notPrefix": {
-          "description": "NotPrefix — the output does not start with this text.",
+          "description": "NotPrefix passes when the value's text does not start with this text.",
           "type": [
             "string",
             "number",
@@ -612,7 +566,7 @@
           ]
         },
         "notSuffix": {
-          "description": "NotSuffix — the output does not end with this text.",
+          "description": "NotSuffix passes when the value's text does not end with this text.",
           "type": [
             "string",
             "number",
@@ -621,7 +575,7 @@
           ]
         },
         "prefix": {
-          "description": "Prefix — the output starts with this text.",
+          "description": "Prefix passes when the value's text starts with this text.",
           "type": [
             "string",
             "number",
@@ -630,7 +584,7 @@
           ]
         },
         "regex": {
-          "description": "Regex — the output matches this RE2 pattern.",
+          "description": "Regex passes when the value's text matches this RE2 pattern.",
           "type": [
             "string",
             "number",
@@ -639,10 +593,26 @@
           ]
         },
         "suffix": {
-          "description": "Suffix — the output ends with this text.",
+          "description": "Suffix passes when the value's text ends with this text.",
           "type": [
             "string",
             "number",
+            "boolean",
+            "null"
+          ]
+        },
+        "typeOf": {
+          "description": "TypeOf passes when the value has this type: map, slice, string,\nnumber, bool or null.",
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "null"
+          ]
+        },
+        "unique": {
+          "description": "Unique, when true, passes when no other object has the same value.\nAlways passes where no UniquenessChecker is in the data.",
+          "type": [
             "boolean",
             "null"
           ]
@@ -662,16 +632,15 @@
       "description": "Condition is one test against a data map.",
       "properties": {
         "between": {
-          "description": "Between passes when the field's number is inside an inclusive \"min,max\" range.",
+          "description": "Between passes when the value is a number inside [min, max], inclusive.",
+          "items": true,
           "type": [
-            "string",
-            "number",
-            "boolean",
+            "array",
             "null"
           ]
         },
         "contains": {
-          "description": "Contains passes when the field's value contains this text.",
+          "description": "Contains passes when the value's text contains this text.",
           "type": [
             "string",
             "number",
@@ -710,24 +679,25 @@
           ],
           "description": "Duration — how long a cron-opened window remains active."
         },
-        "equals": {
-          "description": "Equals passes when the field's value is exactly this text.",
+        "empty": {
+          "description": "Empty, when true, passes when the value is empty whatever its type:\nabsent, null, \"\", [] or {}. false is notEmpty: true.",
           "type": [
-            "string",
-            "number",
             "boolean",
             "null"
           ]
         },
+        "equals": {
+          "description": "Equals passes when the value is this one: equals: 3, equals: true,\nequals: web. Numbers compare as numbers, bools as bools."
+        },
         "exists": {
-          "description": "Exists, when true, passes when the field is present and non-empty;\nfalse is notExists: true. A condition with no comparison at all means\nexists.",
+          "description": "Exists, when true, passes when the value is present: not absent, null\nor \"\". false is notExists: true.",
           "type": [
             "boolean",
             "null"
           ]
         },
         "field": {
-          "description": "Field — dot-notation path to the value tested, e.g. \"spec.environment\",\n\"metrics.queueDepth\". A template expression is resolved first.",
+          "description": "Field — dot-notation path to the value tested, e.g. \"spec.environment\",\n\"metrics.queueDepth\". An expression ({{ }} or ${ }) is resolved first.",
           "type": [
             "string",
             "number",
@@ -736,49 +706,24 @@
           ]
         },
         "greaterThan": {
-          "description": "GreaterThan passes when the field's number is above this one (strict).",
-          "type": [
-            "string",
-            "number",
-            "boolean",
-            "null"
-          ]
+          "description": "GreaterThan passes when the value is a number above this one."
         },
         "in": {
-          "description": "In passes when the field's value is one of a comma-separated list.",
+          "description": "In passes when the value equals one of these: in: [dev, prod].",
+          "items": true,
           "type": [
-            "string",
-            "number",
-            "boolean",
+            "array",
             "null"
           ]
         },
         "lessThan": {
-          "description": "LessThan passes when the field's number is below this one (strict).",
-          "type": [
-            "string",
-            "number",
-            "boolean",
-            "null"
-          ]
+          "description": "LessThan passes when the value is a number below this one."
         },
         "max": {
-          "description": "Max is an inclusive upper bound: the field's number is at most this.",
-          "type": [
-            "string",
-            "number",
-            "boolean",
-            "null"
-          ]
+          "description": "Max passes when the value is a number at most this one."
         },
         "min": {
-          "description": "Min is an inclusive lower bound: the field's number is at least this.",
-          "type": [
-            "string",
-            "number",
-            "boolean",
-            "null"
-          ]
+          "description": "Min passes when the value is a number at least this one."
         },
         "negate": {
           "description": "Negate — when true, the result of this condition is inverted.\nApplies to all condition types: field comparisons, time windows, dayOfWeek, cron.\n\n  when:\n    - dayOfWeek:\n        weekday: true\n      negate: true   # passes on weekends",
@@ -788,7 +733,15 @@
           ]
         },
         "notBetween": {
-          "description": "NotBetween passes when the field's number is outside an inclusive \"min,max\" range.",
+          "description": "NotBetween passes when the value is a number outside [min, max].",
+          "items": true,
+          "type": [
+            "array",
+            "null"
+          ]
+        },
+        "notContains": {
+          "description": "NotContains passes when the value's text does not contain this text.",
           "type": [
             "string",
             "number",
@@ -796,42 +749,33 @@
             "null"
           ]
         },
-        "notContains": {
-          "description": "NotContains passes when the field's value does not contain this text.",
+        "notEmpty": {
+          "description": "NotEmpty, when true, passes when the value is not empty, as Empty\nmeans it. false is empty: true.",
           "type": [
-            "string",
-            "number",
             "boolean",
             "null"
           ]
         },
         "notEquals": {
-          "description": "NotEquals passes when the field's value is not this text.",
-          "type": [
-            "string",
-            "number",
-            "boolean",
-            "null"
-          ]
+          "description": "NotEquals passes when the value is not this one."
         },
         "notExists": {
-          "description": "NotExists, when true, passes when the field is absent or empty;\nfalse is exists: true.",
+          "description": "NotExists, when true, passes when the value is absent, null or \"\".\nfalse is exists: true.",
           "type": [
             "boolean",
             "null"
           ]
         },
         "notIn": {
-          "description": "NotIn passes when the field's value is none of a comma-separated list.",
+          "description": "NotIn passes when the value equals none of these.",
+          "items": true,
           "type": [
-            "string",
-            "number",
-            "boolean",
+            "array",
             "null"
           ]
         },
         "notPrefix": {
-          "description": "NotPrefix passes when the field's value does not start with this text.",
+          "description": "NotPrefix passes when the value's text does not start with this text.",
           "type": [
             "string",
             "number",
@@ -840,7 +784,7 @@
           ]
         },
         "notSuffix": {
-          "description": "NotSuffix passes when the field's value does not end with this text.",
+          "description": "NotSuffix passes when the value's text does not end with this text.",
           "type": [
             "string",
             "number",
@@ -849,7 +793,7 @@
           ]
         },
         "prefix": {
-          "description": "Prefix passes when the field's value starts with this text.",
+          "description": "Prefix passes when the value's text starts with this text.",
           "type": [
             "string",
             "number",
@@ -858,7 +802,7 @@
           ]
         },
         "regex": {
-          "description": "Regex passes when the field's value matches this RE2 pattern.",
+          "description": "Regex passes when the value's text matches this RE2 pattern.",
           "type": [
             "string",
             "number",
@@ -867,7 +811,7 @@
           ]
         },
         "suffix": {
-          "description": "Suffix passes when the field's value ends with this text.",
+          "description": "Suffix passes when the value's text ends with this text.",
           "type": [
             "string",
             "number",
@@ -887,7 +831,7 @@
           "description": "Time — active when the current time is within the declared window.\nAfter and Before are both optional; omit one for a half-open range.\n  or:\n    - time:\n        after: \"08:00\"\n        before: \"20:00\""
         },
         "typeOf": {
-          "description": "TypeOf passes when the field's value has this type: map, slice,\nstring, number, bool or null.",
+          "description": "TypeOf passes when the value has this type: map, slice, string,\nnumber, bool or null.",
           "type": [
             "string",
             "number",
@@ -896,7 +840,7 @@
           ]
         },
         "unique": {
-          "description": "Unique, when true, passes when no other object has the same value at\nField. Always passes where no UniquenessChecker is in the data.",
+          "description": "Unique, when true, passes when no other object has the same value.\nAlways passes where no UniquenessChecker is in the data.",
           "type": [
             "boolean",
             "null"
@@ -1212,16 +1156,15 @@
           "description": "Assert checks the output with the full block: also supports text: lists\nand json: path-scoped comparisons."
         },
         "between": {
-          "description": "Between — the output, as a number, is inside an inclusive \"min,max\".",
+          "description": "Between passes when the value is a number inside [min, max], inclusive.",
+          "items": true,
           "type": [
-            "string",
-            "number",
-            "boolean",
+            "array",
             "null"
           ]
         },
         "contains": {
-          "description": "Contains — the output contains this text.",
+          "description": "Contains passes when the value's text contains this text.",
           "type": [
             "string",
             "number",
@@ -1240,17 +1183,18 @@
           ],
           "description": "CountLines makes the value the number of output lines that match any\nof these patterns, for equals:, min:, max: and the other number checks.\nPlain text works as it is; RE2 symbols (^, $, |) are there when needed."
         },
-        "equals": {
-          "description": "Equals — the output is exactly this text.",
+        "empty": {
+          "description": "Empty, when true, passes when the value is empty whatever its type:\nabsent, null, \"\", [] or {}. false is notEmpty: true.",
           "type": [
-            "string",
-            "number",
             "boolean",
             "null"
           ]
         },
+        "equals": {
+          "description": "Equals passes when the value is this one: equals: 3, equals: true,\nequals: web. Numbers compare as numbers, bools as bools."
+        },
         "exists": {
-          "description": "Exists — true: the output is non-empty; false: it is empty.",
+          "description": "Exists, when true, passes when the value is present: not absent, null\nor \"\". false is notExists: true.",
           "type": [
             "boolean",
             "null"
@@ -1275,20 +1219,13 @@
           "description": "Expr — expressions that must each come out true (one line, or a\nlist): ${ … } is CEL, {{ … }} a template, both with KEL's functions.\nvalue is what is asserted on (a number, boolean, list or map when it\nis JSON, else the text); object is the whole document, when there is\none."
         },
         "greaterThan": {
-          "description": "GreaterThan — the output, as a number, is above this one (strict).",
-          "type": [
-            "string",
-            "number",
-            "boolean",
-            "null"
-          ]
+          "description": "GreaterThan passes when the value is a number above this one."
         },
         "in": {
-          "description": "In — the output is one of a comma-separated list.",
+          "description": "In passes when the value equals one of these: in: [dev, prod].",
+          "items": true,
           "type": [
-            "string",
-            "number",
-            "boolean",
+            "array",
             "null"
           ]
         },
@@ -1322,77 +1259,58 @@
           ]
         },
         "lessThan": {
-          "description": "LessThan — the output, as a number, is below this one (strict).",
-          "type": [
-            "string",
-            "number",
-            "boolean",
-            "null"
-          ]
+          "description": "LessThan passes when the value is a number below this one."
         },
         "max": {
-          "description": "Max — the output, as a number, is at most this.",
-          "type": [
-            "string",
-            "number",
-            "boolean",
-            "null"
-          ]
+          "description": "Max passes when the value is a number at most this one."
         },
         "min": {
-          "description": "Min — the output, as a number, is at least this.",
-          "type": [
-            "string",
-            "number",
-            "boolean",
-            "null"
-          ]
+          "description": "Min passes when the value is a number at least this one."
         },
         "notBetween": {
-          "description": "NotBetween — the output, as a number, is outside an inclusive \"min,max\".",
+          "description": "NotBetween passes when the value is a number outside [min, max].",
+          "items": true,
           "type": [
-            "string",
-            "number",
-            "boolean",
+            "array",
             "null"
           ]
         },
         "notContains": {
-          "description": "NotContains — the output does not contain this text.",
+          "description": "NotContains passes when the value's text does not contain this text.",
           "type": [
             "string",
             "number",
+            "boolean",
+            "null"
+          ]
+        },
+        "notEmpty": {
+          "description": "NotEmpty, when true, passes when the value is not empty, as Empty\nmeans it. false is empty: true.",
+          "type": [
             "boolean",
             "null"
           ]
         },
         "notEquals": {
-          "description": "NotEquals — the output is not this text.",
-          "type": [
-            "string",
-            "number",
-            "boolean",
-            "null"
-          ]
+          "description": "NotEquals passes when the value is not this one."
         },
         "notExists": {
-          "description": "NotExists — true: the output is empty; false: it is non-empty.",
+          "description": "NotExists, when true, passes when the value is absent, null or \"\".\nfalse is exists: true.",
           "type": [
             "boolean",
             "null"
           ]
         },
         "notIn": {
-          "description": "NotIn — the output is none of a comma-separated list.",
+          "description": "NotIn passes when the value equals none of these.",
+          "items": true,
           "type": [
-            "string",
-            "number",
-            "boolean",
+            "array",
             "null"
           ]
         },
         "notPrefix": {
-          "description": "NotPrefix — the output does not start with this text.",
+          "description": "NotPrefix passes when the value's text does not start with this text.",
           "type": [
             "string",
             "number",
@@ -1401,7 +1319,7 @@
           ]
         },
         "notSuffix": {
-          "description": "NotSuffix — the output does not end with this text.",
+          "description": "NotSuffix passes when the value's text does not end with this text.",
           "type": [
             "string",
             "number",
@@ -1410,7 +1328,7 @@
           ]
         },
         "prefix": {
-          "description": "Prefix — the output starts with this text.",
+          "description": "Prefix passes when the value's text starts with this text.",
           "type": [
             "string",
             "number",
@@ -1419,7 +1337,7 @@
           ]
         },
         "regex": {
-          "description": "Regex — the output matches this RE2 pattern.",
+          "description": "Regex passes when the value's text matches this RE2 pattern.",
           "type": [
             "string",
             "number",
@@ -1437,10 +1355,26 @@
           ]
         },
         "suffix": {
-          "description": "Suffix — the output ends with this text.",
+          "description": "Suffix passes when the value's text ends with this text.",
           "type": [
             "string",
             "number",
+            "boolean",
+            "null"
+          ]
+        },
+        "typeOf": {
+          "description": "TypeOf passes when the value has this type: map, slice, string,\nnumber, bool or null.",
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "null"
+          ]
+        },
+        "unique": {
+          "description": "Unique, when true, passes when no other object has the same value.\nAlways passes where no UniquenessChecker is in the data.",
+          "type": [
             "boolean",
             "null"
           ]
@@ -1525,11 +1459,10 @@
           "description": "Auth sends a bearer token from a Secret or an environment variable."
         },
         "between": {
-          "description": "Between — the output, as a number, is inside an inclusive \"min,max\".",
+          "description": "Between passes when the value is a number inside [min, max], inclusive.",
+          "items": true,
           "type": [
-            "string",
-            "number",
-            "boolean",
+            "array",
             "null"
           ]
         },
@@ -1552,7 +1485,7 @@
           ]
         },
         "contains": {
-          "description": "Contains — the output contains this text.",
+          "description": "Contains passes when the value's text contains this text.",
           "type": [
             "string",
             "number",
@@ -1578,17 +1511,18 @@
           ],
           "description": "CountLines makes the value the number of output lines that match any\nof these patterns, for equals:, min:, max: and the other number checks.\nPlain text works as it is; RE2 symbols (^, $, |) are there when needed."
         },
-        "equals": {
-          "description": "Equals — the output is exactly this text.",
+        "empty": {
+          "description": "Empty, when true, passes when the value is empty whatever its type:\nabsent, null, \"\", [] or {}. false is notEmpty: true.",
           "type": [
-            "string",
-            "number",
             "boolean",
             "null"
           ]
         },
+        "equals": {
+          "description": "Equals passes when the value is this one: equals: 3, equals: true,\nequals: web. Numbers compare as numbers, bools as bools."
+        },
         "exists": {
-          "description": "Exists — true: the output is non-empty; false: it is empty.",
+          "description": "Exists, when true, passes when the value is present: not absent, null\nor \"\". false is notExists: true.",
           "type": [
             "boolean",
             "null"
@@ -1616,13 +1550,7 @@
           "description": "Expr — expressions that must each come out true (one line, or a\nlist): ${ … } is CEL, {{ … }} a template, both with KEL's functions.\nvalue is what is asserted on (a number, boolean, list or map when it\nis JSON, else the text); object is the whole document, when there is\none."
         },
         "greaterThan": {
-          "description": "GreaterThan — the output, as a number, is above this one (strict).",
-          "type": [
-            "string",
-            "number",
-            "boolean",
-            "null"
-          ]
+          "description": "GreaterThan passes when the value is a number above this one."
         },
         "headers": {
           "additionalProperties": {
@@ -1639,11 +1567,10 @@
           ]
         },
         "in": {
-          "description": "In — the output is one of a comma-separated list.",
+          "description": "In passes when the value equals one of these: in: [dev, prod].",
+          "items": true,
           "type": [
-            "string",
-            "number",
-            "boolean",
+            "array",
             "null"
           ]
         },
@@ -1675,22 +1602,10 @@
           ]
         },
         "lessThan": {
-          "description": "LessThan — the output, as a number, is below this one (strict).",
-          "type": [
-            "string",
-            "number",
-            "boolean",
-            "null"
-          ]
+          "description": "LessThan passes when the value is a number below this one."
         },
         "max": {
-          "description": "Max — the output, as a number, is at most this.",
-          "type": [
-            "string",
-            "number",
-            "boolean",
-            "null"
-          ]
+          "description": "Max passes when the value is a number at most this one."
         },
         "method": {
           "description": "Method is the HTTP method; GET by default.",
@@ -1702,13 +1617,7 @@
           ]
         },
         "min": {
-          "description": "Min — the output, as a number, is at least this.",
-          "type": [
-            "string",
-            "number",
-            "boolean",
-            "null"
-          ]
+          "description": "Min passes when the value is a number at least this one."
         },
         "name": {
           "description": "Name labels the call in messages and results.",
@@ -1720,7 +1629,15 @@
           ]
         },
         "notBetween": {
-          "description": "NotBetween — the output, as a number, is outside an inclusive \"min,max\".",
+          "description": "NotBetween passes when the value is a number outside [min, max].",
+          "items": true,
+          "type": [
+            "array",
+            "null"
+          ]
+        },
+        "notContains": {
+          "description": "NotContains passes when the value's text does not contain this text.",
           "type": [
             "string",
             "number",
@@ -1728,42 +1645,33 @@
             "null"
           ]
         },
-        "notContains": {
-          "description": "NotContains — the output does not contain this text.",
+        "notEmpty": {
+          "description": "NotEmpty, when true, passes when the value is not empty, as Empty\nmeans it. false is empty: true.",
           "type": [
-            "string",
-            "number",
             "boolean",
             "null"
           ]
         },
         "notEquals": {
-          "description": "NotEquals — the output is not this text.",
-          "type": [
-            "string",
-            "number",
-            "boolean",
-            "null"
-          ]
+          "description": "NotEquals passes when the value is not this one."
         },
         "notExists": {
-          "description": "NotExists — true: the output is empty; false: it is non-empty.",
+          "description": "NotExists, when true, passes when the value is absent, null or \"\".\nfalse is exists: true.",
           "type": [
             "boolean",
             "null"
           ]
         },
         "notIn": {
-          "description": "NotIn — the output is none of a comma-separated list.",
+          "description": "NotIn passes when the value equals none of these.",
+          "items": true,
           "type": [
-            "string",
-            "number",
-            "boolean",
+            "array",
             "null"
           ]
         },
         "notPrefix": {
-          "description": "NotPrefix — the output does not start with this text.",
+          "description": "NotPrefix passes when the value's text does not start with this text.",
           "type": [
             "string",
             "number",
@@ -1772,7 +1680,7 @@
           ]
         },
         "notSuffix": {
-          "description": "NotSuffix — the output does not end with this text.",
+          "description": "NotSuffix passes when the value's text does not end with this text.",
           "type": [
             "string",
             "number",
@@ -1791,7 +1699,7 @@
           ]
         },
         "prefix": {
-          "description": "Prefix — the output starts with this text.",
+          "description": "Prefix passes when the value's text starts with this text.",
           "type": [
             "string",
             "number",
@@ -1818,7 +1726,7 @@
           ]
         },
         "regex": {
-          "description": "Regex — the output matches this RE2 pattern.",
+          "description": "Regex passes when the value's text matches this RE2 pattern.",
           "type": [
             "string",
             "number",
@@ -1834,7 +1742,7 @@
           ]
         },
         "suffix": {
-          "description": "Suffix — the output ends with this text.",
+          "description": "Suffix passes when the value's text ends with this text.",
           "type": [
             "string",
             "number",
@@ -1847,6 +1755,22 @@
           "type": [
             "string",
             "number",
+            "boolean",
+            "null"
+          ]
+        },
+        "typeOf": {
+          "description": "TypeOf passes when the value has this type: map, slice, string,\nnumber, bool or null.",
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "null"
+          ]
+        },
+        "unique": {
+          "description": "Unique, when true, passes when no other object has the same value.\nAlways passes where no UniquenessChecker is in the data.",
+          "type": [
             "boolean",
             "null"
           ]
@@ -2102,7 +2026,15 @@
               "description": "Assert checks the output: the comparisons conditions use."
             },
             "between": {
-              "description": "Between — the output, as a number, is inside an inclusive \"min,max\".",
+              "description": "Between passes when the value is a number inside [min, max], inclusive.",
+              "items": true,
+              "type": [
+                "array",
+                "null"
+              ]
+            },
+            "contains": {
+              "description": "Contains passes when the value's text contains this text.",
               "type": [
                 "string",
                 "number",
@@ -2110,26 +2042,18 @@
                 "null"
               ]
             },
-            "contains": {
-              "description": "Contains — the output contains this text.",
+            "empty": {
+              "description": "Empty, when true, passes when the value is empty whatever its type:\nabsent, null, \"\", [] or {}. false is notEmpty: true.",
               "type": [
-                "string",
-                "number",
                 "boolean",
                 "null"
               ]
             },
             "equals": {
-              "description": "Equals — the output is exactly this text.",
-              "type": [
-                "string",
-                "number",
-                "boolean",
-                "null"
-              ]
+              "description": "Equals passes when the value is this one: equals: 3, equals: true,\nequals: web. Numbers compare as numbers, bools as bools."
             },
             "exists": {
-              "description": "Exists — true: the output is non-empty; false: it is empty.",
+              "description": "Exists, when true, passes when the value is present: not absent, null\nor \"\". false is notExists: true.",
               "type": [
                 "boolean",
                 "null"
@@ -2163,20 +2087,13 @@
               ]
             },
             "greaterThan": {
-              "description": "GreaterThan — the output, as a number, is above this one (strict).",
-              "type": [
-                "string",
-                "number",
-                "boolean",
-                "null"
-              ]
+              "description": "GreaterThan passes when the value is a number above this one."
             },
             "in": {
-              "description": "In — the output is one of a comma-separated list.",
+              "description": "In passes when the value equals one of these: in: [dev, prod].",
+              "items": true,
               "type": [
-                "string",
-                "number",
-                "boolean",
+                "array",
                 "null"
               ]
             },
@@ -2199,31 +2116,13 @@
               ]
             },
             "lessThan": {
-              "description": "LessThan — the output, as a number, is below this one (strict).",
-              "type": [
-                "string",
-                "number",
-                "boolean",
-                "null"
-              ]
+              "description": "LessThan passes when the value is a number below this one."
             },
             "max": {
-              "description": "Max — the output, as a number, is at most this.",
-              "type": [
-                "string",
-                "number",
-                "boolean",
-                "null"
-              ]
+              "description": "Max passes when the value is a number at most this one."
             },
             "min": {
-              "description": "Min — the output, as a number, is at least this.",
-              "type": [
-                "string",
-                "number",
-                "boolean",
-                "null"
-              ]
+              "description": "Min passes when the value is a number at least this one."
             },
             "namespace": {
               "description": "Namespace overrides the namespace for resources that don't declare one.",
@@ -2235,7 +2134,15 @@
               ]
             },
             "notBetween": {
-              "description": "NotBetween — the output, as a number, is outside an inclusive \"min,max\".",
+              "description": "NotBetween passes when the value is a number outside [min, max].",
+              "items": true,
+              "type": [
+                "array",
+                "null"
+              ]
+            },
+            "notContains": {
+              "description": "NotContains passes when the value's text does not contain this text.",
               "type": [
                 "string",
                 "number",
@@ -2243,42 +2150,33 @@
                 "null"
               ]
             },
-            "notContains": {
-              "description": "NotContains — the output does not contain this text.",
+            "notEmpty": {
+              "description": "NotEmpty, when true, passes when the value is not empty, as Empty\nmeans it. false is empty: true.",
               "type": [
-                "string",
-                "number",
                 "boolean",
                 "null"
               ]
             },
             "notEquals": {
-              "description": "NotEquals — the output is not this text.",
-              "type": [
-                "string",
-                "number",
-                "boolean",
-                "null"
-              ]
+              "description": "NotEquals passes when the value is not this one."
             },
             "notExists": {
-              "description": "NotExists — true: the output is empty; false: it is non-empty.",
+              "description": "NotExists, when true, passes when the value is absent, null or \"\".\nfalse is exists: true.",
               "type": [
                 "boolean",
                 "null"
               ]
             },
             "notIn": {
-              "description": "NotIn — the output is none of a comma-separated list.",
+              "description": "NotIn passes when the value equals none of these.",
+              "items": true,
               "type": [
-                "string",
-                "number",
-                "boolean",
+                "array",
                 "null"
               ]
             },
             "notPrefix": {
-              "description": "NotPrefix — the output does not start with this text.",
+              "description": "NotPrefix passes when the value's text does not start with this text.",
               "type": [
                 "string",
                 "number",
@@ -2287,7 +2185,7 @@
               ]
             },
             "notSuffix": {
-              "description": "NotSuffix — the output does not end with this text.",
+              "description": "NotSuffix passes when the value's text does not end with this text.",
               "type": [
                 "string",
                 "number",
@@ -2296,7 +2194,7 @@
               ]
             },
             "prefix": {
-              "description": "Prefix — the output starts with this text.",
+              "description": "Prefix passes when the value's text starts with this text.",
               "type": [
                 "string",
                 "number",
@@ -2305,7 +2203,7 @@
               ]
             },
             "regex": {
-              "description": "Regex — the output matches this RE2 pattern.",
+              "description": "Regex passes when the value's text matches this RE2 pattern.",
               "type": [
                 "string",
                 "number",
@@ -2314,10 +2212,26 @@
               ]
             },
             "suffix": {
-              "description": "Suffix — the output ends with this text.",
+              "description": "Suffix passes when the value's text ends with this text.",
               "type": [
                 "string",
                 "number",
+                "boolean",
+                "null"
+              ]
+            },
+            "typeOf": {
+              "description": "TypeOf passes when the value has this type: map, slice, string,\nnumber, bool or null.",
+              "type": [
+                "string",
+                "number",
+                "boolean",
+                "null"
+              ]
+            },
+            "unique": {
+              "description": "Unique, when true, passes when no other object has the same value.\nAlways passes where no UniquenessChecker is in the data.",
+              "type": [
                 "boolean",
                 "null"
               ]
@@ -2353,7 +2267,15 @@
           "description": "Assert checks the output: the comparisons conditions use."
         },
         "between": {
-          "description": "Between — the output, as a number, is inside an inclusive \"min,max\".",
+          "description": "Between passes when the value is a number inside [min, max], inclusive.",
+          "items": true,
+          "type": [
+            "array",
+            "null"
+          ]
+        },
+        "contains": {
+          "description": "Contains passes when the value's text contains this text.",
           "type": [
             "string",
             "number",
@@ -2361,26 +2283,18 @@
             "null"
           ]
         },
-        "contains": {
-          "description": "Contains — the output contains this text.",
+        "empty": {
+          "description": "Empty, when true, passes when the value is empty whatever its type:\nabsent, null, \"\", [] or {}. false is notEmpty: true.",
           "type": [
-            "string",
-            "number",
             "boolean",
             "null"
           ]
         },
         "equals": {
-          "description": "Equals — the output is exactly this text.",
-          "type": [
-            "string",
-            "number",
-            "boolean",
-            "null"
-          ]
+          "description": "Equals passes when the value is this one: equals: 3, equals: true,\nequals: web. Numbers compare as numbers, bools as bools."
         },
         "exists": {
-          "description": "Exists — true: the output is non-empty; false: it is empty.",
+          "description": "Exists, when true, passes when the value is present: not absent, null\nor \"\". false is notExists: true.",
           "type": [
             "boolean",
             "null"
@@ -2398,20 +2312,13 @@
           "description": "Expr — expressions that must each come out true (one line, or a\nlist): ${ … } is CEL, {{ … }} a template, both with KEL's functions.\nvalue is what is asserted on (a number, boolean, list or map when it\nis JSON, else the text); object is the whole document, when there is\none."
         },
         "greaterThan": {
-          "description": "GreaterThan — the output, as a number, is above this one (strict).",
-          "type": [
-            "string",
-            "number",
-            "boolean",
-            "null"
-          ]
+          "description": "GreaterThan passes when the value is a number above this one."
         },
         "in": {
-          "description": "In — the output is one of a comma-separated list.",
+          "description": "In passes when the value equals one of these: in: [dev, prod].",
+          "items": true,
           "type": [
-            "string",
-            "number",
-            "boolean",
+            "array",
             "null"
           ]
         },
@@ -2425,31 +2332,13 @@
           ]
         },
         "lessThan": {
-          "description": "LessThan — the output, as a number, is below this one (strict).",
-          "type": [
-            "string",
-            "number",
-            "boolean",
-            "null"
-          ]
+          "description": "LessThan passes when the value is a number below this one."
         },
         "max": {
-          "description": "Max — the output, as a number, is at most this.",
-          "type": [
-            "string",
-            "number",
-            "boolean",
-            "null"
-          ]
+          "description": "Max passes when the value is a number at most this one."
         },
         "min": {
-          "description": "Min — the output, as a number, is at least this.",
-          "type": [
-            "string",
-            "number",
-            "boolean",
-            "null"
-          ]
+          "description": "Min passes when the value is a number at least this one."
         },
         "namespace": {
           "description": "Namespace scopes the check. Omit for cluster-scoped checks.",
@@ -2461,7 +2350,15 @@
           ]
         },
         "notBetween": {
-          "description": "NotBetween — the output, as a number, is outside an inclusive \"min,max\".",
+          "description": "NotBetween passes when the value is a number outside [min, max].",
+          "items": true,
+          "type": [
+            "array",
+            "null"
+          ]
+        },
+        "notContains": {
+          "description": "NotContains passes when the value's text does not contain this text.",
           "type": [
             "string",
             "number",
@@ -2469,42 +2366,33 @@
             "null"
           ]
         },
-        "notContains": {
-          "description": "NotContains — the output does not contain this text.",
+        "notEmpty": {
+          "description": "NotEmpty, when true, passes when the value is not empty, as Empty\nmeans it. false is empty: true.",
           "type": [
-            "string",
-            "number",
             "boolean",
             "null"
           ]
         },
         "notEquals": {
-          "description": "NotEquals — the output is not this text.",
-          "type": [
-            "string",
-            "number",
-            "boolean",
-            "null"
-          ]
+          "description": "NotEquals passes when the value is not this one."
         },
         "notExists": {
-          "description": "NotExists — true: the output is empty; false: it is non-empty.",
+          "description": "NotExists, when true, passes when the value is absent, null or \"\".\nfalse is exists: true.",
           "type": [
             "boolean",
             "null"
           ]
         },
         "notIn": {
-          "description": "NotIn — the output is none of a comma-separated list.",
+          "description": "NotIn passes when the value equals none of these.",
+          "items": true,
           "type": [
-            "string",
-            "number",
-            "boolean",
+            "array",
             "null"
           ]
         },
         "notPrefix": {
-          "description": "NotPrefix — the output does not start with this text.",
+          "description": "NotPrefix passes when the value's text does not start with this text.",
           "type": [
             "string",
             "number",
@@ -2513,7 +2401,7 @@
           ]
         },
         "notSuffix": {
-          "description": "NotSuffix — the output does not end with this text.",
+          "description": "NotSuffix passes when the value's text does not end with this text.",
           "type": [
             "string",
             "number",
@@ -2522,7 +2410,7 @@
           ]
         },
         "prefix": {
-          "description": "Prefix — the output starts with this text.",
+          "description": "Prefix passes when the value's text starts with this text.",
           "type": [
             "string",
             "number",
@@ -2531,7 +2419,7 @@
           ]
         },
         "regex": {
-          "description": "Regex — the output matches this RE2 pattern.",
+          "description": "Regex passes when the value's text matches this RE2 pattern.",
           "type": [
             "string",
             "number",
@@ -2549,10 +2437,26 @@
           ]
         },
         "suffix": {
-          "description": "Suffix — the output ends with this text.",
+          "description": "Suffix passes when the value's text ends with this text.",
           "type": [
             "string",
             "number",
+            "boolean",
+            "null"
+          ]
+        },
+        "typeOf": {
+          "description": "TypeOf passes when the value has this type: map, slice, string,\nnumber, bool or null.",
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "null"
+          ]
+        },
+        "unique": {
+          "description": "Unique, when true, passes when no other object has the same value.\nAlways passes where no UniquenessChecker is in the data.",
+          "type": [
             "boolean",
             "null"
           ]
@@ -2585,11 +2489,10 @@
           "description": "Assert checks the output: the comparisons conditions use."
         },
         "between": {
-          "description": "Between — the output, as a number, is inside an inclusive \"min,max\".",
+          "description": "Between passes when the value is a number inside [min, max], inclusive.",
+          "items": true,
           "type": [
-            "string",
-            "number",
-            "boolean",
+            "array",
             "null"
           ]
         },
@@ -2603,7 +2506,7 @@
           ]
         },
         "contains": {
-          "description": "Contains — the output contains this text.",
+          "description": "Contains passes when the value's text contains this text.",
           "type": [
             "string",
             "number",
@@ -2622,17 +2525,18 @@
           ],
           "description": "CountLines makes the value the number of output lines that match any\nof these patterns, for equals:, min:, max: and the other number checks.\nPlain text works as it is; RE2 symbols (^, $, |) are there when needed."
         },
-        "equals": {
-          "description": "Equals — the output is exactly this text.",
+        "empty": {
+          "description": "Empty, when true, passes when the value is empty whatever its type:\nabsent, null, \"\", [] or {}. false is notEmpty: true.",
           "type": [
-            "string",
-            "number",
             "boolean",
             "null"
           ]
         },
+        "equals": {
+          "description": "Equals passes when the value is this one: equals: 3, equals: true,\nequals: web. Numbers compare as numbers, bools as bools."
+        },
         "exists": {
-          "description": "Exists — true: the output is non-empty; false: it is empty.",
+          "description": "Exists, when true, passes when the value is present: not absent, null\nor \"\". false is notExists: true.",
           "type": [
             "boolean",
             "null"
@@ -2650,20 +2554,13 @@
           "description": "Expr — expressions that must each come out true (one line, or a\nlist): ${ … } is CEL, {{ … }} a template, both with KEL's functions.\nvalue is what is asserted on (a number, boolean, list or map when it\nis JSON, else the text); object is the whole document, when there is\none."
         },
         "greaterThan": {
-          "description": "GreaterThan — the output, as a number, is above this one (strict).",
-          "type": [
-            "string",
-            "number",
-            "boolean",
-            "null"
-          ]
+          "description": "GreaterThan passes when the value is a number above this one."
         },
         "in": {
-          "description": "In — the output is one of a comma-separated list.",
+          "description": "In passes when the value equals one of these: in: [dev, prod].",
+          "items": true,
           "type": [
-            "string",
-            "number",
-            "boolean",
+            "array",
             "null"
           ]
         },
@@ -2704,31 +2601,13 @@
           ]
         },
         "lessThan": {
-          "description": "LessThan — the output, as a number, is below this one (strict).",
-          "type": [
-            "string",
-            "number",
-            "boolean",
-            "null"
-          ]
+          "description": "LessThan passes when the value is a number below this one."
         },
         "max": {
-          "description": "Max — the output, as a number, is at most this.",
-          "type": [
-            "string",
-            "number",
-            "boolean",
-            "null"
-          ]
+          "description": "Max passes when the value is a number at most this one."
         },
         "min": {
-          "description": "Min — the output, as a number, is at least this.",
-          "type": [
-            "string",
-            "number",
-            "boolean",
-            "null"
-          ]
+          "description": "Min passes when the value is a number at least this one."
         },
         "name": {
           "description": "Name is the pod name. Use LabelSelector to match by label instead.",
@@ -2749,7 +2628,15 @@
           ]
         },
         "notBetween": {
-          "description": "NotBetween — the output, as a number, is outside an inclusive \"min,max\".",
+          "description": "NotBetween passes when the value is a number outside [min, max].",
+          "items": true,
+          "type": [
+            "array",
+            "null"
+          ]
+        },
+        "notContains": {
+          "description": "NotContains passes when the value's text does not contain this text.",
           "type": [
             "string",
             "number",
@@ -2757,42 +2644,33 @@
             "null"
           ]
         },
-        "notContains": {
-          "description": "NotContains — the output does not contain this text.",
+        "notEmpty": {
+          "description": "NotEmpty, when true, passes when the value is not empty, as Empty\nmeans it. false is empty: true.",
           "type": [
-            "string",
-            "number",
             "boolean",
             "null"
           ]
         },
         "notEquals": {
-          "description": "NotEquals — the output is not this text.",
-          "type": [
-            "string",
-            "number",
-            "boolean",
-            "null"
-          ]
+          "description": "NotEquals passes when the value is not this one."
         },
         "notExists": {
-          "description": "NotExists — true: the output is empty; false: it is non-empty.",
+          "description": "NotExists, when true, passes when the value is absent, null or \"\".\nfalse is exists: true.",
           "type": [
             "boolean",
             "null"
           ]
         },
         "notIn": {
-          "description": "NotIn — the output is none of a comma-separated list.",
+          "description": "NotIn passes when the value equals none of these.",
+          "items": true,
           "type": [
-            "string",
-            "number",
-            "boolean",
+            "array",
             "null"
           ]
         },
         "notPrefix": {
-          "description": "NotPrefix — the output does not start with this text.",
+          "description": "NotPrefix passes when the value's text does not start with this text.",
           "type": [
             "string",
             "number",
@@ -2801,7 +2679,7 @@
           ]
         },
         "notSuffix": {
-          "description": "NotSuffix — the output does not end with this text.",
+          "description": "NotSuffix passes when the value's text does not end with this text.",
           "type": [
             "string",
             "number",
@@ -2810,7 +2688,7 @@
           ]
         },
         "prefix": {
-          "description": "Prefix — the output starts with this text.",
+          "description": "Prefix passes when the value's text starts with this text.",
           "type": [
             "string",
             "number",
@@ -2819,7 +2697,7 @@
           ]
         },
         "regex": {
-          "description": "Regex — the output matches this RE2 pattern.",
+          "description": "Regex passes when the value's text matches this RE2 pattern.",
           "type": [
             "string",
             "number",
@@ -2837,10 +2715,26 @@
           ]
         },
         "suffix": {
-          "description": "Suffix — the output ends with this text.",
+          "description": "Suffix passes when the value's text ends with this text.",
           "type": [
             "string",
             "number",
+            "boolean",
+            "null"
+          ]
+        },
+        "typeOf": {
+          "description": "TypeOf passes when the value has this type: map, slice, string,\nnumber, bool or null.",
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "null"
+          ]
+        },
+        "unique": {
+          "description": "Unique, when true, passes when no other object has the same value.\nAlways passes where no UniquenessChecker is in the data.",
+          "type": [
             "boolean",
             "null"
           ]
@@ -2972,7 +2866,15 @@
           "description": "Assert checks the output: the comparisons conditions use."
         },
         "between": {
-          "description": "Between — the output, as a number, is inside an inclusive \"min,max\".",
+          "description": "Between passes when the value is a number inside [min, max], inclusive.",
+          "items": true,
+          "type": [
+            "array",
+            "null"
+          ]
+        },
+        "contains": {
+          "description": "Contains passes when the value's text contains this text.",
           "type": [
             "string",
             "number",
@@ -2980,26 +2882,18 @@
             "null"
           ]
         },
-        "contains": {
-          "description": "Contains — the output contains this text.",
+        "empty": {
+          "description": "Empty, when true, passes when the value is empty whatever its type:\nabsent, null, \"\", [] or {}. false is notEmpty: true.",
           "type": [
-            "string",
-            "number",
             "boolean",
             "null"
           ]
         },
         "equals": {
-          "description": "Equals — the output is exactly this text.",
-          "type": [
-            "string",
-            "number",
-            "boolean",
-            "null"
-          ]
+          "description": "Equals passes when the value is this one: equals: 3, equals: true,\nequals: web. Numbers compare as numbers, bools as bools."
         },
         "exists": {
-          "description": "Exists — true: the output is non-empty; false: it is empty.",
+          "description": "Exists, when true, passes when the value is present: not absent, null\nor \"\". false is notExists: true.",
           "type": [
             "boolean",
             "null"
@@ -3017,20 +2911,13 @@
           "description": "Expr — expressions that must each come out true (one line, or a\nlist): ${ … } is CEL, {{ … }} a template, both with KEL's functions.\nvalue is what is asserted on (a number, boolean, list or map when it\nis JSON, else the text); object is the whole document, when there is\none."
         },
         "greaterThan": {
-          "description": "GreaterThan — the output, as a number, is above this one (strict).",
-          "type": [
-            "string",
-            "number",
-            "boolean",
-            "null"
-          ]
+          "description": "GreaterThan passes when the value is a number above this one."
         },
         "in": {
-          "description": "In — the output is one of a comma-separated list.",
+          "description": "In passes when the value equals one of these: in: [dev, prod].",
+          "items": true,
           "type": [
-            "string",
-            "number",
-            "boolean",
+            "array",
             "null"
           ]
         },
@@ -3062,31 +2949,13 @@
           ]
         },
         "lessThan": {
-          "description": "LessThan — the output, as a number, is below this one (strict).",
-          "type": [
-            "string",
-            "number",
-            "boolean",
-            "null"
-          ]
+          "description": "LessThan passes when the value is a number below this one."
         },
         "max": {
-          "description": "Max — the output, as a number, is at most this.",
-          "type": [
-            "string",
-            "number",
-            "boolean",
-            "null"
-          ]
+          "description": "Max passes when the value is a number at most this one."
         },
         "min": {
-          "description": "Min — the output, as a number, is at least this.",
-          "type": [
-            "string",
-            "number",
-            "boolean",
-            "null"
-          ]
+          "description": "Min passes when the value is a number at least this one."
         },
         "name": {
           "description": "Name is the resource name. Use LabelSelector to match by label instead.",
@@ -3107,7 +2976,15 @@
           ]
         },
         "notBetween": {
-          "description": "NotBetween — the output, as a number, is outside an inclusive \"min,max\".",
+          "description": "NotBetween passes when the value is a number outside [min, max].",
+          "items": true,
+          "type": [
+            "array",
+            "null"
+          ]
+        },
+        "notContains": {
+          "description": "NotContains passes when the value's text does not contain this text.",
           "type": [
             "string",
             "number",
@@ -3115,42 +2992,33 @@
             "null"
           ]
         },
-        "notContains": {
-          "description": "NotContains — the output does not contain this text.",
+        "notEmpty": {
+          "description": "NotEmpty, when true, passes when the value is not empty, as Empty\nmeans it. false is empty: true.",
           "type": [
-            "string",
-            "number",
             "boolean",
             "null"
           ]
         },
         "notEquals": {
-          "description": "NotEquals — the output is not this text.",
-          "type": [
-            "string",
-            "number",
-            "boolean",
-            "null"
-          ]
+          "description": "NotEquals passes when the value is not this one."
         },
         "notExists": {
-          "description": "NotExists — true: the output is empty; false: it is non-empty.",
+          "description": "NotExists, when true, passes when the value is absent, null or \"\".\nfalse is exists: true.",
           "type": [
             "boolean",
             "null"
           ]
         },
         "notIn": {
-          "description": "NotIn — the output is none of a comma-separated list.",
+          "description": "NotIn passes when the value equals none of these.",
+          "items": true,
           "type": [
-            "string",
-            "number",
-            "boolean",
+            "array",
             "null"
           ]
         },
         "notPrefix": {
-          "description": "NotPrefix — the output does not start with this text.",
+          "description": "NotPrefix passes when the value's text does not start with this text.",
           "type": [
             "string",
             "number",
@@ -3159,7 +3027,7 @@
           ]
         },
         "notSuffix": {
-          "description": "NotSuffix — the output does not end with this text.",
+          "description": "NotSuffix passes when the value's text does not end with this text.",
           "type": [
             "string",
             "number",
@@ -3168,7 +3036,7 @@
           ]
         },
         "prefix": {
-          "description": "Prefix — the output starts with this text.",
+          "description": "Prefix passes when the value's text starts with this text.",
           "type": [
             "string",
             "number",
@@ -3177,7 +3045,7 @@
           ]
         },
         "regex": {
-          "description": "Regex — the output matches this RE2 pattern.",
+          "description": "Regex passes when the value's text matches this RE2 pattern.",
           "type": [
             "string",
             "number",
@@ -3186,10 +3054,26 @@
           ]
         },
         "suffix": {
-          "description": "Suffix — the output ends with this text.",
+          "description": "Suffix passes when the value's text ends with this text.",
           "type": [
             "string",
             "number",
+            "boolean",
+            "null"
+          ]
+        },
+        "typeOf": {
+          "description": "TypeOf passes when the value has this type: map, slice, string,\nnumber, bool or null.",
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "null"
+          ]
+        },
+        "unique": {
+          "description": "Unique, when true, passes when no other object has the same value.\nAlways passes where no UniquenessChecker is in the data.",
+          "type": [
             "boolean",
             "null"
           ]
@@ -3213,7 +3097,15 @@
           "description": "Assert checks the output: the comparisons conditions use."
         },
         "between": {
-          "description": "Between — the output, as a number, is inside an inclusive \"min,max\".",
+          "description": "Between passes when the value is a number inside [min, max], inclusive.",
+          "items": true,
+          "type": [
+            "array",
+            "null"
+          ]
+        },
+        "contains": {
+          "description": "Contains passes when the value's text contains this text.",
           "type": [
             "string",
             "number",
@@ -3221,26 +3113,18 @@
             "null"
           ]
         },
-        "contains": {
-          "description": "Contains — the output contains this text.",
+        "empty": {
+          "description": "Empty, when true, passes when the value is empty whatever its type:\nabsent, null, \"\", [] or {}. false is notEmpty: true.",
           "type": [
-            "string",
-            "number",
             "boolean",
             "null"
           ]
         },
         "equals": {
-          "description": "Equals — the output is exactly this text.",
-          "type": [
-            "string",
-            "number",
-            "boolean",
-            "null"
-          ]
+          "description": "Equals passes when the value is this one: equals: 3, equals: true,\nequals: web. Numbers compare as numbers, bools as bools."
         },
         "exists": {
-          "description": "Exists — true: the output is non-empty; false: it is empty.",
+          "description": "Exists, when true, passes when the value is present: not absent, null\nor \"\". false is notExists: true.",
           "type": [
             "boolean",
             "null"
@@ -3258,20 +3142,13 @@
           "description": "Expr — expressions that must each come out true (one line, or a\nlist): ${ … } is CEL, {{ … }} a template, both with KEL's functions.\nvalue is what is asserted on (a number, boolean, list or map when it\nis JSON, else the text); object is the whole document, when there is\none."
         },
         "greaterThan": {
-          "description": "GreaterThan — the output, as a number, is above this one (strict).",
-          "type": [
-            "string",
-            "number",
-            "boolean",
-            "null"
-          ]
+          "description": "GreaterThan passes when the value is a number above this one."
         },
         "in": {
-          "description": "In — the output is one of a comma-separated list.",
+          "description": "In passes when the value equals one of these: in: [dev, prod].",
+          "items": true,
           "type": [
-            "string",
-            "number",
-            "boolean",
+            "array",
             "null"
           ]
         },
@@ -3294,31 +3171,13 @@
           ]
         },
         "lessThan": {
-          "description": "LessThan — the output, as a number, is below this one (strict).",
-          "type": [
-            "string",
-            "number",
-            "boolean",
-            "null"
-          ]
+          "description": "LessThan passes when the value is a number below this one."
         },
         "max": {
-          "description": "Max — the output, as a number, is at most this.",
-          "type": [
-            "string",
-            "number",
-            "boolean",
-            "null"
-          ]
+          "description": "Max passes when the value is a number at most this one."
         },
         "min": {
-          "description": "Min — the output, as a number, is at least this.",
-          "type": [
-            "string",
-            "number",
-            "boolean",
-            "null"
-          ]
+          "description": "Min passes when the value is a number at least this one."
         },
         "name": {
           "description": "Name is the resource name.",
@@ -3339,7 +3198,15 @@
           ]
         },
         "notBetween": {
-          "description": "NotBetween — the output, as a number, is outside an inclusive \"min,max\".",
+          "description": "NotBetween passes when the value is a number outside [min, max].",
+          "items": true,
+          "type": [
+            "array",
+            "null"
+          ]
+        },
+        "notContains": {
+          "description": "NotContains passes when the value's text does not contain this text.",
           "type": [
             "string",
             "number",
@@ -3347,42 +3214,33 @@
             "null"
           ]
         },
-        "notContains": {
-          "description": "NotContains — the output does not contain this text.",
+        "notEmpty": {
+          "description": "NotEmpty, when true, passes when the value is not empty, as Empty\nmeans it. false is empty: true.",
           "type": [
-            "string",
-            "number",
             "boolean",
             "null"
           ]
         },
         "notEquals": {
-          "description": "NotEquals — the output is not this text.",
-          "type": [
-            "string",
-            "number",
-            "boolean",
-            "null"
-          ]
+          "description": "NotEquals passes when the value is not this one."
         },
         "notExists": {
-          "description": "NotExists — true: the output is empty; false: it is non-empty.",
+          "description": "NotExists, when true, passes when the value is absent, null or \"\".\nfalse is exists: true.",
           "type": [
             "boolean",
             "null"
           ]
         },
         "notIn": {
-          "description": "NotIn — the output is none of a comma-separated list.",
+          "description": "NotIn passes when the value equals none of these.",
+          "items": true,
           "type": [
-            "string",
-            "number",
-            "boolean",
+            "array",
             "null"
           ]
         },
         "notPrefix": {
-          "description": "NotPrefix — the output does not start with this text.",
+          "description": "NotPrefix passes when the value's text does not start with this text.",
           "type": [
             "string",
             "number",
@@ -3391,7 +3249,7 @@
           ]
         },
         "notSuffix": {
-          "description": "NotSuffix — the output does not end with this text.",
+          "description": "NotSuffix passes when the value's text does not end with this text.",
           "type": [
             "string",
             "number",
@@ -3400,7 +3258,7 @@
           ]
         },
         "prefix": {
-          "description": "Prefix — the output starts with this text.",
+          "description": "Prefix passes when the value's text starts with this text.",
           "type": [
             "string",
             "number",
@@ -3409,7 +3267,7 @@
           ]
         },
         "regex": {
-          "description": "Regex — the output matches this RE2 pattern.",
+          "description": "Regex passes when the value's text matches this RE2 pattern.",
           "type": [
             "string",
             "number",
@@ -3418,10 +3276,26 @@
           ]
         },
         "suffix": {
-          "description": "Suffix — the output ends with this text.",
+          "description": "Suffix passes when the value's text ends with this text.",
           "type": [
             "string",
             "number",
+            "boolean",
+            "null"
+          ]
+        },
+        "typeOf": {
+          "description": "TypeOf passes when the value has this type: map, slice, string,\nnumber, bool or null.",
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "null"
+          ]
+        },
+        "unique": {
+          "description": "Unique, when true, passes when no other object has the same value.\nAlways passes where no UniquenessChecker is in the data.",
+          "type": [
             "boolean",
             "null"
           ]
@@ -3445,11 +3319,10 @@
           "description": "Assert checks the output: the comparisons conditions use."
         },
         "between": {
-          "description": "Between — the output, as a number, is inside an inclusive \"min,max\".",
+          "description": "Between passes when the value is a number inside [min, max], inclusive.",
+          "items": true,
           "type": [
-            "string",
-            "number",
-            "boolean",
+            "array",
             "null"
           ]
         },
@@ -3477,7 +3350,7 @@
           ]
         },
         "contains": {
-          "description": "Contains — the output contains this text.",
+          "description": "Contains passes when the value's text contains this text.",
           "type": [
             "string",
             "number",
@@ -3496,17 +3369,18 @@
           ],
           "description": "CountLines makes the value the number of output lines that match any\nof these patterns, for equals:, min:, max: and the other number checks.\nPlain text works as it is; RE2 symbols (^, $, |) are there when needed."
         },
-        "equals": {
-          "description": "Equals — the output is exactly this text.",
+        "empty": {
+          "description": "Empty, when true, passes when the value is empty whatever its type:\nabsent, null, \"\", [] or {}. false is notEmpty: true.",
           "type": [
-            "string",
-            "number",
             "boolean",
             "null"
           ]
         },
+        "equals": {
+          "description": "Equals passes when the value is this one: equals: 3, equals: true,\nequals: web. Numbers compare as numbers, bools as bools."
+        },
         "exists": {
-          "description": "Exists — true: the output is non-empty; false: it is empty.",
+          "description": "Exists, when true, passes when the value is present: not absent, null\nor \"\". false is notExists: true.",
           "type": [
             "boolean",
             "null"
@@ -3524,20 +3398,13 @@
           "description": "Expr — expressions that must each come out true (one line, or a\nlist): ${ … } is CEL, {{ … }} a template, both with KEL's functions.\nvalue is what is asserted on (a number, boolean, list or map when it\nis JSON, else the text); object is the whole document, when there is\none."
         },
         "greaterThan": {
-          "description": "GreaterThan — the output, as a number, is above this one (strict).",
-          "type": [
-            "string",
-            "number",
-            "boolean",
-            "null"
-          ]
+          "description": "GreaterThan passes when the value is a number above this one."
         },
         "in": {
-          "description": "In — the output is one of a comma-separated list.",
+          "description": "In passes when the value equals one of these: in: [dev, prod].",
+          "items": true,
           "type": [
-            "string",
-            "number",
-            "boolean",
+            "array",
             "null"
           ]
         },
@@ -3589,31 +3456,13 @@
           "description": "LeaderElection resolves the target pod from a Kubernetes Lease holder.\nMutually exclusive with name and labelSelector."
         },
         "lessThan": {
-          "description": "LessThan — the output, as a number, is below this one (strict).",
-          "type": [
-            "string",
-            "number",
-            "boolean",
-            "null"
-          ]
+          "description": "LessThan passes when the value is a number below this one."
         },
         "max": {
-          "description": "Max — the output, as a number, is at most this.",
-          "type": [
-            "string",
-            "number",
-            "boolean",
-            "null"
-          ]
+          "description": "Max passes when the value is a number at most this one."
         },
         "min": {
-          "description": "Min — the output, as a number, is at least this.",
-          "type": [
-            "string",
-            "number",
-            "boolean",
-            "null"
-          ]
+          "description": "Min passes when the value is a number at least this one."
         },
         "name": {
           "description": "Name is the pod name. Use LabelSelector or LeaderElection to match instead.",
@@ -3634,7 +3483,15 @@
           ]
         },
         "notBetween": {
-          "description": "NotBetween — the output, as a number, is outside an inclusive \"min,max\".",
+          "description": "NotBetween passes when the value is a number outside [min, max].",
+          "items": true,
+          "type": [
+            "array",
+            "null"
+          ]
+        },
+        "notContains": {
+          "description": "NotContains passes when the value's text does not contain this text.",
           "type": [
             "string",
             "number",
@@ -3642,42 +3499,33 @@
             "null"
           ]
         },
-        "notContains": {
-          "description": "NotContains — the output does not contain this text.",
+        "notEmpty": {
+          "description": "NotEmpty, when true, passes when the value is not empty, as Empty\nmeans it. false is empty: true.",
           "type": [
-            "string",
-            "number",
             "boolean",
             "null"
           ]
         },
         "notEquals": {
-          "description": "NotEquals — the output is not this text.",
-          "type": [
-            "string",
-            "number",
-            "boolean",
-            "null"
-          ]
+          "description": "NotEquals passes when the value is not this one."
         },
         "notExists": {
-          "description": "NotExists — true: the output is empty; false: it is non-empty.",
+          "description": "NotExists, when true, passes when the value is absent, null or \"\".\nfalse is exists: true.",
           "type": [
             "boolean",
             "null"
           ]
         },
         "notIn": {
-          "description": "NotIn — the output is none of a comma-separated list.",
+          "description": "NotIn passes when the value equals none of these.",
+          "items": true,
           "type": [
-            "string",
-            "number",
-            "boolean",
+            "array",
             "null"
           ]
         },
         "notPrefix": {
-          "description": "NotPrefix — the output does not start with this text.",
+          "description": "NotPrefix passes when the value's text does not start with this text.",
           "type": [
             "string",
             "number",
@@ -3686,7 +3534,7 @@
           ]
         },
         "notSuffix": {
-          "description": "NotSuffix — the output does not end with this text.",
+          "description": "NotSuffix passes when the value's text does not end with this text.",
           "type": [
             "string",
             "number",
@@ -3695,7 +3543,7 @@
           ]
         },
         "prefix": {
-          "description": "Prefix — the output starts with this text.",
+          "description": "Prefix passes when the value's text starts with this text.",
           "type": [
             "string",
             "number",
@@ -3704,7 +3552,7 @@
           ]
         },
         "regex": {
-          "description": "Regex — the output matches this RE2 pattern.",
+          "description": "Regex passes when the value's text matches this RE2 pattern.",
           "type": [
             "string",
             "number",
@@ -3713,10 +3561,26 @@
           ]
         },
         "suffix": {
-          "description": "Suffix — the output ends with this text.",
+          "description": "Suffix passes when the value's text ends with this text.",
           "type": [
             "string",
             "number",
+            "boolean",
+            "null"
+          ]
+        },
+        "typeOf": {
+          "description": "TypeOf passes when the value has this type: map, slice, string,\nnumber, bool or null.",
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "null"
+          ]
+        },
+        "unique": {
+          "description": "Unique, when true, passes when no other object has the same value.\nAlways passes where no UniquenessChecker is in the data.",
+          "type": [
             "boolean",
             "null"
           ]
@@ -3749,16 +3613,15 @@
           "description": "Assert checks the output: the comparisons conditions use."
         },
         "between": {
-          "description": "Between — the output, as a number, is inside an inclusive \"min,max\".",
+          "description": "Between passes when the value is a number inside [min, max], inclusive.",
+          "items": true,
           "type": [
-            "string",
-            "number",
-            "boolean",
+            "array",
             "null"
           ]
         },
         "contains": {
-          "description": "Contains — the output contains this text.",
+          "description": "Contains passes when the value's text contains this text.",
           "type": [
             "string",
             "number",
@@ -3777,17 +3640,18 @@
           ],
           "description": "CountLines makes the value the number of output lines that match any\nof these patterns, for equals:, min:, max: and the other number checks.\nPlain text works as it is; RE2 symbols (^, $, |) are there when needed."
         },
-        "equals": {
-          "description": "Equals — the output is exactly this text.",
+        "empty": {
+          "description": "Empty, when true, passes when the value is empty whatever its type:\nabsent, null, \"\", [] or {}. false is notEmpty: true.",
           "type": [
-            "string",
-            "number",
             "boolean",
             "null"
           ]
         },
+        "equals": {
+          "description": "Equals passes when the value is this one: equals: 3, equals: true,\nequals: web. Numbers compare as numbers, bools as bools."
+        },
         "exists": {
-          "description": "Exists — true: the output is non-empty; false: it is empty.",
+          "description": "Exists, when true, passes when the value is present: not absent, null\nor \"\". false is notExists: true.",
           "type": [
             "boolean",
             "null"
@@ -3823,20 +3687,13 @@
           ]
         },
         "greaterThan": {
-          "description": "GreaterThan — the output, as a number, is above this one (strict).",
-          "type": [
-            "string",
-            "number",
-            "boolean",
-            "null"
-          ]
+          "description": "GreaterThan passes when the value is a number above this one."
         },
         "in": {
-          "description": "In — the output is one of a comma-separated list.",
+          "description": "In passes when the value equals one of these: in: [dev, prod].",
+          "items": true,
           "type": [
-            "string",
-            "number",
-            "boolean",
+            "array",
             "null"
           ]
         },
@@ -3897,13 +3754,7 @@
           ]
         },
         "lessThan": {
-          "description": "LessThan — the output, as a number, is below this one (strict).",
-          "type": [
-            "string",
-            "number",
-            "boolean",
-            "null"
-          ]
+          "description": "LessThan passes when the value is a number below this one."
         },
         "match": {
           "description": "Match is what the object must contain, in its own shape: every key\ngiven must be there and match, lists element by element, a literal\nequal and a ${ … } or {{ … }} value an expression that must be true\n(value, object). It is flattened into json: assertions (MatchAssertions).",
@@ -3913,22 +3764,10 @@
           ]
         },
         "max": {
-          "description": "Max — the output, as a number, is at most this.",
-          "type": [
-            "string",
-            "number",
-            "boolean",
-            "null"
-          ]
+          "description": "Max passes when the value is a number at most this one."
         },
         "min": {
-          "description": "Min — the output, as a number, is at least this.",
-          "type": [
-            "string",
-            "number",
-            "boolean",
-            "null"
-          ]
+          "description": "Min passes when the value is a number at least this one."
         },
         "name": {
           "description": "Name is the resource name.",
@@ -3949,7 +3788,15 @@
           ]
         },
         "notBetween": {
-          "description": "NotBetween — the output, as a number, is outside an inclusive \"min,max\".",
+          "description": "NotBetween passes when the value is a number outside [min, max].",
+          "items": true,
+          "type": [
+            "array",
+            "null"
+          ]
+        },
+        "notContains": {
+          "description": "NotContains passes when the value's text does not contain this text.",
           "type": [
             "string",
             "number",
@@ -3957,42 +3804,33 @@
             "null"
           ]
         },
-        "notContains": {
-          "description": "NotContains — the output does not contain this text.",
+        "notEmpty": {
+          "description": "NotEmpty, when true, passes when the value is not empty, as Empty\nmeans it. false is empty: true.",
           "type": [
-            "string",
-            "number",
             "boolean",
             "null"
           ]
         },
         "notEquals": {
-          "description": "NotEquals — the output is not this text.",
-          "type": [
-            "string",
-            "number",
-            "boolean",
-            "null"
-          ]
+          "description": "NotEquals passes when the value is not this one."
         },
         "notExists": {
-          "description": "NotExists — true: the output is empty; false: it is non-empty.",
+          "description": "NotExists, when true, passes when the value is absent, null or \"\".\nfalse is exists: true.",
           "type": [
             "boolean",
             "null"
           ]
         },
         "notIn": {
-          "description": "NotIn — the output is none of a comma-separated list.",
+          "description": "NotIn passes when the value equals none of these.",
+          "items": true,
           "type": [
-            "string",
-            "number",
-            "boolean",
+            "array",
             "null"
           ]
         },
         "notPrefix": {
-          "description": "NotPrefix — the output does not start with this text.",
+          "description": "NotPrefix passes when the value's text does not start with this text.",
           "type": [
             "string",
             "number",
@@ -4001,7 +3839,7 @@
           ]
         },
         "notSuffix": {
-          "description": "NotSuffix — the output does not end with this text.",
+          "description": "NotSuffix passes when the value's text does not end with this text.",
           "type": [
             "string",
             "number",
@@ -4019,7 +3857,7 @@
           ]
         },
         "prefix": {
-          "description": "Prefix — the output starts with this text.",
+          "description": "Prefix passes when the value's text starts with this text.",
           "type": [
             "string",
             "number",
@@ -4028,7 +3866,7 @@
           ]
         },
         "regex": {
-          "description": "Regex — the output matches this RE2 pattern.",
+          "description": "Regex passes when the value's text matches this RE2 pattern.",
           "type": [
             "string",
             "number",
@@ -4057,10 +3895,26 @@
           "description": "Snapshot is a file the object, normalized (identity, timestamps,\nmanaged fields and status left out), must equal."
         },
         "suffix": {
-          "description": "Suffix — the output ends with this text.",
+          "description": "Suffix passes when the value's text ends with this text.",
           "type": [
             "string",
             "number",
+            "boolean",
+            "null"
+          ]
+        },
+        "typeOf": {
+          "description": "TypeOf passes when the value has this type: map, slice, string,\nnumber, bool or null.",
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "null"
+          ]
+        },
+        "unique": {
+          "description": "Unique, when true, passes when no other object has the same value.\nAlways passes where no UniquenessChecker is in the data.",
+          "type": [
             "boolean",
             "null"
           ]
@@ -4118,11 +3972,10 @@
           "description": "Assert checks the output: the comparisons conditions use."
         },
         "between": {
-          "description": "Between — the output, as a number, is inside an inclusive \"min,max\".",
+          "description": "Between passes when the value is a number inside [min, max], inclusive.",
+          "items": true,
           "type": [
-            "string",
-            "number",
-            "boolean",
+            "array",
             "null"
           ]
         },
@@ -4136,7 +3989,7 @@
           ]
         },
         "contains": {
-          "description": "Contains — the output contains this text.",
+          "description": "Contains passes when the value's text contains this text.",
           "type": [
             "string",
             "number",
@@ -4155,17 +4008,18 @@
           ],
           "description": "CountLines makes the value the number of output lines that match any\nof these patterns, for equals:, min:, max: and the other number checks.\nPlain text works as it is; RE2 symbols (^, $, |) are there when needed."
         },
-        "equals": {
-          "description": "Equals — the output is exactly this text.",
+        "empty": {
+          "description": "Empty, when true, passes when the value is empty whatever its type:\nabsent, null, \"\", [] or {}. false is notEmpty: true.",
           "type": [
-            "string",
-            "number",
             "boolean",
             "null"
           ]
         },
+        "equals": {
+          "description": "Equals passes when the value is this one: equals: 3, equals: true,\nequals: web. Numbers compare as numbers, bools as bools."
+        },
         "exists": {
-          "description": "Exists — true: the output is non-empty; false: it is empty.",
+          "description": "Exists, when true, passes when the value is present: not absent, null\nor \"\". false is notExists: true.",
           "type": [
             "boolean",
             "null"
@@ -4183,20 +4037,13 @@
           "description": "Expr — expressions that must each come out true (one line, or a\nlist): ${ … } is CEL, {{ … }} a template, both with KEL's functions.\nvalue is what is asserted on (a number, boolean, list or map when it\nis JSON, else the text); object is the whole document, when there is\none."
         },
         "greaterThan": {
-          "description": "GreaterThan — the output, as a number, is above this one (strict).",
-          "type": [
-            "string",
-            "number",
-            "boolean",
-            "null"
-          ]
+          "description": "GreaterThan passes when the value is a number above this one."
         },
         "in": {
-          "description": "In — the output is one of a comma-separated list.",
+          "description": "In passes when the value equals one of these: in: [dev, prod].",
+          "items": true,
           "type": [
-            "string",
-            "number",
-            "boolean",
+            "array",
             "null"
           ]
         },
@@ -4248,31 +4095,13 @@
           "description": "LeaderElection resolves the target pod from a Kubernetes Lease holder.\nMutually exclusive with Name and LabelSelector."
         },
         "lessThan": {
-          "description": "LessThan — the output, as a number, is below this one (strict).",
-          "type": [
-            "string",
-            "number",
-            "boolean",
-            "null"
-          ]
+          "description": "LessThan passes when the value is a number below this one."
         },
         "max": {
-          "description": "Max — the output, as a number, is at most this.",
-          "type": [
-            "string",
-            "number",
-            "boolean",
-            "null"
-          ]
+          "description": "Max passes when the value is a number at most this one."
         },
         "min": {
-          "description": "Min — the output, as a number, is at least this.",
-          "type": [
-            "string",
-            "number",
-            "boolean",
-            "null"
-          ]
+          "description": "Min passes when the value is a number at least this one."
         },
         "name": {
           "description": "Name is the pod name. Use LabelSelector or LeaderElection instead.",
@@ -4293,7 +4122,15 @@
           ]
         },
         "notBetween": {
-          "description": "NotBetween — the output, as a number, is outside an inclusive \"min,max\".",
+          "description": "NotBetween passes when the value is a number outside [min, max].",
+          "items": true,
+          "type": [
+            "array",
+            "null"
+          ]
+        },
+        "notContains": {
+          "description": "NotContains passes when the value's text does not contain this text.",
           "type": [
             "string",
             "number",
@@ -4301,42 +4138,33 @@
             "null"
           ]
         },
-        "notContains": {
-          "description": "NotContains — the output does not contain this text.",
+        "notEmpty": {
+          "description": "NotEmpty, when true, passes when the value is not empty, as Empty\nmeans it. false is empty: true.",
           "type": [
-            "string",
-            "number",
             "boolean",
             "null"
           ]
         },
         "notEquals": {
-          "description": "NotEquals — the output is not this text.",
-          "type": [
-            "string",
-            "number",
-            "boolean",
-            "null"
-          ]
+          "description": "NotEquals passes when the value is not this one."
         },
         "notExists": {
-          "description": "NotExists — true: the output is empty; false: it is non-empty.",
+          "description": "NotExists, when true, passes when the value is absent, null or \"\".\nfalse is exists: true.",
           "type": [
             "boolean",
             "null"
           ]
         },
         "notIn": {
-          "description": "NotIn — the output is none of a comma-separated list.",
+          "description": "NotIn passes when the value equals none of these.",
+          "items": true,
           "type": [
-            "string",
-            "number",
-            "boolean",
+            "array",
             "null"
           ]
         },
         "notPrefix": {
-          "description": "NotPrefix — the output does not start with this text.",
+          "description": "NotPrefix passes when the value's text does not start with this text.",
           "type": [
             "string",
             "number",
@@ -4345,7 +4173,7 @@
           ]
         },
         "notSuffix": {
-          "description": "NotSuffix — the output does not end with this text.",
+          "description": "NotSuffix passes when the value's text does not end with this text.",
           "type": [
             "string",
             "number",
@@ -4363,7 +4191,7 @@
           ]
         },
         "prefix": {
-          "description": "Prefix — the output starts with this text.",
+          "description": "Prefix passes when the value's text starts with this text.",
           "type": [
             "string",
             "number",
@@ -4372,7 +4200,7 @@
           ]
         },
         "regex": {
-          "description": "Regex — the output matches this RE2 pattern.",
+          "description": "Regex passes when the value's text matches this RE2 pattern.",
           "type": [
             "string",
             "number",
@@ -4390,7 +4218,7 @@
           ]
         },
         "suffix": {
-          "description": "Suffix — the output ends with this text.",
+          "description": "Suffix passes when the value's text ends with this text.",
           "type": [
             "string",
             "number",
@@ -4402,6 +4230,22 @@
           "description": "Tail keeps only the last N lines of each pod\\'s log, as kubectl logs\n--tail. Empty or 0: the whole log.",
           "type": [
             "integer",
+            "null"
+          ]
+        },
+        "typeOf": {
+          "description": "TypeOf passes when the value has this type: map, slice, string,\nnumber, bool or null.",
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "null"
+          ]
+        },
+        "unique": {
+          "description": "Unique, when true, passes when no other object has the same value.\nAlways passes where no UniquenessChecker is in the data.",
+          "type": [
+            "boolean",
             "null"
           ]
         },
@@ -4525,11 +4369,10 @@
           "description": "Assert checks the output: the comparisons conditions use."
         },
         "between": {
-          "description": "Between — the output, as a number, is inside an inclusive \"min,max\".",
+          "description": "Between passes when the value is a number inside [min, max], inclusive.",
+          "items": true,
           "type": [
-            "string",
-            "number",
-            "boolean",
+            "array",
             "null"
           ]
         },
@@ -4552,7 +4395,7 @@
           ]
         },
         "contains": {
-          "description": "Contains — the output contains this text.",
+          "description": "Contains passes when the value's text contains this text.",
           "type": [
             "string",
             "number",
@@ -4571,17 +4414,18 @@
           ],
           "description": "CountLines makes the value the number of output lines that match any\nof these patterns, for equals:, min:, max: and the other number checks.\nPlain text works as it is; RE2 symbols (^, $, |) are there when needed."
         },
-        "equals": {
-          "description": "Equals — the output is exactly this text.",
+        "empty": {
+          "description": "Empty, when true, passes when the value is empty whatever its type:\nabsent, null, \"\", [] or {}. false is notEmpty: true.",
           "type": [
-            "string",
-            "number",
             "boolean",
             "null"
           ]
         },
+        "equals": {
+          "description": "Equals passes when the value is this one: equals: 3, equals: true,\nequals: web. Numbers compare as numbers, bools as bools."
+        },
         "exists": {
-          "description": "Exists — true: the output is non-empty; false: it is empty.",
+          "description": "Exists, when true, passes when the value is present: not absent, null\nor \"\". false is notExists: true.",
           "type": [
             "boolean",
             "null"
@@ -4599,13 +4443,7 @@
           "description": "Expr — expressions that must each come out true (one line, or a\nlist): ${ … } is CEL, {{ … }} a template, both with KEL's functions.\nvalue is what is asserted on (a number, boolean, list or map when it\nis JSON, else the text); object is the whole document, when there is\none."
         },
         "greaterThan": {
-          "description": "GreaterThan — the output, as a number, is above this one (strict).",
-          "type": [
-            "string",
-            "number",
-            "boolean",
-            "null"
-          ]
+          "description": "GreaterThan passes when the value is a number above this one."
         },
         "headers": {
           "additionalProperties": {
@@ -4622,11 +4460,10 @@
           ]
         },
         "in": {
-          "description": "In — the output is one of a comma-separated list.",
+          "description": "In passes when the value equals one of these: in: [dev, prod].",
+          "items": true,
           "type": [
-            "string",
-            "number",
-            "boolean",
+            "array",
             "null"
           ]
         },
@@ -4669,22 +4506,10 @@
           "description": "LeaderElection resolves the port-forward target from a Kubernetes Lease object.\nWhen set, service and pod are ignored — the current lease holder is used instead.\nThe lease namespace defaults to the port-forward namespace."
         },
         "lessThan": {
-          "description": "LessThan — the output, as a number, is below this one (strict).",
-          "type": [
-            "string",
-            "number",
-            "boolean",
-            "null"
-          ]
+          "description": "LessThan passes when the value is a number below this one."
         },
         "max": {
-          "description": "Max — the output, as a number, is at most this.",
-          "type": [
-            "string",
-            "number",
-            "boolean",
-            "null"
-          ]
+          "description": "Max passes when the value is a number at most this one."
         },
         "method": {
           "description": "Method is the HTTP method. Defaults to GET.",
@@ -4696,13 +4521,7 @@
           ]
         },
         "min": {
-          "description": "Min — the output, as a number, is at least this.",
-          "type": [
-            "string",
-            "number",
-            "boolean",
-            "null"
-          ]
+          "description": "Min passes when the value is a number at least this one."
         },
         "namespace": {
           "description": "Namespace to look in. Defaults to \"default\".",
@@ -4714,7 +4533,15 @@
           ]
         },
         "notBetween": {
-          "description": "NotBetween — the output, as a number, is outside an inclusive \"min,max\".",
+          "description": "NotBetween passes when the value is a number outside [min, max].",
+          "items": true,
+          "type": [
+            "array",
+            "null"
+          ]
+        },
+        "notContains": {
+          "description": "NotContains passes when the value's text does not contain this text.",
           "type": [
             "string",
             "number",
@@ -4722,42 +4549,33 @@
             "null"
           ]
         },
-        "notContains": {
-          "description": "NotContains — the output does not contain this text.",
+        "notEmpty": {
+          "description": "NotEmpty, when true, passes when the value is not empty, as Empty\nmeans it. false is empty: true.",
           "type": [
-            "string",
-            "number",
             "boolean",
             "null"
           ]
         },
         "notEquals": {
-          "description": "NotEquals — the output is not this text.",
-          "type": [
-            "string",
-            "number",
-            "boolean",
-            "null"
-          ]
+          "description": "NotEquals passes when the value is not this one."
         },
         "notExists": {
-          "description": "NotExists — true: the output is empty; false: it is non-empty.",
+          "description": "NotExists, when true, passes when the value is absent, null or \"\".\nfalse is exists: true.",
           "type": [
             "boolean",
             "null"
           ]
         },
         "notIn": {
-          "description": "NotIn — the output is none of a comma-separated list.",
+          "description": "NotIn passes when the value equals none of these.",
+          "items": true,
           "type": [
-            "string",
-            "number",
-            "boolean",
+            "array",
             "null"
           ]
         },
         "notPrefix": {
-          "description": "NotPrefix — the output does not start with this text.",
+          "description": "NotPrefix passes when the value's text does not start with this text.",
           "type": [
             "string",
             "number",
@@ -4766,7 +4584,7 @@
           ]
         },
         "notSuffix": {
-          "description": "NotSuffix — the output does not end with this text.",
+          "description": "NotSuffix passes when the value's text does not end with this text.",
           "type": [
             "string",
             "number",
@@ -4800,7 +4618,7 @@
           ]
         },
         "prefix": {
-          "description": "Prefix — the output starts with this text.",
+          "description": "Prefix passes when the value's text starts with this text.",
           "type": [
             "string",
             "number",
@@ -4809,7 +4627,7 @@
           ]
         },
         "regex": {
-          "description": "Regex — the output matches this RE2 pattern.",
+          "description": "Regex passes when the value's text matches this RE2 pattern.",
           "type": [
             "string",
             "number",
@@ -4834,10 +4652,26 @@
           ]
         },
         "suffix": {
-          "description": "Suffix — the output ends with this text.",
+          "description": "Suffix passes when the value's text ends with this text.",
           "type": [
             "string",
             "number",
+            "boolean",
+            "null"
+          ]
+        },
+        "typeOf": {
+          "description": "TypeOf passes when the value has this type: map, slice, string,\nnumber, bool or null.",
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "null"
+          ]
+        },
+        "unique": {
+          "description": "Unique, when true, passes when no other object has the same value.\nAlways passes where no UniquenessChecker is in the data.",
+          "type": [
             "boolean",
             "null"
           ]
@@ -4986,11 +4820,10 @@
           "description": "Assert checks the output: the comparisons conditions use."
         },
         "between": {
-          "description": "Between — the output, as a number, is inside an inclusive \"min,max\".",
+          "description": "Between passes when the value is a number inside [min, max], inclusive.",
+          "items": true,
           "type": [
-            "string",
-            "number",
-            "boolean",
+            "array",
             "null"
           ]
         },
@@ -5002,25 +4835,26 @@
           ]
         },
         "contains": {
-          "description": "Contains — the output contains this text.",
+          "description": "Contains passes when the value's text contains this text.",
           "type": [
             "string",
             "number",
+            "boolean",
+            "null"
+          ]
+        },
+        "empty": {
+          "description": "Empty, when true, passes when the value is empty whatever its type:\nabsent, null, \"\", [] or {}. false is notEmpty: true.",
+          "type": [
             "boolean",
             "null"
           ]
         },
         "equals": {
-          "description": "Equals — the output is exactly this text.",
-          "type": [
-            "string",
-            "number",
-            "boolean",
-            "null"
-          ]
+          "description": "Equals passes when the value is this one: equals: 3, equals: true,\nequals: web. Numbers compare as numbers, bools as bools."
         },
         "exists": {
-          "description": "Exists — true: the output is non-empty; false: it is empty.",
+          "description": "Exists, when true, passes when the value is present: not absent, null\nor \"\". false is notExists: true.",
           "type": [
             "boolean",
             "null"
@@ -5038,20 +4872,13 @@
           "description": "Expr — expressions that must each come out true (one line, or a\nlist): ${ … } is CEL, {{ … }} a template, both with KEL's functions.\nvalue is what is asserted on (a number, boolean, list or map when it\nis JSON, else the text); object is the whole document, when there is\none."
         },
         "greaterThan": {
-          "description": "GreaterThan — the output, as a number, is above this one (strict).",
-          "type": [
-            "string",
-            "number",
-            "boolean",
-            "null"
-          ]
+          "description": "GreaterThan passes when the value is a number above this one."
         },
         "in": {
-          "description": "In — the output is one of a comma-separated list.",
+          "description": "In passes when the value equals one of these: in: [dev, prod].",
+          "items": true,
           "type": [
-            "string",
-            "number",
-            "boolean",
+            "array",
             "null"
           ]
         },
@@ -5083,31 +4910,13 @@
           ]
         },
         "lessThan": {
-          "description": "LessThan — the output, as a number, is below this one (strict).",
-          "type": [
-            "string",
-            "number",
-            "boolean",
-            "null"
-          ]
+          "description": "LessThan passes when the value is a number below this one."
         },
         "max": {
-          "description": "Max — the output, as a number, is at most this.",
-          "type": [
-            "string",
-            "number",
-            "boolean",
-            "null"
-          ]
+          "description": "Max passes when the value is a number at most this one."
         },
         "min": {
-          "description": "Min — the output, as a number, is at least this.",
-          "type": [
-            "string",
-            "number",
-            "boolean",
-            "null"
-          ]
+          "description": "Min passes when the value is a number at least this one."
         },
         "name": {
           "description": "Name is the pod or node name. Omit to list all.",
@@ -5128,7 +4937,15 @@
           ]
         },
         "notBetween": {
-          "description": "NotBetween — the output, as a number, is outside an inclusive \"min,max\".",
+          "description": "NotBetween passes when the value is a number outside [min, max].",
+          "items": true,
+          "type": [
+            "array",
+            "null"
+          ]
+        },
+        "notContains": {
+          "description": "NotContains passes when the value's text does not contain this text.",
           "type": [
             "string",
             "number",
@@ -5136,42 +4953,33 @@
             "null"
           ]
         },
-        "notContains": {
-          "description": "NotContains — the output does not contain this text.",
+        "notEmpty": {
+          "description": "NotEmpty, when true, passes when the value is not empty, as Empty\nmeans it. false is empty: true.",
           "type": [
-            "string",
-            "number",
             "boolean",
             "null"
           ]
         },
         "notEquals": {
-          "description": "NotEquals — the output is not this text.",
-          "type": [
-            "string",
-            "number",
-            "boolean",
-            "null"
-          ]
+          "description": "NotEquals passes when the value is not this one."
         },
         "notExists": {
-          "description": "NotExists — true: the output is empty; false: it is non-empty.",
+          "description": "NotExists, when true, passes when the value is absent, null or \"\".\nfalse is exists: true.",
           "type": [
             "boolean",
             "null"
           ]
         },
         "notIn": {
-          "description": "NotIn — the output is none of a comma-separated list.",
+          "description": "NotIn passes when the value equals none of these.",
+          "items": true,
           "type": [
-            "string",
-            "number",
-            "boolean",
+            "array",
             "null"
           ]
         },
         "notPrefix": {
-          "description": "NotPrefix — the output does not start with this text.",
+          "description": "NotPrefix passes when the value's text does not start with this text.",
           "type": [
             "string",
             "number",
@@ -5180,7 +4988,7 @@
           ]
         },
         "notSuffix": {
-          "description": "NotSuffix — the output does not end with this text.",
+          "description": "NotSuffix passes when the value's text does not end with this text.",
           "type": [
             "string",
             "number",
@@ -5189,7 +4997,7 @@
           ]
         },
         "prefix": {
-          "description": "Prefix — the output starts with this text.",
+          "description": "Prefix passes when the value's text starts with this text.",
           "type": [
             "string",
             "number",
@@ -5198,7 +5006,7 @@
           ]
         },
         "regex": {
-          "description": "Regex — the output matches this RE2 pattern.",
+          "description": "Regex passes when the value's text matches this RE2 pattern.",
           "type": [
             "string",
             "number",
@@ -5207,10 +5015,26 @@
           ]
         },
         "suffix": {
-          "description": "Suffix — the output ends with this text.",
+          "description": "Suffix passes when the value's text ends with this text.",
           "type": [
             "string",
             "number",
+            "boolean",
+            "null"
+          ]
+        },
+        "typeOf": {
+          "description": "TypeOf passes when the value has this type: map, slice, string,\nnumber, bool or null.",
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "null"
+          ]
+        },
+        "unique": {
+          "description": "Unique, when true, passes when no other object has the same value.\nAlways passes where no UniquenessChecker is in the data.",
+          "type": [
             "boolean",
             "null"
           ]

@@ -46,7 +46,7 @@ func newCR(phase string, ann map[string]string) *unstructured.Unstructured {
 
 func cleanupBox(after time.Duration) types.OperatorBoxConfig {
 	return types.OperatorBoxConfig{Runtime: &types.RuntimeConfig{Cleanup: &types.CleanupConfig{
-		Or:    types.Conditions{{Condition: condition.Condition{Field: "status.phase", Equals: "Completed"}}},
+		Or:    types.Conditions{{Condition: condition.Condition{Field: "status.phase", Compare: condition.Compare{Equals: "Completed"}}}},
 		After: types.Duration{Duration: after},
 	}}}
 }

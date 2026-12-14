@@ -209,7 +209,7 @@ func (c *checker) validateRemote(name string, crd *types.CRDEntry) error {
 
 	funcMap := buildFuncMapForValidation(c.Blueprint.Functions)
 	// If the endpoint contains template expressions, validate them.
-	if isTemplate(remote.Endpoint) {
+	if isExpression(remote.Endpoint) {
 		if err := validateTemplate("reconcile.remote", name, name, "endpoint", remote.Endpoint, funcMap); err != nil {
 			return err
 		}
@@ -335,7 +335,7 @@ func (c *checker) validateManagedResources(name string, crd *types.CRDEntry) err
 		funcMap := buildFuncMapForValidation(c.Blueprint.Functions)
 		for k, v := range rec.Args {
 			str, ok := v.(string)
-			if !ok || !isTemplate(str) {
+			if !ok || !isExpression(str) {
 				continue
 			}
 			field := fmt.Sprintf("reconcile.args.%s", k)

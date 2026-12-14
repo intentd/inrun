@@ -87,7 +87,7 @@ func runChildren[S, Spec any](
 	k child[S, Spec],
 ) error {
 	passes := func(e entryFields) bool {
-		return types.EvaluateConditions(resolver.Data(), e.When, e.Or, resolver.TemplateEvaluator())
+		return types.EvaluateConditions(resolver.Data(), e.When, e.Or, resolver.Evaluator())
 	}
 	target := func(e entryFields) (name, ns string) {
 		name, _ = resolver.Resolve(e.Name)

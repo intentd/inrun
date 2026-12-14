@@ -3,6 +3,7 @@ package prepare
 import (
 	"context"
 	"fmt"
+	"github.com/intentd/tools/condition"
 	"strings"
 
 	"github.com/intentd/inrun/pkg/external"
@@ -156,10 +157,10 @@ func runValidation(data map[string]interface{}, resolver *template.Resolver, cfg
 		if !rule.Fires.FiresAtReconcile() {
 			continue
 		}
-		var eval types.TemplateEvaluator
-		var tr types.TemplateResolver
+		var eval condition.Evaluator
+		var tr types.ExpressionResolver
 		if resolver != nil {
-			eval = resolver.TemplateEvaluator()
+			eval = resolver.Evaluator()
 			tr = resolver
 		}
 		if !types.EvaluateConditions(data, rule.When, rule.Or, eval) {

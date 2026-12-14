@@ -1,6 +1,8 @@
 // pkg/types/admission.go
 package types
 
+import "github.com/intentd/tools/condition"
+
 // ── Validation and Mutation ────────────────────────────────────────────────
 //
 // These declarations control policy enforcement at two points:
@@ -145,61 +147,10 @@ type ValidationRule struct {
 	// warn: warning at admission, advisory at reconcile.
 	Action ValidationAction `yaml:"action,omitempty" json:"action,omitempty"`
 
-	// Comparisons: set exactly one.
-	//
-	// Equals passes when the field's value is exactly this text.
-	Equals string `yaml:"equals,omitempty" json:"equals,omitempty"`
-	// NotEquals passes when the field's value is not this text.
-	NotEquals string `yaml:"notEquals,omitempty" json:"notEquals,omitempty"`
-	// Prefix passes when the field's value starts with this text.
-	Prefix string `yaml:"prefix,omitempty" json:"prefix,omitempty"`
-	// NotPrefix passes when the field's value does not start with this text.
-	NotPrefix string `yaml:"notPrefix,omitempty" json:"notPrefix,omitempty"`
-	// Suffix passes when the field's value ends with this text.
-	Suffix string `yaml:"suffix,omitempty" json:"suffix,omitempty"`
-	// NotSuffix passes when the field's value does not end with this text.
-	NotSuffix string `yaml:"notSuffix,omitempty" json:"notSuffix,omitempty"`
-	// Contains passes when the field's value contains this text.
-	Contains string `yaml:"contains,omitempty" json:"contains,omitempty"`
-	// Min is an inclusive lower bound: the field's number is at least this.
-	Min string `yaml:"min,omitempty" json:"min,omitempty"` // numeric, inclusive
-	// Max is an inclusive upper bound: the field's number is at most this.
-	Max string `yaml:"max,omitempty" json:"max,omitempty"` // numeric, inclusive
-	// GreaterThan passes when the field's number is above this one (strict).
-	GreaterThan string `yaml:"greaterThan,omitempty" json:"greaterThan,omitempty"`
-	// LessThan passes when the field's number is below this one (strict).
-	LessThan string `yaml:"lessThan,omitempty" json:"lessThan,omitempty"`
-
-	// NotContains passes when the field's value does not contain this text.
-	NotContains string `yaml:"notContains,omitempty" json:"notContains,omitempty"`
-
-	// Regex passes when the field's value matches this RE2 pattern.
-	Regex string `yaml:"regex,omitempty" json:"regex,omitempty"`
-
-	// Between passes when the field's number is inside an inclusive "min,max" range.
-	Between string `yaml:"between,omitempty" json:"between,omitempty"`
-
-	// NotBetween passes when the field's number is outside an inclusive "min,max" range.
-	NotBetween string `yaml:"notBetween,omitempty" json:"notBetween,omitempty"`
-
-	// In passes when the field's value is one of a comma-separated list.
-	In string `yaml:"in,omitempty" json:"in,omitempty"`
-
-	// NotIn passes when the field's value is none of a comma-separated list.
-	NotIn string `yaml:"notIn,omitempty" json:"notIn,omitempty"`
-
-	// TypeOf passes when the field's value has this type: map, slice,
-	// string, number, bool or null.
-	TypeOf FieldType `yaml:"typeOf,omitempty" json:"typeOf,omitempty"`
-
-	// Exists, when true, requires the field to be present and non-empty.
-	Exists *bool `yaml:"exists,omitempty" json:"exists,omitempty"`
-	// NotExists, when true, requires the field to be absent or empty.
-	NotExists *bool `yaml:"notExists,omitempty" json:"notExists,omitempty"`
-
-	// Unique, when true, requires that no other instance of the CRD has the
+	// Compare is how the field's value must compare: set exactly one
+	// comparison. Unique requires that no other object of the kind has the
 	// same value at Field.
-	Unique *bool `yaml:"unique,omitempty" json:"unique,omitempty"`
+	condition.Compare `yaml:",inline"`
 
 	// When — all conditions must pass for this rule to be evaluated (AND).
 	// Empty means unconditional.

@@ -6,6 +6,7 @@
 package types_test
 
 import (
+	"github.com/intentd/tools/condition"
 	"testing"
 
 	"k8s.io/utils/ptr"
@@ -75,7 +76,7 @@ func TestValidationConfig_HasDenyRules(t *testing.T) {
 		// common authoring pattern and must be correctly detected.
 		cfg := &types.ValidationConfig{
 			Rules: []types.ValidationRule{
-				{Field: "spec.image", Prefix: "myorg/"},
+				{Field: "spec.image", Compare: condition.Compare{Prefix: "myorg/"}},
 			},
 		}
 		assert.True(t, cfg.HasDenyRules())
@@ -288,14 +289,14 @@ func TestValidationConfig_ReferencesHealth(t *testing.T) {
 
 	t.Run("plain dot-path .health.status", func(t *testing.T) {
 		cfg := &types.ValidationConfig{
-			Rules: []types.ValidationRule{{Field: ".health.status", Prefix: "healthy"}},
+			Rules: []types.ValidationRule{{Field: ".health.status", Compare: condition.Compare{Prefix: "healthy"}}},
 		}
 		assert.True(t, cfg.References(empty, "health"))
 	})
 
 	t.Run("template form {{ .health.status }}", func(t *testing.T) {
 		cfg := &types.ValidationConfig{
-			Rules: []types.ValidationRule{{Field: "{{ .health.status }}", Prefix: "healthy"}},
+			Rules: []types.ValidationRule{{Field: "{{ .health.status }}", Compare: condition.Compare{Prefix: "healthy"}}},
 		}
 		assert.True(t, cfg.References(empty, "health"))
 	})
@@ -316,7 +317,7 @@ func TestValidationConfig_ReferencesHealth(t *testing.T) {
 
 	t.Run("function whose body references .health triggers fetch", func(t *testing.T) {
 		cfg := &types.ValidationConfig{
-			Rules: []types.ValidationRule{{Field: "{{ inBusinessHours }}", Equals: "true"}},
+			Rules: []types.ValidationRule{{Field: "{{ inBusinessHours }}", Compare: condition.Compare{Equals: "true"}}},
 		}
 		nr := funcReg(function("inBusinessHours", `{{ eq .health.status "healthy" }}`))
 		assert.True(t, cfg.References(nr, "health"))
@@ -324,7 +325,7 @@ func TestValidationConfig_ReferencesHealth(t *testing.T) {
 
 	t.Run("transitive — function calls another function that references .health", func(t *testing.T) {
 		cfg := &types.ValidationConfig{
-			Rules: []types.ValidationRule{{Field: "{{ canAccept }}", Equals: "true"}},
+			Rules: []types.ValidationRule{{Field: "{{ canAccept }}", Compare: condition.Compare{Equals: "true"}}},
 		}
 		nr := funcReg(
 			function("isHealthy", `{{ eq .health.status "healthy" }}`),
@@ -336,7 +337,7 @@ func TestValidationConfig_ReferencesHealth(t *testing.T) {
 
 	t.Run("function whose body does not reference .health returns false", func(t *testing.T) {
 		cfg := &types.ValidationConfig{
-			Rules: []types.ValidationRule{{Field: "{{ inBusinessHours }}", Equals: "true"}},
+			Rules: []types.ValidationRule{{Field: "{{ inBusinessHours }}", Compare: condition.Compare{Equals: "true"}}},
 		}
 		nr := funcReg(function("inBusinessHours", `{{ isWithinHours 9 17 }}`))
 		assert.False(t, cfg.References(nr, "health"))
@@ -344,7 +345,7 @@ func TestValidationConfig_ReferencesHealth(t *testing.T) {
 
 	t.Run("sentinel in field is not a function ref", func(t *testing.T) {
 		cfg := &types.ValidationConfig{
-			Rules: []types.ValidationRule{{Field: "{{ generationChanged }}", Equals: "true"}},
+			Rules: []types.ValidationRule{{Field: "{{ generationChanged }}", Compare: condition.Compare{Equals: "true"}}},
 		}
 		nr := funcReg(function("generationChanged", `{{ eq .health.status "healthy" }}`))
 		assert.False(t, cfg.References(nr, "health"))
@@ -352,7 +353,7 @@ func TestValidationConfig_ReferencesHealth(t *testing.T) {
 
 	t.Run("function not in registry returns false", func(t *testing.T) {
 		cfg := &types.ValidationConfig{
-			Rules: []types.ValidationRule{{Field: "{{ unknownFunction }}", Equals: "true"}},
+			Rules: []types.ValidationRule{{Field: "{{ unknownFunction }}", Compare: condition.Compare{Equals: "true"}}},
 		}
 		assert.False(t, cfg.References(empty, "health"))
 	})
@@ -399,7 +400,7 @@ func TestValidationConfig_ReferencesMetrics(t *testing.T) {
 
 	t.Run("function whose body references .metrics triggers fetch", func(t *testing.T) {
 		cfg := &types.ValidationConfig{
-			Rules: []types.ValidationRule{{Field: "{{ inBusinessHours }}", Equals: "false"}},
+			Rules: []types.ValidationRule{{Field: "{{ inBusinessHours }}", Compare: condition.Compare{Equals: "false"}}},
 		}
 		nr := funcReg(function("inBusinessHours", `{{ gt .metrics.workersBusyPercent 80 }}`))
 		assert.True(t, cfg.References(nr, "metrics"))
@@ -407,7 +408,7 @@ func TestValidationConfig_ReferencesMetrics(t *testing.T) {
 
 	t.Run("function composing both .health and .metrics — both detected", func(t *testing.T) {
 		cfg := &types.ValidationConfig{
-			Rules: []types.ValidationRule{{Field: "{{ combinedCheck }}", Equals: "true"}},
+			Rules: []types.ValidationRule{{Field: "{{ combinedCheck }}", Compare: condition.Compare{Equals: "true"}}},
 		}
 		nr := funcReg(function("combinedCheck", `{{ and (eq .health.status "healthy") (lt .metrics.queueDepth 100) }}`))
 		assert.True(t, cfg.References(nr, "health"))

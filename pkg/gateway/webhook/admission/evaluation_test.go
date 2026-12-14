@@ -5,6 +5,7 @@ package admission
 import (
 	"context"
 	"encoding/json"
+	"github.com/intentd/tools/condition"
 	"github.com/intentd/tools/kube"
 	"testing"
 
@@ -80,9 +81,9 @@ func TestEvaluateValidationRules_MixedDenyAndWarn(t *testing.T) {
 	}
 	cfg := &types.ValidationConfig{
 		Rules: []types.ValidationRule{
-			{Field: "spec.image", Prefix: "myorg/", Message: "wrong registry", Action: types.ValidationActionDeny},
-			{Field: "spec.replicas", Max: "10", Message: "too many replicas", Action: types.ValidationActionDeny},
-			{Field: "metadata.labels.team", Exists: ptr.To(true), Message: "team label required", Action: types.ValidationActionWarn},
+			{Field: "spec.image", Message: "wrong registry", Action: types.ValidationActionDeny, Compare: condition.Compare{Prefix: "myorg/"}},
+			{Field: "spec.replicas", Message: "too many replicas", Action: types.ValidationActionDeny, Compare: condition.Compare{Max: "10"}},
+			{Field: "metadata.labels.team", Message: "team label required", Action: types.ValidationActionWarn, Compare: condition.Compare{Exists: ptr.To(true)}},
 		},
 	}
 
@@ -109,9 +110,9 @@ func TestEvaluateValidationRules_AllPass(t *testing.T) {
 	}
 	cfg := &types.ValidationConfig{
 		Rules: []types.ValidationRule{
-			{Field: "spec.image", Prefix: "myorg/", Message: "wrong registry", Action: types.ValidationActionDeny},
-			{Field: "spec.replicas", Max: "10", Message: "too many", Action: types.ValidationActionDeny},
-			{Field: "metadata.labels.team", Exists: ptr.To(true), Message: "team required", Action: types.ValidationActionWarn},
+			{Field: "spec.image", Message: "wrong registry", Action: types.ValidationActionDeny, Compare: condition.Compare{Prefix: "myorg/"}},
+			{Field: "spec.replicas", Message: "too many", Action: types.ValidationActionDeny, Compare: condition.Compare{Max: "10"}},
+			{Field: "metadata.labels.team", Message: "team required", Action: types.ValidationActionWarn, Compare: condition.Compare{Exists: ptr.To(true)}},
 		},
 	}
 
@@ -128,7 +129,7 @@ func TestEvaluateValidationRules_EmptyActionDefaultsToDeny(t *testing.T) {
 	cfg := &types.ValidationConfig{
 		Rules: []types.ValidationRule{
 			// Action field not set — should default to deny
-			{Field: "spec.image", Prefix: "myorg/", Message: "wrong registry"},
+			{Field: "spec.image", Message: "wrong registry", Compare: condition.Compare{Prefix: "myorg/"}},
 		},
 	}
 
@@ -409,8 +410,8 @@ func TestGVRToKey(t *testing.T) {
 func TestEvaluateValidationRules_SeeInrunFacts(t *testing.T) {
 	cfg := &types.ValidationConfig{
 		Rules: []types.ValidationRule{
-			{Field: "{{ .inrun.inPod }}", Equals: "true", Message: "not in a pod", Action: types.ValidationActionDeny},
-			{Field: "{{ .inrun.namespace }}", Equals: "inrun-system", Message: "wrong namespace", Action: types.ValidationActionDeny},
+			{Field: "{{ .inrun.inPod }}", Message: "not in a pod", Action: types.ValidationActionDeny, Compare: condition.Compare{Equals: "true"}},
+			{Field: "{{ .inrun.namespace }}", Message: "wrong namespace", Action: types.ValidationActionDeny, Compare: condition.Compare{Equals: "inrun-system"}},
 		},
 	}
 	obj := map[string]interface{}{"spec": map[string]interface{}{"image": "nginx"}}

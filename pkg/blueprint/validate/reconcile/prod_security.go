@@ -31,7 +31,7 @@ import (
 func (c *checker) validateSecurityPresets() error {
 	for crdName, crd := range c.Blueprint.EnabledCRDs() {
 		for _, entry := range crd.CollectSecurityPresetEntries() {
-			if isTemplate(entry.Preset) {
+			if isExpression(entry.Preset) {
 				if err := validateTemplate("securityContext.preset", crdName, entry.ResourceName, "preset", entry.Preset, buildFuncMapForValidation(c.Blueprint.Functions)); err != nil {
 					return err
 				}
@@ -65,7 +65,7 @@ func (c *checker) validateSecurityPresets() error {
 func (c *checker) validateSecurityCapabilities() error {
 	for crdName, crd := range c.Blueprint.EnabledCRDs() {
 		for _, entry := range crd.CollectCapabilityEntries() {
-			if isTemplate(entry.Value) {
+			if isExpression(entry.Value) {
 				if err := validateTemplate("capabilities", crdName, entry.ResourceName, "value", entry.Value, buildFuncMapForValidation(c.Blueprint.Functions)); err != nil {
 					return err
 				}

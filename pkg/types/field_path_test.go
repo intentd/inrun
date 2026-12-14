@@ -17,10 +17,10 @@ func TestDottedLabelPath(t *testing.T) {
 	if v, ok := ResolveScalarField(data, path); !ok || v != "web" {
 		t.Errorf("ResolveScalarField = %q, %v", v, ok)
 	}
-	if v := NavigateDotPath(data, path); v != "web" {
+	if v := condition.NavigateDotPath(data, path); v != "web" {
 		t.Errorf("NavigateDotPath = %q", v)
 	}
-	cond := []Condition{{Condition: condition.Condition{Field: path, Equals: "web"}}}
+	cond := []Condition{{Condition: condition.Condition{Field: path, Compare: condition.Compare{Equals: "web"}}}}
 	if !EvaluateConditions(data, cond, nil, nil) {
 		t.Error("condition on a dotted label path did not match")
 	}
