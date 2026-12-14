@@ -1,13 +1,13 @@
 module github.com/intentd/inrun
 
-go 1.27.4
+go 1.27.5
 
 require (
 	github.com/go-jose/go-jose/v4 v4.1.4
 	github.com/go-logr/zerologr v1.2.3
 	github.com/go-playground/validator/v10 v10.30.2
 	github.com/intentd/jig v0.1.0
-	github.com/intentd/kel v0.1.3
+	github.com/intentd/kel v0.2.0
 	github.com/intentd/kome v0.1.0
 	github.com/intentd/kubewright v0.1.5
 	github.com/intentd/tools v0.0.0-20261206203356-f63e465f2c9e
@@ -104,7 +104,7 @@ require (
 	github.com/hashicorp/golang-lru/v2 v2.0.7 // indirect
 	github.com/huandu/xstrings v1.5.0 // indirect
 	github.com/inconshreveable/mousetrap v1.1.0 // indirect
-	github.com/intentd/kel/cel v0.1.0 // indirect
+	github.com/intentd/kel/cel v0.2.0 // indirect
 	github.com/jackc/pgpassfile v1.0.0 // indirect
 	github.com/jackc/pgservicefile v0.0.0-20240606120523-5a60cdf6a761 // indirect
 	github.com/jackc/pgx/v5 v5.13.0 // indirect

@@ -36,9 +36,9 @@ Answer the questions about any Kubernetes object that every controller asks: its
 | [`ownerKind`](#ownerkind) | Returns the `kind` of the first `ownerReference`. |
 | [`ownerName`](#ownername) | Returns the `name` of the first `ownerReference`. |
 | [`phase`](#phase) | Returns `status.phase` as a string. |
-| [`resourceCPU`](#resourcecpu) | Returns `spec.resources.requests.cpu` from any object. |
+| [`resourceCPU`](#resourcecpu) | Returns `spec.resources.requests.cpu` from any object: the object's own resources, such as a Pod's pod-level resources, not its containers' (see hasResourceCPU). |
 | [`resourceExists`](#resourceexists) | Reports whether obj is a Kubernetes object: a map with a metadata.name. |
-| [`resourceMemory`](#resourcememory) | Returns `spec.resources.requests.memory` from any object. |
+| [`resourceMemory`](#resourcememory) | Returns `spec.resources.requests.memory` from any object: the object's own resources, not its containers' (see hasResourceMemory). |
 | [`spec`](#spec) | Returns the `spec` map of a Kubernetes object. |
 | [`status`](#status) | Returns the `status` map of a Kubernetes object. |
 
@@ -302,7 +302,7 @@ conditionsHealthy is true exactly when this is "healthy".
 
 ### resourceCPU
 
-`resourceCPU` returns `spec.resources.requests.cpu` from any object. Returns `""` when spec, resources, requests, or cpu is absent — no nil pointer panic at any level.
+`resourceCPU` returns `spec.resources.requests.cpu` from any object: the object's own resources, such as a Pod's pod-level resources, not its containers' (see hasResourceCPU). Returns `""` when spec, resources, requests, or cpu is absent — no nil pointer panic at any level.
 
 ```text
 {{ resourceCPU . }}  → "250m"
@@ -320,7 +320,7 @@ conditionsHealthy is true exactly when this is "healthy".
 
 ### resourceMemory
 
-`resourceMemory` returns `spec.resources.requests.memory` from any object. Returns `""` when any level is absent.
+`resourceMemory` returns `spec.resources.requests.memory` from any object: the object's own resources, not its containers' (see hasResourceMemory). Returns `""` when any level is absent.
 
 ```text
 {{ resourceMemory . }}  → "256Mi"

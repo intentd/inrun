@@ -1,6 +1,6 @@
 module github.com/intentd/inrun-args-hooks-targets
 
-go 1.27.4
+go 1.27.5
 
 require (
 	github.com/intentd/inrun v0.0.0
@@ -74,8 +74,8 @@ require (
 	github.com/huandu/xstrings v1.5.0 // indirect
 	github.com/inconshreveable/mousetrap v1.1.0 // indirect
 	github.com/intentd/jig v0.1.0 // indirect
-	github.com/intentd/kel v0.1.3 // indirect
-	github.com/intentd/kel/cel v0.1.0 // indirect
+	github.com/intentd/kel v0.2.0 // indirect
+	github.com/intentd/kel/cel v0.2.0 // indirect
 	github.com/intentd/kome v0.1.0 // indirect
 	github.com/invopop/jsonschema v0.14.0 // indirect
 	github.com/jackc/pgpassfile v1.0.0 // indirect
