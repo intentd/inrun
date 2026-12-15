@@ -27,6 +27,7 @@ Inrun runs on jig v0.2.1 and tools 0c7b075.
 - The runtime wrote its conditions and `observedGeneration` into a reconciled built-in object's status, such as a Deployment's, where the object's own controller overwrites them. A built-in kind's status is now left to its controller.
 - The runtime added `inrun.dev/deletion-protection` to every object of a built-in kind it reconciled, so an object its owner left unprotected (a chart's Deployment) could no longer be deleted or pruned. A built-in object's protection is now its owner's label, which the runtime neither adds nor removes.
 - Gateway replicas starting together raced to create the webhook TLS Secret, and the loser exited with `already exists`. They now take turns under a Lease, `inrun-gateway-tls`: the first creates the Secret and the others use it.
+- The runtime wrote its metrics and health annotations onto every built-in object it reconciled, rewriting objects a chart or Argo CD owns on every pass. They now go on custom kinds' objects only.
 
 ## v0.2.0
 

@@ -17,7 +17,13 @@ import (
 // them to the cluster. Patch failures are logged and do not fail the post phase.
 //
 // Metrics injection respects crossAccess; health injection respects the health endpoint flag.
+// A built-in kind's objects get neither: they belong to whoever made them (a
+// chart, Argo CD), and Inrun's per-pass data would be a write to someone
+// else's object on every reconcile.
 func injectRuntimeAnnotations(ctx context.Context, obj domain.Object, in Input) {
+	if in.CRD.IsBuiltInType() {
+		return
+	}
 	u, ok := domain.ToUnstructured(obj)
 	if !ok {
 		return
