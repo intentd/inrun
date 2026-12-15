@@ -292,25 +292,6 @@ func TestValidateCrossDecl_ValidProtocols(t *testing.T) {
 	assert.NoError(t, err)
 }
 
-func TestValidateCrossDecl_InvalidProtocols(t *testing.T) {
-	e := newBlueprintExec(map[string]types.CRDEntry{
-		"app": {
-			OperatorBox: crossBox(types.CrossCRDDeclaration{CRD: "app4", Source: &types.CrossSource{
-				Protocol: "info",
-			}}),
-		},
-		"app1": {
-			OperatorBox: crossBox(types.CrossCRDDeclaration{CRD: "app", Source: &types.CrossSource{Protocol: "health-style"}}),
-		},
-		"app2": {},
-		"app4": {},
-	})
-
-	e.Blueprint.BuildLookupIndexes()
-	err := e.validateCrossDecl()
-	require.Error(t, err)
-	assert.ErrorContains(t, err, "invalid ONCOP protocol")
-}
 
 func TestValidateCrossDecl_ValidTokenAuth(t *testing.T) {
 	e := newBlueprintExec(map[string]types.CRDEntry{

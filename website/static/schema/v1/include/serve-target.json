@@ -1491,10 +1491,15 @@
         },
         "protocol": {
           "description": "Protocol selects which Inrun-native endpoint to call.\nOne of: \"info\", \"metrics\", \"health\", \"events\".\nDefault: \"info\".",
+          "enum": [
+            "cr",
+            "events",
+            "health",
+            "info",
+            "metrics"
+          ],
           "type": [
             "string",
-            "number",
-            "boolean",
             "null"
           ]
         }
@@ -1987,11 +1992,12 @@
         "on": {
           "description": "On declares which reconcile outcomes trigger this event.\nValid values: always, success, failure. Defaults to always when empty.",
           "items": {
-            "type": [
-              "string",
-              "number",
-              "boolean"
-            ]
+            "enum": [
+              "always",
+              "success",
+              "failure"
+            ],
+            "type": "string"
           },
           "type": [
             "array",
@@ -2020,10 +2026,12 @@
         },
         "type": {
           "description": "Type is the Kubernetes event type. Must be EmitEventTypeNormal or EmitEventTypeWarning.",
+          "enum": [
+            "Normal",
+            "Warning"
+          ],
           "type": [
             "string",
-            "number",
-            "boolean",
             "null"
           ]
         },
@@ -2106,11 +2114,12 @@
         "on": {
           "description": "On declares which event types trigger the enqueue.\nValid values: ObserveEventCreate, ObserveEventUpdate, ObserveEventDelete.\nWhen empty all three event types are watched.",
           "items": {
-            "type": [
-              "string",
-              "number",
-              "boolean"
-            ]
+            "enum": [
+              "create",
+              "update",
+              "delete"
+            ],
+            "type": "string"
           },
           "type": [
             "array",
@@ -2347,10 +2356,16 @@
         },
         "protocol": {
           "description": "Protocol identifies the wire protocol. Default (Empty(): HTTP.\n  protocol: prometheus\n  protocol: redis\n  protocol: postgres",
+          "enum": [
+            "http",
+            "prometheus",
+            "redis",
+            "postgres",
+            "mongo",
+            "kafka"
+          ],
           "type": [
             "string",
-            "number",
-            "boolean",
             "null"
           ]
         },
@@ -2436,10 +2451,13 @@
         },
         "type": {
           "description": "Type — authentication scheme.\nSupported values: \"bearer\", \"github\", \"basic\"",
+          "enum": [
+            "bearer",
+            "github",
+            "basic"
+          ],
           "type": [
             "string",
-            "number",
-            "boolean",
             "null"
           ]
         },
@@ -2555,10 +2573,12 @@
         },
         "failPolicy": {
           "description": "FailPolicy controls what the gate does when it cannot evaluate its conditions —\nfor example when an external: call fails or times out.\nDefaults to open when omitted.",
+          "enum": [
+            "open",
+            "closed"
+          ],
           "type": [
             "string",
-            "number",
-            "boolean",
             "null"
           ]
         },
@@ -5121,10 +5141,12 @@
         },
         "type": {
           "description": "QType — chooses the type of workqueue to be used.\nValid values are \"delayed\", \"ratelimited\"\n\n\tqueue:\n\t  type: \"delayed\"\n\nDefault is ratelimited",
+          "enum": [
+            "delayed",
+            "ratelimited"
+          ],
           "type": [
             "string",
-            "number",
-            "boolean",
             "null"
           ]
         }
@@ -5463,10 +5485,12 @@
         },
         "protocol": {
           "description": "Protocol is the wire protocol. Default http; grpc reserved.",
+          "enum": [
+            "http",
+            "grpc"
+          ],
           "type": [
             "string",
-            "number",
-            "boolean",
             "null"
           ]
         },
@@ -7882,11 +7906,12 @@
         "on": {
           "description": "On declares which event types trigger the enqueue.\nValid values: ObserveEventCreate, ObserveEventUpdate, ObserveEventDelete.\nWhen empty all three event types are watched.",
           "items": {
-            "type": [
-              "string",
-              "number",
-              "boolean"
-            ]
+            "enum": [
+              "create",
+              "update",
+              "delete"
+            ],
+            "type": "string"
           },
           "type": [
             "array",

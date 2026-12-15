@@ -10,7 +10,7 @@ require (
 	github.com/intentd/kel v0.2.1
 	github.com/intentd/kome v0.2.0
 	github.com/intentd/kubewright v0.1.5
-	github.com/intentd/tools v0.0.0-20261214201231-8be95aeaa26f
+	github.com/intentd/tools v0.0.0-20261215143046-0c7b0759c00f
 	github.com/invopop/jsonschema v0.14.0
 	github.com/joho/godotenv v1.5.1
 	github.com/opencontainers/go-digest v1.0.0

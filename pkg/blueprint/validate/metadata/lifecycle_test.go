@@ -91,15 +91,6 @@ func TestValidateLifecycle_DeprecatedWithDeprecationBlock(t *testing.T) {
 	assert.False(t, e.Blueprint.Warnings.HasWarnings())
 }
 
-func TestValidateLifecycle_UnknownMaturity(t *testing.T) {
-	e := blueprintWithLifecycle(&types.BlueprintLifecycle{
-		Maturity: types.LifecycleMaturity("experimental"),
-	})
-	err := e.validateLifecycle()
-	require.Error(t, err)
-	assert.Contains(t, err.Error(), "not valid")
-	assert.Contains(t, err.Error(), "experimental")
-}
 
 // ── compatibility ─────────────────────────────────────────────────────────────
 
@@ -335,41 +326,3 @@ func TestStackAccept_Accepts(t *testing.T) {
 	assert.False(t, (*types.StackAccept)(nil).Accepts("any", ""))
 }
 
-// ── policy ────────────────────────────────────────────────────────────────────
-
-func TestValidatePolicy_NilPolicy(t *testing.T) {
-	e := blueprintWithPolicy(nil)
-	assert.NoError(t, e.validatePolicy())
-}
-
-func TestValidatePolicy_ValidMinMaturity(t *testing.T) {
-	for _, m := range []types.LifecycleMaturity{
-		types.MaturityAlpha,
-		types.MaturityBeta,
-		types.MaturityStable,
-	} {
-		e := blueprintWithPolicy(&types.BlueprintPolicy{
-			Lifecycle: &types.BlueprintLifecyclePolicy{MinMaturity: m},
-		})
-		assert.NoError(t, e.validatePolicy(), "expected no error for minMaturity: %s", m)
-	}
-}
-
-func TestValidatePolicy_DeprecatedFloorIsError(t *testing.T) {
-	e := blueprintWithPolicy(&types.BlueprintPolicy{
-		Lifecycle: &types.BlueprintLifecyclePolicy{MinMaturity: types.MaturityDeprecated},
-	})
-	err := e.validatePolicy()
-	require.Error(t, err)
-	assert.Contains(t, err.Error(), "policy.lifecycle.minMaturity")
-	assert.Contains(t, err.Error(), "deprecated")
-}
-
-func TestValidatePolicy_UnknownFloorIsError(t *testing.T) {
-	e := blueprintWithPolicy(&types.BlueprintPolicy{
-		Lifecycle: &types.BlueprintLifecyclePolicy{MinMaturity: types.LifecycleMaturity("production")},
-	})
-	err := e.validatePolicy()
-	require.Error(t, err)
-	assert.Contains(t, err.Error(), "policy.lifecycle.minMaturity")
-}

@@ -1071,10 +1071,15 @@
         },
         "protocol": {
           "description": "Protocol selects which Inrun-native endpoint to call.\nOne of: \"info\", \"metrics\", \"health\", \"events\".\nDefault: \"info\".",
+          "enum": [
+            "cr",
+            "events",
+            "health",
+            "info",
+            "metrics"
+          ],
           "type": [
             "string",
-            "number",
-            "boolean",
             "null"
           ]
         }
@@ -1664,10 +1669,16 @@
         },
         "protocol": {
           "description": "Protocol identifies the wire protocol. Default (Empty(): HTTP.\n  protocol: prometheus\n  protocol: redis\n  protocol: postgres",
+          "enum": [
+            "http",
+            "prometheus",
+            "redis",
+            "postgres",
+            "mongo",
+            "kafka"
+          ],
           "type": [
             "string",
-            "number",
-            "boolean",
             "null"
           ]
         },
@@ -4751,10 +4762,12 @@
         },
         "type": {
           "description": "QType — chooses the type of workqueue to be used.\nValid values are \"delayed\", \"ratelimited\"\n\n\tqueue:\n\t  type: \"delayed\"\n\nDefault is ratelimited",
+          "enum": [
+            "delayed",
+            "ratelimited"
+          ],
           "type": [
             "string",
-            "number",
-            "boolean",
             "null"
           ]
         }
@@ -6470,10 +6483,12 @@
       "properties": {
         "action": {
           "description": "Action — what happens when this rule fails.\ndeny (default): block at admission, halt at reconcile.\nwarn: warning at admission, advisory at reconcile.",
+          "enum": [
+            "deny",
+            "warn"
+          ],
           "type": [
             "string",
-            "number",
-            "boolean",
             "null"
           ]
         },

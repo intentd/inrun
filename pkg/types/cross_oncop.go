@@ -35,16 +35,6 @@ func (d CrossCRDDeclaration) ValidONCOProtocols() []string {
 	}
 }
 
-// IsValid repors whether a given protocol is valid ONCOP
-func (d CrossCRDDeclaration) IsValid(p string) bool {
-	for _, proto := range d.ValidONCOProtocols() {
-		if p == proto {
-			return true
-		}
-	}
-	return false
-}
-
 //
 // ────────────────────────────────────────────────────────────────────────────────
 //   ONCOP URL BUILDER

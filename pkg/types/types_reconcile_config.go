@@ -19,15 +19,6 @@ func ValidRemoteReconcileProtocols() []string {
 	return []string{string(RemoteReconcileProtocolHTTP), string(RemoteReconcileProtocolGRPC)}
 }
 
-// IsValidRemoteReconcileProtocol reports whether s is a known RemoteReconcileProtocol.
-func IsValidRemoteReconcileProtocol(s string) bool {
-	switch RemoteReconcileProtocol(s) {
-	case RemoteReconcileProtocolHTTP, RemoteReconcileProtocolGRPC:
-		return true
-	}
-	return false
-}
-
 // RemoteReconcilerDeclaration declares a remote HTTP reconciler.
 // The coordinator POSTs the request body (key, apiVersion, kind, target, object, args,
 // children) to Endpoint; the response is a RemoteReconcileResult.

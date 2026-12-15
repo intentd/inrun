@@ -680,10 +680,14 @@
         },
         "maturity": {
           "description": "Maturity — alpha, beta, stable or deprecated.",
+          "enum": [
+            "alpha",
+            "beta",
+            "stable",
+            "deprecated"
+          ],
           "type": [
             "string",
-            "number",
-            "boolean",
             "null"
           ]
         }
@@ -696,10 +700,13 @@
       "properties": {
         "minMaturity": {
           "description": "MinMaturity sets the minimum lifecycle maturity allowed for imported patterns.\nImports below this floor are errors at inrun validate time rather than warnings.\nValid values: alpha, beta, stable (deprecated imports are always errors without accept).",
+          "enum": [
+            "alpha",
+            "beta",
+            "stable"
+          ],
           "type": [
             "string",
-            "number",
-            "boolean",
             "null"
           ]
         }
@@ -1218,10 +1225,12 @@
         },
         "mode": {
           "description": "Mode — see CRDMode for full documentation.\nAuto-detected when omitted based on whether apiTypes.location is set.",
+          "enum": [
+            "typed",
+            "dynamic"
+          ],
           "type": [
             "string",
-            "number",
-            "boolean",
             "null"
           ]
         },
@@ -2976,10 +2985,15 @@
         },
         "protocol": {
           "description": "Protocol selects which Inrun-native endpoint to call.\nOne of: \"info\", \"metrics\", \"health\", \"events\".\nDefault: \"info\".",
+          "enum": [
+            "cr",
+            "events",
+            "health",
+            "info",
+            "metrics"
+          ],
           "type": [
             "string",
-            "number",
-            "boolean",
             "null"
           ]
         }
@@ -3112,10 +3126,12 @@
         },
         "failurePolicy": {
           "description": "FailurePolicy controls what the API server does when Inrun is unreachable,\nfor every deletion-protection webhook.\n\"Fail\" — reject the DELETE (recommended for protection; this is the default).\n\"Ignore\" — allow the DELETE through when Inrun cannot be reached.\nDefault: DELETION_PROTECTION_POLICY env / \"Fail\".",
+          "enum": [
+            "Fail",
+            "Ignore"
+          ],
           "type": [
             "string",
-            "number",
-            "boolean",
             "null"
           ]
         },
@@ -3534,11 +3550,12 @@
         "on": {
           "description": "On declares which reconcile outcomes trigger this event.\nValid values: always, success, failure. Defaults to always when empty.",
           "items": {
-            "type": [
-              "string",
-              "number",
-              "boolean"
-            ]
+            "enum": [
+              "always",
+              "success",
+              "failure"
+            ],
+            "type": "string"
           },
           "type": [
             "array",
@@ -3567,10 +3584,12 @@
         },
         "type": {
           "description": "Type is the Kubernetes event type. Must be EmitEventTypeNormal or EmitEventTypeWarning.",
+          "enum": [
+            "Normal",
+            "Warning"
+          ],
           "type": [
             "string",
-            "number",
-            "boolean",
             "null"
           ]
         },
@@ -3725,11 +3744,12 @@
         "on": {
           "description": "On declares which event types trigger the enqueue.\nValid values: ObserveEventCreate, ObserveEventUpdate, ObserveEventDelete.\nWhen empty all three event types are watched.",
           "items": {
-            "type": [
-              "string",
-              "number",
-              "boolean"
-            ]
+            "enum": [
+              "create",
+              "update",
+              "delete"
+            ],
+            "type": "string"
           },
           "type": [
             "array",
@@ -3966,10 +3986,16 @@
         },
         "protocol": {
           "description": "Protocol identifies the wire protocol. Default (Empty(): HTTP.\n  protocol: prometheus\n  protocol: redis\n  protocol: postgres",
+          "enum": [
+            "http",
+            "prometheus",
+            "redis",
+            "postgres",
+            "mongo",
+            "kafka"
+          ],
           "type": [
             "string",
-            "number",
-            "boolean",
             "null"
           ]
         },
@@ -4095,10 +4121,13 @@
         },
         "type": {
           "description": "Type — authentication scheme.\nSupported values: \"bearer\", \"github\", \"basic\"",
+          "enum": [
+            "bearer",
+            "github",
+            "basic"
+          ],
           "type": [
             "string",
-            "number",
-            "boolean",
             "null"
           ]
         },
@@ -4214,10 +4243,12 @@
         },
         "failPolicy": {
           "description": "FailPolicy controls what the gate does when it cannot evaluate its conditions —\nfor example when an external: call fails or times out.\nDefaults to open when omitted.",
+          "enum": [
+            "open",
+            "closed"
+          ],
           "type": [
             "string",
-            "number",
-            "boolean",
             "null"
           ]
         },
@@ -6128,10 +6159,12 @@
         },
         "failurePolicy": {
           "description": "FailurePolicy controls what the API server does when Inrun is unreachable.\n\"Fail\"   — reject the CREATE/UPDATE (recommended; this is the default).\n\"Ignore\" — allow the request through when Inrun cannot be reached.\nDefault: \"Fail\".",
+          "enum": [
+            "Fail",
+            "Ignore"
+          ],
           "type": [
             "string",
-            "number",
-            "boolean",
             "null"
           ]
         },
@@ -7722,10 +7755,12 @@
         },
         "type": {
           "description": "QType — chooses the type of workqueue to be used.\nValid values are \"delayed\", \"ratelimited\"\n\n\tqueue:\n\t  type: \"delayed\"\n\nDefault is ratelimited",
+          "enum": [
+            "delayed",
+            "ratelimited"
+          ],
           "type": [
             "string",
-            "number",
-            "boolean",
             "null"
           ]
         }
@@ -8225,10 +8260,12 @@
         },
         "protocol": {
           "description": "Protocol is the wire protocol. Default http; grpc reserved.",
+          "enum": [
+            "http",
+            "grpc"
+          ],
           "type": [
             "string",
-            "number",
-            "boolean",
             "null"
           ]
         },
@@ -11062,10 +11099,12 @@
       "properties": {
         "action": {
           "description": "Action — what happens when this rule fails.\ndeny (default): block at admission, halt at reconcile.\nwarn: warning at admission, advisory at reconcile.",
+          "enum": [
+            "deny",
+            "warn"
+          ],
           "type": [
             "string",
-            "number",
-            "boolean",
             "null"
           ]
         },
@@ -11535,11 +11574,12 @@
         "on": {
           "description": "On declares which event types trigger the enqueue.\nValid values: ObserveEventCreate, ObserveEventUpdate, ObserveEventDelete.\nWhen empty all three event types are watched.",
           "items": {
-            "type": [
-              "string",
-              "number",
-              "boolean"
-            ]
+            "enum": [
+              "create",
+              "update",
+              "delete"
+            ],
+            "type": "string"
           },
           "type": [
             "array",
@@ -11632,10 +11672,12 @@
         },
         "failurePolicy": {
           "description": "FailurePolicy controls what the API server does when Inrun is unreachable\nfor admission calls. \"Fail\" or \"Ignore\".\nDefault: WEBHOOK_FAILURE_POLICY env / \"Ignore\".",
+          "enum": [
+            "Fail",
+            "Ignore"
+          ],
           "type": [
             "string",
-            "number",
-            "boolean",
             "null"
           ]
         }

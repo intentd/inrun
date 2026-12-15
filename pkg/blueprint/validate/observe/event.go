@@ -2,7 +2,6 @@ package observe
 
 import (
 	"fmt"
-	"strings"
 
 	"github.com/intentd/inrun/domain"
 	"github.com/intentd/inrun/pkg/types"
@@ -39,14 +38,6 @@ func validateCRDEventEntries(crdName string, crd types.CRDEntry) error {
 		}
 
 		watch := event.ToWatchEntry(crd)
-
-		obs := crd.Box().Observe
-
-		if invalid := obs.InvalidOnValues(event.On); len(invalid) > 0 {
-			return fmt.Errorf("%s crd %q: events[%q] %s/%s: unknown on: value(s) [%s] — valid values: %s",
-				failureMark(), crdName, name, watch.APIVersion, watch.Kind,
-				strings.Join(invalid, ", "), strings.Join(types.ValidObserveEvents(), ", "))
-		}
 
 		if err := validateWatchKeyFrom(crdName, name, watch); err != nil {
 			return err

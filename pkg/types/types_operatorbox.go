@@ -4,7 +4,6 @@ package types
 import (
 	"github.com/intentd/tools/kube"
 	"slices"
-	"strings"
 )
 
 // ── FailPolicy ────────────────────────────────────────────────────────────────────
@@ -34,18 +33,6 @@ func (f FailPolicy) String() string {
 func ValidFailPolicies() []string {
 	return []string{string(FailPolicyOpen), string(FailPolicyClosed)}
 }
-
-// IsValidFailPolicy reports whether s is a known FailPolicy value.
-func IsValidFailPolicy(s string) bool {
-	switch FailPolicy(s) {
-	case FailPolicyOpen, FailPolicyClosed:
-		return true
-	}
-	return false
-}
-
-// FailPolicyJoined returns a comma-separated list of valid failPolicy values for error messages.
-func FailPolicyJoined() string { return strings.Join(ValidFailPolicies(), ", ") }
 
 // ── PreReconcileConfig ────────────────────────────────────────────────────────────
 

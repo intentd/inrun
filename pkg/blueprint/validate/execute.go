@@ -47,6 +47,9 @@ func Execute(bp *blueprint.Blueprint, cfg *config.Config) error {
 		check.HandleValidationErrors(err)
 		return err
 	}
+	if err := checkEnums(bp); err != nil {
+		return err
+	}
 	for _, check := range blocks {
 		if err := check(bp, cfg); err != nil {
 			return err

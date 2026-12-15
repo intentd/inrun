@@ -60,19 +60,6 @@ func TestValidateWatchEntries_MissingKind(t *testing.T) {
 	assert.Contains(t, err.Error(), "kind must not be empty")
 }
 
-func TestValidateWatchEntries_InvalidOnValue(t *testing.T) {
-	e := blueprintWithWatch("myapp", types.OperatorBoxConfig{
-		Observe: &types.Observe{
-			Watch: []types.WatchEntry{
-				{APIVersion: "apps/v1", Kind: "Deployment", On: []string{"modified"}},
-			},
-		},
-	})
-	err := e.validateWatchEntries()
-	require.Error(t, err)
-	assert.Contains(t, err.Error(), "modified")
-	assert.Contains(t, err.Error(), "create, update, delete")
-}
 
 func TestValidateWatchEntries_DuplicateEntry(t *testing.T) {
 	e := blueprintWithWatch("myapp", types.OperatorBoxConfig{

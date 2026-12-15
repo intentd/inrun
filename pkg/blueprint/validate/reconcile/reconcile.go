@@ -223,14 +223,6 @@ func (c *checker) validateRemote(name string, crd *types.CRDEntry) error {
 		}
 	}
 
-	// Protocol must be valid when set
-	if remote.Protocol != "" && !types.IsValidRemoteReconcileProtocol(remote.Protocol.String()) {
-		return fmt.Errorf(
-			"%s CRD %q: reconcile.remote.protocol %q is not valid — valid values: %s",
-			failureMark(), name, remote.Protocol,
-			strings.Join(types.ValidRemoteReconcileProtocols(), ", "),
-		)
-	}
 
 	if err := c.validateRemoteRequest(name, crd, remote); err != nil {
 		return err

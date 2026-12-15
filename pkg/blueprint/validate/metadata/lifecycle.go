@@ -66,11 +66,6 @@ func (c *checker) validateLifecycleMaturity(lc *types.BlueprintLifecycle) error 
 			// advisory — the deprecation block is the source of truth
 			c.Blueprint.Warnings.AddWarning("lifecycle.maturity is deprecated but lifecycle.deprecation is not set — add the deprecation block or remove the maturity")
 		}
-	default:
-		return fmt.Errorf(
-			"%s lifecycle.maturity: %q is not valid — must be one of: alpha, beta, stable, deprecated",
-			failureMark(), lc.Maturity,
-		)
 	}
 	return nil
 }
@@ -185,32 +180,6 @@ func validateLifecycleAcceptPatterns(lc *types.BlueprintLifecycle) error {
 				failureMark(), e.Name, e.Version,
 			)
 		}
-	}
-	return nil
-}
-
-// validatePolicy checks the policy: block when present.
-//
-// Rules:
-//  1. policy.lifecycle.minMaturity must be one of: alpha, beta, stable.
-//     (deprecated is not a valid floor — deprecated imports require explicit accept regardless.)
-func (c *checker) validatePolicy() error {
-	p := c.Blueprint.Policy()
-	if p == nil || p.Lifecycle == nil {
-		return nil
-	}
-	lc := p.Lifecycle
-	if lc.MinMaturity == "" {
-		return nil
-	}
-	switch lc.MinMaturity {
-	case types.MaturityAlpha, types.MaturityBeta, types.MaturityStable:
-		// valid floors
-	default:
-		return fmt.Errorf(
-			"%s policy.lifecycle.minMaturity: %q is not valid — must be one of: alpha, beta, stable",
-			failureMark(), lc.MinMaturity,
-		)
 	}
 	return nil
 }

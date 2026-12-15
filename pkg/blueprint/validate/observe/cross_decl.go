@@ -1,9 +1,6 @@
 package observe
 
-import (
-	"fmt"
-	"strings"
-)
+import "fmt"
 
 // validateCrossDecl validates all cross: declarations in a blueprint.
 // Rules:
@@ -83,13 +80,6 @@ func (c *checker) validateCrossDecl() error {
 			// cross.source
 			if cross.HasSource() {
 				cs := cross.Source
-				pr := cs.Protocol
-				if pr != "" {
-					if !cross.IsValid(pr.String()) {
-						return fmt.Errorf("%s CRD %q: invalid ONCOP protocol: cross[%d].source.%s. Choose either of these: %s",
-							failureMark(), name, i, pr, strings.Join(cross.ValidONCOProtocols(), ", "))
-					}
-				}
 
 				if cs.HasAuth() {
 					if cs.HasTokenAndSecretRef() {
