@@ -26,31 +26,12 @@ A CRD whose `admission.conversion` declares paths between versions is served by 
 
 ## Protection
 
-- **Deletion protection** (`security.deletionProtection`): webhooks refuse to
-  delete, while Inrun runs:
-  - the CRDs of the custom kinds the Blueprint declares (`protectCRD`, on by
-    default; custom kinds only, since a built-in has no CRD);
-  - objects of every kind in `spec.kinds`, built-in or custom, that carry the
-    `inrun.dev/deletion-protection=true` label (`protectObjects`, on by
-    default). A built-in kind's webhook is sent only the objects in its scope:
-    its namespaces and its `labelSelector` labels, as for admission. To
-    protect a kind's objects, declare the kind; the runtime labels the objects
-    it reconciles, and anything else (a chart, Terraform) can set the label;
-  - Inrun's own objects: its namespace, Deployments, Services, RBAC and webhook
-    configurations.
+- **Deletion protection** (`security.deletionProtection`): webhooks refuse to delete, while Inrun runs:
+  - the CRDs of the custom kinds the Blueprint declares (`protectCRD`, on by default; custom kinds only, since a built-in has no CRD);
+  - objects of every kind in `spec.kinds`, built-in or custom, that carry the `inrun.dev/deletion-protection=true` label (`protectObjects`, on by  default). A built-in kind's webhook is sent only the objects in its scope: its namespaces and its `labelSelector` labels, as for admission. To protect a kind's objects, declare the kind. The runtime labels the objects of a custom kind it reconciles; a built-in kind's objects carry the label their owner (a chart, Terraform) sets, and the runtime neither adds nor removes it;
+  - Inrun's own objects: its namespace, Deployments, Services, RBAC and webhook configurations.
 
-  Removing the label lifts the protection, unless `strictMode` is on: then
-  removing it is refused too. `failurePolicy` (`Fail` by default, or `Ignore`)
-  decides whether a deletion is refused or let through while the gateway is
-  unreachable.
-- **Namespace protection** (`security.namespaceProtection`): a webhook
-  refuses CRs in namespaces a CRD does not allow
-  (`runtime.allowedNamespaces` / `restrictedNamespaces`); the runtime enforces
-  the same rules when it reconciles. For a built-in kind the same fields don't
-  refuse anything: they say where its objects are the Blueprint's, and the
-  runtime and the admission webhooks leave the rest alone.
+  Removing the label lifts the protection, unless `strictMode` is on: then removing it is refused too. `failurePolicy` (`Fail` by default, or `Ignore`) decides whether a deletion is refused or let through while the gateway is unreachable.
+- **Namespace protection** (`security.namespaceProtection`): a webhook refuses CRs in namespaces a CRD does not allow (`runtime.allowedNamespaces` / `restrictedNamespaces`); the runtime enforces the same rules when it reconciles. For a built-in kind the same fields don't refuse anything: they say where its objects are the Blueprint's, and the runtime and the admission webhooks leave the rest alone.
 
-The gateway's housekeeper keeps the webhook configurations, the TLS Secret
-and the CRDs' conversion settings in place, and recreates them if someone
-deletes or edits them. `cleanupOnShutdown` removes a webhook when the gateway
-stops gracefully.
+The gateway's housekeeper keeps the webhook configurations, the TLS Secret and the CRDs' conversion settings in place, and recreates them if someone deletes or edits them. `cleanupOnShutdown` removes a webhook when the gateway stops gracefully.

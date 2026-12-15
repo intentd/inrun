@@ -25,6 +25,7 @@ Inrun runs on jig v0.2.1 and tools 0c7b075.
 - `security.deletionProtection.failurePolicy` was ignored: the webhook always used `Fail`.
 - A reconciled Deployment was reconciled again and again: the runtime's own health and metrics annotations bump a Deployment's generation, so the informer took Inrun's write for a change. Updates that only touch those annotations no longer enqueue.
 - The runtime wrote its conditions and `observedGeneration` into a reconciled built-in object's status, such as a Deployment's, where the object's own controller overwrites them. A built-in kind's status is now left to its controller.
+- The runtime added `inrun.dev/deletion-protection` to every object of a built-in kind it reconciled, so an object its owner left unprotected (a chart's Deployment) could no longer be deleted or pruned. A built-in object's protection is now its owner's label, which the runtime neither adds nor removes.
 
 ## v0.2.0
 
