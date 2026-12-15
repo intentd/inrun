@@ -17,8 +17,10 @@ import (
 // what they report, and the runtime only ever sees defaulted entries:
 //
 //   - mode: typed when apiTypes.location is set, dynamic otherwise
-//   - runtime.ignoreStatusPatch / ignoreObservedGeneration for built-in kinds
-//     that have no status subresource or observedGeneration
+//   - runtime.ignoreStatusPatch for every built-in kind: its status belongs
+//     to Kubernetes' own controller, which would overwrite Inrun's conditions
+//     (and Inrun's observedGeneration would be wrong for it)
+//   - runtime.ignoreObservedGeneration for built-in kinds without one
 //   - an autoscale.preset expanded into the full autoscale spec
 //   - queue.behaviour.onThreshold.drop: always on at the threshold
 //
@@ -41,11 +43,12 @@ func applyDefaults(bp *blueprint.Blueprint) error {
 
 		// Look up by Kind directly; unknown kinds return the zero value.
 		meta := children.BuiltInMeta(crd.APITypes.Kind)
-		if meta.SkipStatusSubresource || meta.SkipObservedGeneration {
+		skipStatus := crd.IsBuiltInType() || meta.SkipStatusSubresource
+		if skipStatus || meta.SkipObservedGeneration {
 			if crd.Box().Runtime == nil {
 				crd.Box().Runtime = &types.RuntimeConfig{}
 			}
-			if meta.SkipStatusSubresource {
+			if skipStatus {
 				crd.Box().Runtime.IgnoreStatusPatch = true
 			}
 			if meta.SkipObservedGeneration {

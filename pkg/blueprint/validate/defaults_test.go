@@ -95,3 +95,19 @@ spec:
 	require.NoError(t, err)
 	require.NoError(t, Execute(again, config.NewDefaultConfig()))
 }
+
+// A built-in kind's status is its controller's: Inrun writes none to it,
+// whether or not the kind has a status subresource. A custom kind keeps its.
+func TestApplyDefaults_BuiltInStatusIsNotPatched(t *testing.T) {
+	bp := blueprint.NewBlueprintForTest(map[string]types.CRDEntry{
+		"deployment": {APITypes: types.APITypes{Group: "apps", Version: "v1", Kind: "Deployment"}, IsBuiltIn: true},
+		"app":        {APITypes: types.APITypes{Group: "example.io", Version: "v1", Kind: "App"}},
+	})
+	require.NoError(t, applyDefaults(bp))
+
+	deploy := bp.EnabledCRDs()["deployment"]
+	require.NotNil(t, deploy.OperatorBox)
+	assert.True(t, deploy.SkipStatusSubresource())
+	app := bp.EnabledCRDs()["app"]
+	assert.False(t, app.SkipStatusSubresource())
+}
