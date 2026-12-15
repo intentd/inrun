@@ -1,4 +1,4 @@
-// Package security checks security: deletion protection.
+// Package security checks security: failure policies and deletion protection.
 package security
 
 import (
@@ -13,6 +13,7 @@ type checker struct{ check.Checker }
 func Check(bp *blueprint.Blueprint, cfg *config.Config) error {
 	c := &checker{check.New(bp, cfg)}
 	return check.First(
+		c.validateFailurePolicies,
 		c.validateDeletionProtection,
 	)
 }

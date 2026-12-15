@@ -57,7 +57,7 @@ func newTestHousekeeper(t *testing.T, strictMode bool, objects ...runtime.Object
 	if strictMode {
 		strict = "true"
 	}
-	bp, err := blueprint.ParseBytes([]byte(fmt.Sprintf(testBlueprint, strict)), t.TempDir())
+	bp, err := blueprint.ParseBytes(fmt.Appendf(nil, testBlueprint, strict), t.TempDir())
 	if err != nil {
 		t.Fatalf("parse blueprint: %v", err)
 	}

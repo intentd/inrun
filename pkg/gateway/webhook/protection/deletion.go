@@ -6,15 +6,18 @@ import (
 
 	"github.com/intentd/inrun/pkg/gateway/webhook/admission"
 	"github.com/intentd/inrun/pkg/gateway/webhook/registration"
+	"github.com/intentd/inrun/pkg/util/inrunmeta"
 	"github.com/intentd/inrun/pkg/util/inrunmetrics"
+	"github.com/intentd/tools/kube"
 	"github.com/intentd/tools/logger"
 )
 
 // Deletion serves /deletion-protection: it blocks DELETE on the protected
-// CRDs and on Inrun's own resources (deployment, service, ingress, webhook
-// configurations). The webhook's failurePolicy is Fail, so DELETE is blocked
-// while the gateway is unreachable. To decommission, set
-// security.deletionProtection.enabled: false, redeploy, then delete.
+// CRDs, on Inrun's own resources (deployment, service, ingress, webhook
+// configurations) and on the labelled objects of the declared kinds. With
+// failurePolicy Fail, DELETE is also blocked while the gateway is unreachable.
+// To decommission, set security.deletionProtection.enabled: false, redeploy,
+// then delete.
 func (h *Handler) Deletion(w http.ResponseWriter, r *http.Request) {
 	rv := admission.Decode(w, r, deletionProtection)
 	if rv == nil {
@@ -80,37 +83,67 @@ func (h *Handler) Deletion(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// Non-CRD Inrun resource (Deployment, Service, etc.) — always block.
-	// Counted against infraProtStats because these have no CRD GVR.
+	// Any other object reaching this handler carries the deletion-protection
+	// label and is one of Inrun's own, an object of a declared kind, or a
+	// declared kind's custom child: the webhooks' selectors decide that, so it
+	// is always refused.
+	kind := req.Kind.Kind
+	var header string
+	if req.Namespace == "" || kind == "Namespace" {
+		header = fmt.Sprintf("The %s %q is protected from deletion.", kind, req.Name)
+	} else {
+		header = fmt.Sprintf("The %s %q in namespace %q is protected from deletion.", kind, req.Name, req.Namespace)
+	}
+
+	labels := extractLabels(req.OldObject)
+	if inrunmeta.IsInrunResource(labels) {
+		logger.Info().
+			Str("resource", req.Resource.Resource).
+			Str("name", req.Name).
+			Str("namespace", req.Namespace).
+			Str("uid", req.UID).
+			Msgf("%s: blocking Inrun resource deletion", deletionProtection)
+
+		inrunmetrics.RecordDeletionProtectionBlocked("inrun-" + req.Resource.Resource)
+		h.infraStats.RecordBlocked()
+
+		admission.Deny(w, rv, "\n\n[Inrun Security] "+header+"\n\n"+
+			"It is part of Inrun. To remove protection:\n"+
+			"- Set security.deletionProtection.enabled: false in the Blueprint.\n"+
+			"- Redeploy Inrun Gateway.\n"+
+			"- Retry the deletion.")
+		return
+	}
+
+	// An object of a declared kind, or of a custom kind a declared kind's
+	// custom: children create (counted with Inrun's, having no kind of its own).
+	resource := req.Resource.Resource
+	if req.Resource.Group != "" {
+		resource += "." + req.Resource.Group
+	}
 	logger.Info().
-		Str("resource", req.Resource.Resource).
+		Str("resource", resource).
 		Str("name", req.Name).
 		Str("namespace", req.Namespace).
 		Str("uid", req.UID).
-		Msgf("%s: blocking Inrun resource deletion", deletionProtection)
+		Msgf("%s: blocking deletion", deletionProtection)
+	inrunmetrics.RecordDeletionProtectionBlocked(resource)
 
-	inrunmetrics.RecordDeletionProtectionBlocked("inrun-" + req.Resource.Resource)
-	h.infraStats.RecordBlocked()
-
-	kind := req.Kind.Kind
-	name := req.Name
-	ns := req.Namespace
-
-	footer := "\n\nTo remove protection:\n" +
-		"- Set security.deletionProtection.enabled: false in the Blueprint.\n" +
-		"- Redeploy Inrun Gateway.\n" +
-		"- Retry the deletion."
-
-	var header string
-	if ns == "" || kind == "Namespace" {
-		header = fmt.Sprintf("The %s %q is protected from deletion.", kind, name)
+	key := kube.GVRKey(req.Resource.Group, req.Resource.Version, req.Resource.Resource)
+	if stats := h.deletionStats.Get(key); stats != nil {
+		stats.RecordBlocked()
 	} else {
-		header = fmt.Sprintf("The %s %q in namespace %q is protected from deletion.", kind, name, ns)
+		h.infraStats.RecordBlocked()
 	}
 
-	message := "\n\n[Inrun Security] " + header + footer
-
-	admission.Deny(w, rv, message)
+	unprotect := fmt.Sprintf("To delete it:\n- Remove the %s label, then retry.", inrunmeta.DeletionProtectionLabel)
+	if h.strictMode && labels[inrunmeta.StrictModeExemptKey] != inrunmeta.StrictModeExemptValue {
+		unprotect = fmt.Sprintf("To delete it:\n"+
+			"- Strict mode refuses removing the %s label: set\n"+
+			"  security.deletionProtection.strictMode: false and redeploy Inrun Gateway.\n"+
+			"- Remove the label, then retry.", inrunmeta.DeletionProtectionLabel)
+	}
+	admission.Deny(w, rv, "\n\n[Inrun Security] "+header+"\n\n"+unprotect)
 }
 
 func (h *Handler) isProtectedCRD(crdName string) bool {

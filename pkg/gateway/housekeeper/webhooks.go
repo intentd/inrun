@@ -57,8 +57,9 @@ func (h *Housekeeper) syncDeletionProtectionWebhook() {
 	if len(gvrs) == 0 {
 		return
 	}
+	policy := h.bp.DeletionProtectionFailurePolicy()
 	h.register(labelDeletionProtection, func(ctx context.Context, caBundle []byte) error {
-		return registration.RegisterDeletionProtectionWebhook(ctx, h.client, gvrs, caBundle, h.opts)
+		return registration.RegisterDeletionProtectionWebhook(ctx, h.client, gvrs, caBundle, h.opts, policy)
 	})
 }
 

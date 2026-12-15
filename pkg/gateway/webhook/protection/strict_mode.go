@@ -85,7 +85,7 @@ func (h *Handler) StrictMode(w http.ResponseWriter, r *http.Request) {
 			"\n\n[Inrun Security] %s\n\n"+
 				"Removing this label is blocked because strictMode is enabled.\n\n"+
 				"To unprotect this resource:\n"+
-				"- Opt out in the blueprint using: '<crd>.deletionProtection.strictMode: false'\n\n"+
+				"- Opt out in the blueprint using: 'spec.kinds.<kind>.operatorBox.runtime.deletionProtection.strictMode: false'\n\n"+
 
 				"To disable strict mode globally:\n"+
 				"- Set security.deletionProtection.strictMode: false in the Blueprint\n"+

@@ -26,10 +26,23 @@ A CRD whose `admission.conversion` declares paths between versions is served by 
 
 ## Protection
 
-- **Deletion protection** (`security.deletionProtection`): a webhook refuses
-  to delete protected CRDs and CRs, and Inrun's own namespace, while Inrun
-  runs. `failurePolicy: Fail` keeps refusing when the gateway is unreachable;
-  `strictMode` also refuses removing the protection label.
+- **Deletion protection** (`security.deletionProtection`): webhooks refuse to
+  delete, while Inrun runs:
+  - the CRDs of the custom kinds the Blueprint declares (`protectCRD`, on by
+    default; custom kinds only, since a built-in has no CRD);
+  - objects of every kind in `spec.kinds`, built-in or custom, that carry the
+    `inrun.dev/deletion-protection=true` label (`protectObjects`, on by
+    default). A built-in kind's webhook is sent only the objects in its scope:
+    its namespaces and its `labelSelector` labels, as for admission. To
+    protect a kind's objects, declare the kind; the runtime labels the objects
+    it reconciles, and anything else (a chart, Terraform) can set the label;
+  - Inrun's own objects: its namespace, Deployments, Services, RBAC and webhook
+    configurations.
+
+  Removing the label lifts the protection, unless `strictMode` is on: then
+  removing it is refused too. `failurePolicy` (`Fail` by default, or `Ignore`)
+  decides whether a deletion is refused or let through while the gateway is
+  unreachable.
 - **Namespace protection** (`security.namespaceProtection`): a webhook
   refuses CRs in namespaces a CRD does not allow
   (`runtime.allowedNamespaces` / `restrictedNamespaces`); the runtime enforces

@@ -95,6 +95,17 @@ var inrunResourceSelector = &metav1.LabelSelector{
 	MatchLabels: inrunResourceLabels,
 }
 
+// IsInrunResource reports whether labels mark one of Inrun's own control-plane
+// objects: it carries every label InrunResourceSelector matches.
+func IsInrunResource(labels map[string]string) bool {
+	for k, v := range inrunResourceLabels {
+		if labels[k] != v {
+			return false
+		}
+	}
+	return true
+}
+
 // InrunResourceSelector returns the selector for Inrun control‑plane
 // resources.
 func InrunResourceSelector() *metav1.LabelSelector {

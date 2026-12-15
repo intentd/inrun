@@ -16,16 +16,26 @@ import (
 )
 
 // RegisterDeletionProtectionWebhook creates or updates the deletion-protection
-// configuration. It holds up to two webhooks: one for DELETE on CRDs, and one
-// for DELETE on labeled Inrun resources (deployments, services, webhook
-// configurations), narrowed by ObjectSelector.
-func RegisterDeletionProtectionWebhook(ctx context.Context, client kubernetes.Interface, gvrs []blueprint.GVREntry, caBundle []byte, opts Options) error {
-	var crdGVRs, inrunGVRs []blueprint.GVREntry
+// configuration, every webhook in it with the Blueprint's failure policy:
+//
+//   - protect.crds.inrun.dev: DELETE on CRDs; the handler narrows to this
+//     Blueprint's.
+//   - protect.resources.inrun.dev: DELETE on Inrun's own control-plane objects,
+//     selected by Inrun's own labels.
+//   - the declared kinds, as admission splits them (scopeGroups): custom kinds
+//     share protect.objects.inrun.dev; each built-in kind gets its own,
+//     <resource>.<group>.protect.objects.inrun.dev, narrowed to its scope.
+//     Only objects carrying the deletion-protection label are sent.
+func RegisterDeletionProtectionWebhook(ctx context.Context, client kubernetes.Interface, gvrs []blueprint.GVREntry, caBundle []byte, opts Options, failurePolicy string) error {
+	var crdGVRs, internalGVRs, kindGVRs []blueprint.GVREntry
 	for _, gvr := range gvrs {
-		if gvr.Resource == "customresourcedefinitions" {
+		switch {
+		case gvr.Resource == "customresourcedefinitions":
 			crdGVRs = append(crdGVRs, gvr)
-		} else {
-			inrunGVRs = append(inrunGVRs, gvr)
+		case gvr.Internal:
+			internalGVRs = append(internalGVRs, gvr)
+		default:
+			kindGVRs = append(kindGVRs, gvr)
 		}
 	}
 
@@ -37,7 +47,7 @@ func RegisterDeletionProtectionWebhook(ctx context.Context, client kubernetes.In
 				CABundle: caBundle,
 			},
 			Rules:                   buildRules(gvrs),
-			FailurePolicy:           ptr.To(admissionv1.Fail),
+			FailurePolicy:           ptr.To(FailurePolicy(failurePolicy)),
 			MatchPolicy:             ptr.To(admissionv1.Exact),
 			AdmissionReviewVersions: []string{"v1"},
 			SideEffects:             ptr.To(admissionv1.SideEffectClassNone),
@@ -45,13 +55,19 @@ func RegisterDeletionProtectionWebhook(ctx context.Context, client kubernetes.In
 		}
 	}
 
-	webhooks := make([]admissionv1.ValidatingWebhook, 0, 2)
+	webhooks := make([]admissionv1.ValidatingWebhook, 0, 2+len(kindGVRs))
 	if len(crdGVRs) > 0 {
 		webhooks = append(webhooks, webhook("protect.crds.inrun.dev", crdGVRs))
 	}
-	if len(inrunGVRs) > 0 {
-		w := webhook("protect.resources.inrun.dev", inrunGVRs)
-		w.ObjectSelector = inrunmeta.DeletionProtectionSelector()
+	if len(internalGVRs) > 0 {
+		w := webhook("protect.resources.inrun.dev", internalGVRs)
+		w.ObjectSelector = inrunmeta.InrunResourceSelector().DeepCopy()
+		webhooks = append(webhooks, w)
+	}
+	for _, group := range scopeGroups(kindGVRs, "protect.objects.inrun.dev", opts.ServiceNamespace) {
+		w := webhook(group.name, group.gvrs)
+		w.NamespaceSelector = group.namespaces
+		w.ObjectSelector = protectedObjects(group.objects)
 		webhooks = append(webhooks, w)
 	}
 
@@ -75,6 +91,21 @@ func RegisterDeletionProtectionWebhook(ctx context.Context, client kubernetes.In
 		time.Sleep(time.Duration(100*(1<<i)) * time.Millisecond)
 	}
 	return fmt.Errorf("failed to register deletion protection webhook after retries")
+}
+
+// protectedObjects adds the deletion-protection label to a kind's object
+// selector: of the objects in scope, only labelled ones are protected.
+func protectedObjects(scope *metav1.LabelSelector) *metav1.LabelSelector {
+	selector := inrunmeta.DeletionProtectionSelector()
+	if scope != nil {
+		for k, v := range scope.MatchLabels {
+			if _, ok := selector.MatchLabels[k]; !ok {
+				selector.MatchLabels[k] = v
+			}
+		}
+		selector.MatchExpressions = append(selector.MatchExpressions, scope.MatchExpressions...)
+	}
+	return selector
 }
 
 // RegisterNamespaceProtectionWebhook creates or updates the namespace-protection

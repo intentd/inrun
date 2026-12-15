@@ -2,25 +2,31 @@
 //
 // Security configuration at the Blueprint level.
 //
-// The unified security block covers four concerns:
+// The security block covers:
 //
-//  1. Deletion protection — webhook that blocks deletion of managed CRDs and the operator itself.
-//  2. Admission webhooks  — ValidatingWebhookConfiguration and MutatingWebhookConfiguration.
-//  3. Conversion          — CRD version conversion via /convert (separate from webhooks).
+//  1. Service names        — the runtime's and the gateway's Services; every webhook points at the gateway's.
+//  2. Deletion protection  — webhooks that block deleting the Blueprint's CRDs, the labelled objects of its kinds, and Inrun itself.
+//  3. Admission webhooks   — ValidatingWebhookConfiguration and MutatingWebhookConfiguration.
+//  4. Conversion           — CRD version conversion via /convert (separate from webhooks).
+//  5. Namespace protection — a webhook that refuses objects outside a kind's namespaces.
+//  6. Certificates         — the generated TLS certificate's lifetime and rotation.
 //
 // YAML shape:
 //
 //	security:
+//	  serviceName:
+//	    runtime: inrun-runtime   # default: INRUN_SERVICE_NAME env / "inrun-runtime"
+//	    gateway: inrun-gateway   # default: INRUN_GATEWAY_SERVICE_NAME env / "inrun-gateway"
+//
 //	  deletionProtection:
 //	    enabled: true            # default: true when block is present
-//	    serviceName: inrun    # default: INRUN_SERVICE_NAME env / "inrun"
-//	    failurePolicy: Fail      # default: Fail
+//	    failurePolicy: Fail      # default: DELETION_PROTECTION_POLICY env / "Fail"
+//	    strictMode: false        # default: false
 //
 //	  webhooks:
 //	    admission:
 //	      enabled: true          # default: ENABLE_ADMISSION_WEBHOOK env / false
-//	    failurePolicy: Ignore    # default: WEBHOOKS_FAILURE_POLICY env / "Ignore"
-//	    serviceName: inrun    # default: INRUN_SERVICE_NAME env / "inrun"
+//	    failurePolicy: Ignore    # default: WEBHOOK_FAILURE_POLICY env / "Ignore"
 //
 //	  conversion:
 //	    enabled: true            # default: ENABLE_CONVERSION env / false
@@ -60,14 +66,18 @@ type BlueprintSecurity struct {
 	// ServiceName defines the runtime and gateway service names for the Inrun deployment.
 	ServiceName *ServiceName `yaml:"serviceName,omitempty" json:"serviceName,omitempty"`
 
-	// DeletionProtection controls whether Inrun registers a webhook that
-	// blocks deletion of its managed CRDs, deployment, service, etc.
+	// DeletionProtection controls whether Inrun registers webhooks that block
+	// deleting the Blueprint's CRDs, the labelled objects of its kinds, and
+	// Inrun's own objects.
 	//
 	// When enabled (default when block is present):
 	//   - Registers /deletion-protection endpoint on the HTTPS server
 	//   - Creates ValidatingWebhookConfiguration "inrun-deletion-protection"
-	//   - Entry 1: broad rule for CRDs; handler filters by DeletionProtectedCRDNames()
-	//   - Entry 2: ObjectSelector-gated rule for deployment, service, etc
+	//   - protect.crds.inrun.dev: every CRD; the handler narrows to the Blueprint's
+	//   - protect.resources.inrun.dev: Inrun's own objects, by Inrun's labels
+	//   - protect.objects.inrun.dev and one per built-in kind: objects of the
+	//     kinds in spec.kinds carrying the deletion-protection label, a
+	//     built-in kind's narrowed to its namespaces and labelSelector
 	//
 	// To decommission an operator with deletion protection:
 	//   1. Set enabled: false
@@ -133,10 +143,11 @@ type DeletionProtectionConfig struct {
 	// Default: true when the deletionProtection block is declared.
 	Enabled *bool `yaml:"enabled,omitempty" json:"enabled,omitempty"`
 
-	// FailurePolicy controls what the API server does when Inrun is unreachable.
+	// FailurePolicy controls what the API server does when Inrun is unreachable,
+	// for every deletion-protection webhook.
 	// "Fail" — reject the DELETE (recommended for protection; this is the default).
 	// "Ignore" — allow the DELETE through when Inrun cannot be reached.
-	// Default: "Fail".
+	// Default: DELETION_PROTECTION_POLICY env / "Fail".
 	FailurePolicy string `yaml:"failurePolicy,omitempty" json:"failurePolicy,omitempty"`
 
 	// CleanupOnShutdown controls whether Deletion protection webhook is deleted on graceful shutdown.
@@ -185,7 +196,7 @@ type WebhooksConfig struct {
 
 	// FailurePolicy controls what the API server does when Inrun is unreachable
 	// for admission calls. "Fail" or "Ignore".
-	// Default: WEBHOOKS_FAILURE_POLICY env / "Ignore".
+	// Default: WEBHOOK_FAILURE_POLICY env / "Ignore".
 	FailurePolicy string `yaml:"failurePolicy,omitempty" json:"failurePolicy,omitempty"`
 
 	// CleanupOnShutdown controls whether Admission webhook is deleted on graceful shutdown.
