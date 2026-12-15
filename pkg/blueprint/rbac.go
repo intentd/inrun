@@ -252,9 +252,10 @@ func (c *Blueprint) RuntimeRBACRules() []rbacv1.PolicyRule {
 	}
 
 	// ───────────────────────────────────────────────
-	// CRD RBAC (main + status, no CA bundle patch)
+	// CRD RBAC (main + status, no CA bundle patch), for the kinds the runtime
+	// reconciles: it doesn't watch the others.
 	// ───────────────────────────────────────────────
-	for _, crd := range c.Enabled() {
+	for _, crd := range c.Reconciled() {
 		if crd.APITypes.Group == "" || crd.APITypes.Plural == "" {
 			if !crd.IsBuiltInType() {
 				continue
@@ -279,7 +280,7 @@ func (c *Blueprint) RuntimeRBACRules() []rbacv1.PolicyRule {
 	// ───────────────────────────────────────────────
 	// Typed‑mode RBAC (hooks or constructor)
 	// ───────────────────────────────────────────────
-	for _, crd := range c.Enabled() {
+	for _, crd := range c.Reconciled() {
 
 		// Resources hooks, constructor and remote reconcilers may create,
 		// including per-target declarations.
@@ -605,13 +606,14 @@ func (c *Blueprint) ResolveGVK(mr domain.ManagedResource) (schema.GroupVersionKi
 	return children.ResolveGVK(mr)
 }
 
-// EnabledCRDsRBACRules returns the RBAC rules attributed to each enabled CRD.
-// The map key is the CRD name. Excludes system-level rules (leases, events,
-// secrets, namespaces, webhook configurations) — use RuntimeRBACRules /
+// ReconciledKindsRBACRules returns the runtime's RBAC rules attributed to each
+// reconciled kind; a kind the runtime doesn't reconcile has none. The map key
+// is the kind's name. Excludes system-level rules (leases, events, secrets,
+// namespaces, webhook configurations) — use RuntimeRBACRules /
 // GatewayRBACRules for those.
-func (c *Blueprint) EnabledCRDsRBACRules() map[string][]rbacv1.PolicyRule {
+func (c *Blueprint) ReconciledKindsRBACRules() map[string][]rbacv1.PolicyRule {
 	result := make(map[string][]rbacv1.PolicyRule, c.Len())
-	for name, crd := range c.Enabled() {
+	for name, crd := range c.Reconciled() {
 		result[name] = c.RBACRulesForCRD(crd)
 	}
 	return result
@@ -689,13 +691,13 @@ func (c *Blueprint) RBACRulesForCRD(crd types.CRDEntry) []rbacv1.PolicyRule {
 }
 
 // customResourceRBACRules collects RBAC rules for all third-party CRDs declared
-// in onCreate/onReconcile custom: blocks across every enabled CRD.
+// in onCreate/onReconcile custom: blocks across every reconciled kind.
 // Built-in Kubernetes kinds are already covered by the builtInRegistry loop;
 // this handles everything else (cert-manager, ArgoCD, Crossplane, etc.).
 func (c *Blueprint) customResourceRBACRules() []rbacv1.PolicyRule {
 	var rules []rbacv1.PolicyRule
 	seen := make(map[string]bool)
-	for _, crd := range c.Enabled() {
+	for _, crd := range c.Reconciled() {
 		for _, rule := range customRBACRulesForCRD(crd) {
 			key := strings.Join(rule.APIGroups, ",") + "/" + strings.Join(rule.Resources, ",")
 			if !seen[key] {
@@ -740,30 +742,6 @@ func customRBACRulesForCRD(crd types.CRDEntry) []rbacv1.PolicyRule {
 			Resources: []string{plural},
 			Verbs:     defaultVerbs,
 		})
-	}
-	return rules
-}
-
-// customResourceDeletionProtectionRBACRules returns gateway RBAC rules granting
-// GET on every custom child resource that the deletion-protection webhook
-// intercepts. Mirrors customRBACRulesForCRD but uses get-only verbs — the
-// gateway reads each object to check its protection label before allowing the DELETE.
-func (c *Blueprint) customResourceDeletionProtectionRBACRules() []rbacv1.PolicyRule {
-	seen := make(map[string]bool)
-	var rules []rbacv1.PolicyRule
-	for _, crd := range c.Enabled() {
-		for _, rule := range customRBACRulesForCRD(crd) {
-			key := strings.Join(rule.APIGroups, ",") + "/" + strings.Join(rule.Resources, ",")
-			if seen[key] {
-				continue
-			}
-			seen[key] = true
-			rules = append(rules, rbacv1.PolicyRule{
-				APIGroups: rule.APIGroups,
-				Resources: rule.Resources,
-				Verbs:     []string{"get"},
-			})
-		}
 	}
 	return rules
 }

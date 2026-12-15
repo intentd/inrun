@@ -435,7 +435,7 @@ func BuildBlueprintHandler(
 		namespaces := make(map[string]BlueprintNamespaceSummary)
 		deletionProtectedCRDs := bp.DeletionProtectedCRDNames()
 
-		for _, crd := range bp.Enabled() {
+		for _, crd := range bp.Reconciled() {
 			gvk := crd.GVKString()
 			h := healthMap[gvk]
 

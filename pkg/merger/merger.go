@@ -156,6 +156,9 @@ func mergeCRDEntry(base, override types.CRDEntry) types.CRDEntry {
 			result.Box().Reconcile = &types.ReconcileConfig{}
 		}
 		ov := override.Box().Reconcile
+		if ov.Enabled != nil {
+			result.Box().Reconcile.Enabled = ov.Enabled
+		}
 		if ov.Workers > 0 {
 			result.Box().Reconcile.Workers = ov.Workers
 		}

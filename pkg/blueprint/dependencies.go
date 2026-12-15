@@ -38,10 +38,12 @@ type Node struct {
 	OutDegree int // number of CRDs that depend on this CRD
 }
 
-// NewDependencyGraph constructs the dependency DAG for all enabled CRDs.
+// NewDependencyGraph constructs the dependency DAG for the reconciled kinds:
+// the runtime starts and stops their workers in its order. A kind that isn't
+// reconciled has no workers, and validate refuses dependsOn to or from it.
 // It validates that all declared dependencies exist and builds the adjacency lists.
 func NewDependencyGraph(blueprint *Blueprint) *DependencyGraph {
-	crds := blueprint.enabledCRDs
+	crds := blueprint.Reconciled()
 	g := &DependencyGraph{
 		nodes:     make(map[string]*Node),
 		edges:     make(map[string][]string),

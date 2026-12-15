@@ -14,7 +14,7 @@ import (
 	"github.com/intentd/tools/logger"
 )
 
-// wireCRDs registers every enabled CRD with the coordinator registry: its
+// wireCRDs registers every reconciled kind with the coordinator registry: its
 // queue, its informer and its reconciler factory. It also builds one CRDHealth
 // per CRD, shared between the coordinator (which updates it on each reconcile)
 // and the HTTP health routes (which read it on each request).
@@ -25,13 +25,13 @@ func wireCRDs(ctx context.Context, cfg *config.Config, bp *blueprint.Blueprint, 
 	registry := coordinator.NewCoordinatorRegistry()
 
 	crdHealthMap := make(map[string]*vitals.CRDHealth)
-	for _, crd := range bp.Enabled() {
+	for _, crd := range bp.Reconciled() {
 		crdHealthMap[crd.GVKString()] = vitals.NewCRDHealth(crd.Name)
 	}
 
 	logger.Debug().Msg("wiring CRDs into coordinator registry...")
 
-	for _, crd := range bp.Enabled() {
+	for _, crd := range bp.Reconciled() {
 		inf := crds.Informer(ctx, crd, c.kube, infFactory, c.queueRegistry)
 
 		// The factory is called by startCRDWorkers after informers are synced;

@@ -43,7 +43,7 @@ func registerRoutes(
 	crdHealthMap map[string]*vitals.CRDHealth,
 	inrunHealth *vitals.RuntimeHealth,
 ) {
-	for _, crd := range bp.Enabled() {
+	for _, crd := range bp.Reconciled() {
 		gvk := crd.GVKString()
 		crdHealth := crdHealthMap[gvk]
 		crdName := strings.ToLower(crd.Name)

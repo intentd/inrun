@@ -35,7 +35,7 @@ func NewFactory(
 	// Dynamic CRDs skip this — they use the dynamic client directly.
 	provider := NewClientProvider(kube)
 
-	for _, crd := range bp.Enabled() {
+	for _, crd := range bp.Reconciled() {
 		crd := crd
 		if crd.IsDynamic() {
 			continue

@@ -98,7 +98,7 @@ func (c *Blueprint) HasValidationOrMutationRules() bool {
 	return c.HasValidationRules() || c.HasMutationRules()
 }
 
-// Uses reports whether any enabled CRD uses the given resource in a hook
+// Uses reports whether any reconciled kind uses the given resource in a hook
 // template block. Accepts both singular ("deployment") and plural ("deployments")
 // keys, as well as shorthands ("hpa"). Drives off builtInRegistry — no separate
 // table to maintain.
@@ -110,9 +110,9 @@ func (c *Blueprint) Uses(resource string) bool {
 	return c.anyDetects(b.Detect)
 }
 
-// anyDetects returns true if detect returns true for any enabled CRD.
+// anyDetects returns true if detect returns true for any reconciled kind.
 func (c *Blueprint) anyDetects(detect func(types.CRDEntry) bool) bool {
-	for _, crd := range c.Enabled() {
+	for _, crd := range c.Reconciled() {
 		if detect(crd) {
 			return true
 		}

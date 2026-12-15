@@ -418,6 +418,7 @@ func (c *Blueprint) HasServeEnabled() bool {
 // When true:
 //   - gatewayEndpoint validation is skipped
 //   - spec: may be empty (no CRDs required)
+//   - no kind is reconciled (SetDefaults turns reconcile off for each)
 func (c *Blueprint) IsStandaloneGateway() bool {
 	return c.Gateway != nil && c.Gateway.Standalone
 }

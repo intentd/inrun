@@ -843,7 +843,7 @@
               "type": "null"
             }
           ],
-          "description": "DeletionProtection controls whether Inrun registers a webhook that\nblocks deletion of its managed CRDs, deployment, service, etc.\n\nWhen enabled (default when block is present):\n  - Registers /deletion-protection endpoint on the HTTPS server\n  - Creates ValidatingWebhookConfiguration \"inrun-deletion-protection\"\n  - Entry 1: broad rule for CRDs; handler filters by DeletionProtectedCRDNames()\n  - Entry 2: ObjectSelector-gated rule for deployment, service, etc\n\nTo decommission an operator with deletion protection:\n  1. Set enabled: false\n  2. Redeploy Inrun (webhook removed on startup)\n  3. Delete resources normally\n\nnil pointer: not enabled (not declared in YAML)."
+          "description": "DeletionProtection controls whether Inrun registers webhooks that block\ndeleting the Blueprint's CRDs, the labelled objects of its kinds, and\nInrun's own objects.\n\nWhen enabled (default when block is present):\n  - Registers /deletion-protection endpoint on the HTTPS server\n  - Creates ValidatingWebhookConfiguration \"inrun-deletion-protection\"\n  - protect.crds.inrun.dev: every CRD; the handler narrows to the Blueprint's\n  - protect.resources.inrun.dev: Inrun's own objects, by Inrun's labels\n  - protect.objects.inrun.dev and one per built-in kind: objects of the\n    kinds in spec.kinds carrying the deletion-protection label, a\n    built-in kind's narrowed to its namespaces and labelSelector\n\nTo decommission an operator with deletion protection:\n  1. Set enabled: false\n  2. Redeploy Inrun (webhook removed on startup)\n  3. Delete resources normally\n\nnil pointer: not enabled (not declared in YAML)."
         },
         "namespaceProtection": {
           "anyOf": [
@@ -3111,7 +3111,7 @@
           ]
         },
         "failurePolicy": {
-          "description": "FailurePolicy controls what the API server does when Inrun is unreachable.\n\"Fail\" — reject the DELETE (recommended for protection; this is the default).\n\"Ignore\" — allow the DELETE through when Inrun cannot be reached.\nDefault: \"Fail\".",
+          "description": "FailurePolicy controls what the API server does when Inrun is unreachable,\nfor every deletion-protection webhook.\n\"Fail\" — reject the DELETE (recommended for protection; this is the default).\n\"Ignore\" — allow the DELETE through when Inrun cannot be reached.\nDefault: DELETION_PROTECTION_POLICY env / \"Fail\".",
           "type": [
             "string",
             "number",
@@ -3133,15 +3133,15 @@
       "additionalProperties": false,
       "description": "DeletionProtectionOverride controls per‑CRD behaviour when the global security.deletionProtection.enabled is true.",
       "properties": {
-        "protectObjects": {
-          "description": "ProtectCRs determines whether instances of this CRD are protected\nfrom deletion (via the inrun.dev/deletion-protection label).\nDefault true.",
+        "protectCRD": {
+          "description": "ProtectCRD determines whether the CRD definition itself (the type)\nis protected from deletion. Default true.",
           "type": [
             "boolean",
             "null"
           ]
         },
-        "protectSchema": {
-          "description": "ProtectCRD determines whether the CRD definition itself (the type)\nis protected from deletion. Default true.",
+        "protectObjects": {
+          "description": "ProtectCRs determines whether instances of this CRD are protected\nfrom deletion (via the inrun.dev/deletion-protection label).\nDefault true.",
           "type": [
             "boolean",
             "null"
@@ -4402,7 +4402,7 @@
           ]
         },
         "standalone": {
-          "description": "Standalone declares that this Blueprint is deployed as a gateway-only installation\nwith no companion runtime operator. When true:\n  - gatewayEndpoint validation is skipped (the gateway is self-contained)\n  - spec: may be empty (no CRDs required)\nDefault: false.",
+          "description": "Standalone declares that this Blueprint is deployed as a gateway-only installation\nwith no companion runtime operator. When true:\n  - gatewayEndpoint validation is skipped (the gateway is self-contained)\n  - spec: may be empty (no CRDs required)\n  - no kind is reconciled: each kind's operatorBox.reconcile.enabled is\n    false, and declaring it true, or anything that needs reconcile, is\n    refused\nDefault: false.",
           "type": [
             "boolean",
             "null"
@@ -5998,7 +5998,7 @@
           "description": "External declares HTTP calls made before mutation rules are applied.\nResults are available in rule field:, default:, and override: expressions.\nAt admission time: all entries fire.\nAt reconcile time: only entries with fires.reconcile != false fire."
         },
         "include": {
-          "description": "Include is a path (relative to the blueprint file) to a YAML file whose\ntop-level value is a list of MutationRule entries. Expanded at load\ntime — included rules come first, inline rules append after.",
+          "description": "Include is a path (relative to the blueprint file) to a YAML file with a\n\"rules:\" list of MutationRule entries. Expanded at load time — included\nrules come first, inline rules append after.",
           "type": [
             "string",
             "number",
@@ -7828,6 +7828,13 @@
         },
         "default": {
           "description": "Default: true → generic.Reconciler (default when omitted).\nfalse → custom reconciler via Constructor.",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "enabled": {
+          "description": "Enabled set to false turns reconciling this kind off: the runtime doesn't\nwatch it, so its objects get no labels, finalizers or status from Inrun.\nAdmission, serve, migrate and deletion protection still apply. Nothing\nthat needs the runtime may be declared beside it. Default: true, or\nfalse under gateway.standalone: true, which runs no runtime.",
           "type": [
             "boolean",
             "null"
@@ -11027,7 +11034,7 @@
           "description": "External declares HTTP calls made before validation rules are evaluated.\nResults are available in rule field:, equals:, and message: expressions.\nAt admission time: all entries fire.\nAt reconcile time: only entries with fires.reconcile != false fire."
         },
         "include": {
-          "description": "Include is a path (relative to the blueprint file) to a YAML file whose\ntop-level value is a list of ValidationRule entries. Expanded at load\ntime — included rules come first, inline rules append after.",
+          "description": "Include is a path (relative to the blueprint file) to a YAML file with a\n\"rules:\" list of ValidationRule entries. Expanded at load time — included\nrules come first, inline rules append after.",
           "type": [
             "string",
             "number",
@@ -11624,7 +11631,7 @@
           ]
         },
         "failurePolicy": {
-          "description": "FailurePolicy controls what the API server does when Inrun is unreachable\nfor admission calls. \"Fail\" or \"Ignore\".\nDefault: WEBHOOKS_FAILURE_POLICY env / \"Ignore\".",
+          "description": "FailurePolicy controls what the API server does when Inrun is unreachable\nfor admission calls. \"Fail\" or \"Ignore\".\nDefault: WEBHOOK_FAILURE_POLICY env / \"Ignore\".",
           "type": [
             "string",
             "number",

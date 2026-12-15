@@ -1611,15 +1611,15 @@
       "additionalProperties": false,
       "description": "DeletionProtectionOverride controls per‑CRD behaviour when the global security.deletionProtection.enabled is true.",
       "properties": {
-        "protectObjects": {
-          "description": "ProtectCRs determines whether instances of this CRD are protected\nfrom deletion (via the inrun.dev/deletion-protection label).\nDefault true.",
+        "protectCRD": {
+          "description": "ProtectCRD determines whether the CRD definition itself (the type)\nis protected from deletion. Default true.",
           "type": [
             "boolean",
             "null"
           ]
         },
-        "protectSchema": {
-          "description": "ProtectCRD determines whether the CRD definition itself (the type)\nis protected from deletion. Default true.",
+        "protectObjects": {
+          "description": "ProtectCRs determines whether instances of this CRD are protected\nfrom deletion (via the inrun.dev/deletion-protection label).\nDefault true.",
           "type": [
             "boolean",
             "null"
@@ -5227,6 +5227,13 @@
         },
         "default": {
           "description": "Default: true → generic.Reconciler (default when omitted).\nfalse → custom reconciler via Constructor.",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "enabled": {
+          "description": "Enabled set to false turns reconciling this kind off: the runtime doesn't\nwatch it, so its objects get no labels, finalizers or status from Inrun.\nAdmission, serve, migrate and deletion protection still apply. Nothing\nthat needs the runtime may be declared beside it. Default: true, or\nfalse under gateway.standalone: true, which runs no runtime.",
           "type": [
             "boolean",
             "null"

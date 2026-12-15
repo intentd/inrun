@@ -21,6 +21,10 @@ import (
 //     that have no status subresource or observedGeneration
 //   - an autoscale.preset expanded into the full autoscale spec
 //   - queue.behaviour.onThreshold.drop: always on at the threshold
+//
+// A kind that isn't reconciled gets only its mode: the rest are the runtime's,
+// and validate refuses them on such a kind, so a Blueprint serialized after
+// this (a bundle's) still validates.
 func applyDefaults(bp *blueprint.Blueprint) error {
 	for name, crd := range bp.EnabledCRDs() {
 		if crd.Mode == "" {
@@ -29,6 +33,10 @@ func applyDefaults(bp *blueprint.Blueprint) error {
 			} else {
 				crd.Mode = types.CRDModeDynamic
 			}
+		}
+		if !crd.IsReconciled() {
+			bp.EnabledCRDs()[name] = crd
+			continue
 		}
 
 		// Look up by Kind directly; unknown kinds return the zero value.

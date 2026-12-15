@@ -4424,6 +4424,13 @@
             "null"
           ]
         },
+        "enabled": {
+          "description": "Enabled set to false turns reconciling this kind off: the runtime doesn't\nwatch it, so its objects get no labels, finalizers or status from Inrun.\nAdmission, serve, migrate and deletion protection still apply. Nothing\nthat needs the runtime may be declared beside it. Default: true, or\nfalse under gateway.standalone: true, which runs no runtime.",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
         "external": {
           "anyOf": [
             {

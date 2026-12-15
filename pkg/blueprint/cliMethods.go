@@ -94,6 +94,33 @@ func (c *Blueprint) Enabled() map[string]types.CRDEntry {
 	return c.enabledCRDs
 }
 
+// Reconciled returns the enabled kinds the runtime reconciles: those whose
+// operatorBox.reconcile.enabled is not false. Everything the runtime builds
+// (informers, reconcilers, queues, health, routes, RBAC, startup order) comes
+// from these.
+func (c *Blueprint) Reconciled() map[string]types.CRDEntry {
+	if c == nil {
+		return nil
+	}
+	out := make(map[string]types.CRDEntry, len(c.enabledCRDs))
+	for name, crd := range c.enabledCRDs {
+		if crd.IsReconciled() {
+			out[name] = crd
+		}
+	}
+	return out
+}
+
+// NotReconciledReason says what turns reconcile off for a kind that isn't
+// reconciled: gateway.standalone, which turns it off for every kind, or the
+// kind's own operatorBox.reconcile.enabled.
+func (c *Blueprint) NotReconciledReason() string {
+	if c.IsStandaloneGateway() {
+		return "gateway.standalone: true"
+	}
+	return "operatorBox.reconcile.enabled: false"
+}
+
 // Get returns an enabled CRD by name.
 func (c *Blueprint) Get(name string) (*types.CRDEntry, error) {
 	crd, ok := c.enabledCRDs[name]

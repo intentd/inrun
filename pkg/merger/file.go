@@ -165,8 +165,9 @@ func (m *Merger) loadBlueprint(path string, doc *types.BlueprintFile) (map[strin
 		}
 
 		// Apply blueprint-level CrossAccess as the default for every CRD that
-		// does not declare its own crossAccess field.
-		if crd.CrossAccess == nil && doc.CrossAccess != nil {
+		// does not declare its own crossAccess field. A kind that isn't
+		// reconciled has no informer to be read from, so it gets none.
+		if crd.CrossAccess == nil && doc.CrossAccess != nil && crd.IsReconciled() {
 			v := *doc.CrossAccess
 			crd.CrossAccess = &v
 		}
