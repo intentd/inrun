@@ -2421,6 +2421,13 @@
             "null"
           ]
         },
+        "self": {
+          "description": "Self sets fields on the reconciled object itself, written as a partial\nobject and applied with server-side apply on every reconcile. Only in\nonReconcile. Values are templates, resolved to their native type, so\n\"{{ ... }}\" giving 0 sets the number 0. A field dropped later is\nreleased, and removed when no other manager sets it. apiVersion, kind,\nmetadata and status are not allowed. The block's when/or gate it with\nthe rest of the block.\n\n\tonReconcile:\n\t  self:\n\t    spec:\n\t      replicas: '{{ if weekend }}0{{ else }}2{{ end }}'",
+          "type": [
+            "object",
+            "null"
+          ]
+        },
         "serviceAccounts": {
           "description": "ServiceAccounts declared by this block.",
           "items": {

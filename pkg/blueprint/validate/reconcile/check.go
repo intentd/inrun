@@ -25,6 +25,7 @@ func Check(bp *blueprint.Blueprint, cfg *config.Config) error {
 		c.validateHPAReference,
 		c.validateService,
 		c.validateCustomResources,
+		c.validateSelf,
 		c.validateSecurityPresets,
 		c.validateSecurityCapabilities,
 		c.validatePortProtocols,

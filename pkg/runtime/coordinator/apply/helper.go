@@ -6,48 +6,12 @@ import (
 
 	"github.com/intentd/inrun/pkg/util/inrunmeta"
 
-	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
-	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
 	"k8s.io/apimachinery/pkg/runtime/schema"
 
 	"github.com/intentd/inrun/domain"
 	"github.com/intentd/inrun/pkg/children"
 	"github.com/intentd/tools/kubeclient"
 )
-
-// metadata carries optional labels and annotations to apply to a built object.
-// Empty maps are ignored, so callers can pass a zero-value metadata{} freely.
-type metadata struct {
-	Labels      map[string]string
-	Annotations map[string]string
-}
-
-// enrichedObjFor builds an Unstructured for gvk, taking name and namespace
-// from obj. Labels and annotations are set only when non-empty.
-func enrichedObjFor(gvk schema.GroupVersionKind, obj domain.Object, m metadata) *unstructured.Unstructured {
-	u := &unstructured.Unstructured{}
-	u.SetGroupVersionKind(gvk)
-	u.SetName(obj.GetName())
-	u.SetNamespace(obj.GetNamespace())
-	if len(m.Labels) > 0 {
-		u.SetLabels(m.Labels)
-	}
-	if len(m.Annotations) > 0 {
-		u.SetAnnotations(m.Annotations)
-	}
-	return u
-}
-
-// managesMetadata reports whether FieldManager owns any field on the object
-// itself, so a Result that drops all its keys still clears them.
-func managesMetadata(obj domain.Object) bool {
-	for _, mf := range obj.GetManagedFields() {
-		if mf.Manager == FieldManager && mf.Operation == metav1.ManagedFieldsOperationApply && mf.Subresource == "" {
-			return true
-		}
-	}
-	return false
-}
 
 // resolveTargets parses every expanded resource, resolves its REST mapping, and
 // verifies it's declared in managed. It returns the parsed targets only if all

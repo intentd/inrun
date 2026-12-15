@@ -9,6 +9,7 @@ Inrun runs on jig v0.2.1 and tools 0c7b075.
 ### Added
 
 - `operatorBox.reconcile.enabled: false` declares a kind for the gateway alone: admission, serve, migrate and deletion protection, with no informer, queue or worker. `gateway.standalone: true` turns reconcile off for every kind. `inrun validate` refuses the fields that need reconcile on such a kind, and prints `reconcile: off` with the reason.
+- A reconcile can change the object it reconciles, not only its labels and annotations: `onReconcile.self` is a partial object of templates (`spec.replicas: '{{ if weekend }}0{{ else }}2{{ end }}'`), resolved to native types and applied with server-side apply on every reconcile. Hooks and remote reconcilers return the same as the Result's `self`. `apiVersion`, `kind`, `metadata` and `status` are refused, and `self` is allowed in `onReconcile` only.
 - Deletion protection covers every kind in `spec.kinds`, built-in or custom. Each built-in kind gets its own webhook, narrowed to its namespaces and `labelSelector`.
 - The schema lists the allowed values of every field with a fixed set, so editors complete and check them.
 - E2E files get jig v0.2.1: `kubectl.delete` takes `exitCode`, the output assertions and `dryRun`, and Helm `values` take templates and CEL.

@@ -13,6 +13,7 @@ A reconciler decides what an object should become: a custom resource, or a built
 | `status` | Merged into the object's status, after `emit.status` fields (the Result wins) |
 | `resources` | Applied with server-side apply, field manager `inrun-reconciler`; full objects or intent form (`{"type": "deployment", "fields": {...}}`). Each kind must be listed in `reconcile.managedResources`. Objects in the owner's namespace get it as their owner |
 | `labels`, `annotations` | Set on the object itself; a key dropped from a later Result is removed. `inrun.dev/` keys are reserved |
+| `self` | Fields set on the object itself, as a partial object (`{"spec": {"replicas": 0}}`), in the same server-side apply as `labels` and `annotations`. A field dropped from a later Result is released, and removed when no other manager sets it. `apiVersion`, `kind`, `metadata` and `status` are not allowed. Declaratively: `reconcile.onReconcile.self` |
 | `requeue` / `requeueAfter` | Reconcile again after a delay (only after a successful reconcile; failures use retry backoff) |
 | `cleanup` | Delete the object after a grace period; returning no `cleanup` withdraws a pending one |
 
@@ -43,23 +44,27 @@ Inrun POSTs, once per reconcile:
   "args": { "image": "nginx:latest" } }
 ```
 
-plus `target` when the object came through a serve target, `children` when
-`request.children` is set, and `finalizing: true` while the object is being
-deleted. `request.object.exclude` strips paths from `object`. The reply is the
-Result as JSON with `"result": "ok"`, or `"result": "error"` and an
-`"error"` message. `auth` sends a token from a Secret; `timeout` caps the call.
-
-Coming from controller-runtime? [Where's my client?](10-wheres-my-client.md)
-maps what you'd use a client for onto the Blueprint and the Result.
+plus `target` when the object came through a serve target, `children` when `request.children` is set, and `finalizing: true` while the object is being deleted. `request.object.exclude` strips paths from `object`. The reply is the Result as JSON with `"result": "ok"`, or `"result": "error"` and an `"error"` message. `auth` sends a token from a Secret; `timeout` caps the call.
 
 ## Shaping the input
 
-- **`reconcile.args`** map the object's fields into the reconciler's own names, with
-  templates (`image: "{{ .spec.image }}"`). A reconciler can read only `args`
-  and never parse the object.
-- **`reconcile.external`** calls run before the reconciler (HTTP, Prometheus,
-  Postgres, Redis and more); their results are `.external.<name>.*` in
-  `args` and templates.
+- **`reconcile.args`** map the object's fields into the reconciler's own names, with templates (`image: "{{ .spec.image }}"`). A reconciler can read only `args` and never parse the object.
+- **`reconcile.external`** calls run before the reconciler (HTTP, Prometheus, Postgres, Redis and more); their results are `.external.<name>.*` in `args` and templates.
+
+## Changing the object itself
+
+A reconciler writes children; `self` is how it changes the object it reconciles. In templates, `onReconcile.self` is a partial object whose values are templates, resolved to their native type and applied on every reconcile (the block's `when`/`or` gate it).
+
+Here a selected Deployment sleeps at weekends and wakes to the count its chart recorded:
+
+```yaml
+onReconcile:
+  self:
+    spec:
+      replicas: '{{ if weekend }}0{{ else }}{{ index .metadata.annotations "example.io/replicas" }}{{ end }}'
+```
+
+A hook or remote reconciler returns the same as the Result's `self`; a hook's top-level keys win over the templates'.
 
 ## Writes are fenced
 

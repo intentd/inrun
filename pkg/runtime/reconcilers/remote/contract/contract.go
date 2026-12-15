@@ -11,7 +11,7 @@ import (
 // Result is the response a remote reconciler returns after each reconcile
 // cycle. One JSON object holds both the wire envelope below and a
 // domain.Result in its JSON form (requeue, requeueAfter, cleanup, status,
-// resources).
+// resources, labels, annotations, self).
 type Result struct {
 	// Result is "ok" (or empty) or "error".
 	Result string `json:"result"`
