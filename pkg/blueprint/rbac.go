@@ -216,11 +216,7 @@ func (c *Blueprint) RuntimeRBACRules() []rbacv1.PolicyRule {
 	// Base RBAC (always required)
 	// ───────────────────────────────────────────────
 	rules = append(rules,
-		rbacv1.PolicyRule{
-			APIGroups: []string{"coordination.k8s.io"},
-			Resources: []string{"leases"},
-			Verbs:     []string{"get", "create", "update"},
-		},
+		leaseRule(),
 		rbacv1.PolicyRule{
 			APIGroups: []string{""},
 			Resources: []string{"events"},
@@ -355,12 +351,13 @@ func (c *Blueprint) GatewayRBACRules() []rbacv1.PolicyRule {
 			})
 		}
 
-		// Needs permission to create and manage secret
+		// Needs permission to create and manage secret, under the TLS Lease
+		// so replicas create it one at a time.
 		rules = append(rules, rbacv1.PolicyRule{
 			APIGroups: []string{""},
 			Resources: []string{"secrets"},
 			Verbs:     defaultVerbs,
-		})
+		}, leaseRule())
 	}
 
 	// ───────────────────────────────────────────────
@@ -414,11 +411,7 @@ func (c *Blueprint) GatewayRBACRules() []rbacv1.PolicyRule {
 			Resources:     []string{"secrets"},
 			ResourceNames: names,
 			Verbs:         []string{"get", "update"},
-		}, rbacv1.PolicyRule{
-			APIGroups: []string{"coordination.k8s.io"},
-			Resources: []string{"leases"},
-			Verbs:     []string{"get", "create", "update"},
-		})
+		}, leaseRule())
 	}
 
 	// ───────────────────────────────────────────────
@@ -455,11 +448,7 @@ func (c *Blueprint) GatewayRBACRules() []rbacv1.PolicyRule {
 	// ───────────────────────────────────────────────
 	for _, crd := range c.Enabled() {
 		if crd.HasAnyMigrate() {
-			rules = append(rules, rbacv1.PolicyRule{
-				APIGroups: []string{"coordination.k8s.io"},
-				Resources: []string{"leases"},
-				Verbs:     []string{"get", "create", "update"},
-			})
+			rules = append(rules, leaseRule())
 			break
 		}
 	}
@@ -744,4 +733,14 @@ func customRBACRulesForCRD(crd types.CRDEntry) []rbacv1.PolicyRule {
 		})
 	}
 	return rules
+}
+
+// leaseRule lets a process take, renew and release coordination Leases: the
+// runtime's leader election and the gateway's one-at-a-time startup work.
+func leaseRule() rbacv1.PolicyRule {
+	return rbacv1.PolicyRule{
+		APIGroups: []string{"coordination.k8s.io"},
+		Resources: []string{"leases"},
+		Verbs:     []string{"get", "create", "update"},
+	}
 }
