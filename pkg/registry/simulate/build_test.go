@@ -1,11 +1,16 @@
 package simulate
 
 import (
+	"context"
 	"testing"
 
 	"github.com/intentd/inrun/pkg/types"
+	"github.com/intentd/tools/kubeclient/kubefake/object"
 	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
+	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
+	clientgoscheme "k8s.io/client-go/kubernetes/scheme"
 )
 
 func TestRandomSecretKeys(t *testing.T) {
@@ -62,4 +67,16 @@ func TestCompare_RandomSecretValuesVary(t *testing.T) {
 	same := Compare("probe", &Result{RandomSecretKeys: []string{"api-key"}, Final: []*unstructured.Unstructured{secretWith(map[string]any{"api-key": "bWVt"})}},
 		&Result{RandomSecretKeys: []string{"api-key"}, Final: []*unstructured.Unstructured{secretWith(map[string]any{"api-key": "ZW52"})}}, nil, nil)
 	assert.True(t, same.Equivalent(), "a varying field alone is not a difference")
+}
+
+func TestBuildFakeCluster_HoldsSystemNamespaces(t *testing.T) {
+	cr := object.New("example.com/v1", "App", "demo", object.InNamespace("default"))
+
+	fc, err := buildFakeCluster(clientgoscheme.Scheme, cr, &types.CRDEntry{}, nil, nil, crdFacts{})
+	require.NoError(t, err)
+
+	for _, name := range []string{"default", "kube-system", "kube-public", "kube-node-lease"} {
+		_, err := fc.kube.Clientset().CoreV1().Namespaces().Get(context.Background(), name, metav1.GetOptions{})
+		assert.NoError(t, err, "namespace %s", name)
+	}
 }
