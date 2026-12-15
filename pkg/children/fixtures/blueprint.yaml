@@ -8,10 +8,10 @@ metadata:
     Imports six focused modules — one per resource group.
 
 spec:
-  crds:
+  kinds:
     tenant:
-      crdFile: crd.yaml
-      crFiles:
+      schema: crd.yaml
+      objects:
         - cr.yaml
       operatorBox:
         reconcile:

@@ -13,7 +13,7 @@ gateway:
             name: inrun-apply-token
             key: token
 spec:
-  crds:
+  kinds:
     platform:
       apiTypes:
         group: platform.inrun.dev

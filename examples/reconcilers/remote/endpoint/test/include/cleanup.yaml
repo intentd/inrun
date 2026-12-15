@@ -2,7 +2,7 @@
 # Cleanup: pruning, then garbage collection when the CR is deleted
 checks:
   - name: Prune — Service deleted when the reconciler stops returning it
-    after: cr-applied
+    after: object-applied
     timeout: 60s
     kubectl:
       patch:
@@ -20,7 +20,7 @@ checks:
         namespace: default
 
   - name: Garbage collection on CR delete
-    after: cr-deleted
+    after: object-deleted
     timeout: 30s
     resources:
       - kind: WebApp

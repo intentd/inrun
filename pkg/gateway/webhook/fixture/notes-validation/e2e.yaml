@@ -11,8 +11,8 @@ metadata:
 
 spec:
   blueprint: ./blueprint.yaml
-  crd: ./crd.yaml
-  cr: ./cr-placeholder.yaml
+  schema: ./crd.yaml
+  object: ./cr-placeholder.yaml
 
   checks:
     - include: ./include/01-webhook-deny.yaml

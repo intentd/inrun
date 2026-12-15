@@ -1,7 +1,7 @@
 # yaml-language-server: $schema=https://inrun.dev/schema/v1/include/e2e-expect.json
 checks:
   - name: healthy URL accepted by webhook
-    after: cr-applied
+    after: object-applied
     timeout: 30s
     kubectl:
       apply:
@@ -15,7 +15,7 @@ checks:
             equals: "Active"
 
   - name: Deployment created for accepted WebApp
-    after: cr-applied
+    after: object-applied
     timeout: 60s
     resources:
       - kind: Deployment
@@ -24,7 +24,7 @@ checks:
         ready: true
 
   - name: configFetch ran at reconcile
-    after: cr-applied
+    after: object-applied
     timeout: 30s
     kubectl:
       get:
@@ -36,7 +36,7 @@ checks:
             equals: "200"
 
   - name: admissionCheck not re-run at reconcile (fires.reconcile false)
-    after: cr-applied
+    after: object-applied
     timeout: 30s
     kubectl:
       get:

@@ -11,8 +11,8 @@ metadata:
 
 spec:
   blueprint: ../blueprint.yaml
-  crd: ../manifests/crd.yaml
-  cr: ../manifests/cr.yaml
+  schema: ../manifests/crd.yaml
+  object: ../manifests/cr.yaml
 
   checks:
     - name: The dev server is running (run with --dev-server)
@@ -26,7 +26,7 @@ spec:
           ready: true
 
     - name: Inrun's finalizer on the CR
-      after: cr-applied
+      after: object-applied
       timeout: 30s
       kubectl:
         get:
@@ -38,7 +38,7 @@ spec:
               equals: inrun.dev/cleanup
 
     - name: The id the API assigned in status, ready after provisioning
-      after: cr-applied
+      after: object-applied
       timeout: 60s
       kubectl:
         get:
@@ -55,7 +55,7 @@ spec:
               equals: ready
 
     - name: Delete released once the API answers 404
-      after: cr-deleted
+      after: object-deleted
       timeout: 60s
       resources:
         - kind: Volume

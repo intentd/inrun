@@ -65,7 +65,7 @@ func preparePushFiles(dir string, isBlueprint bool, files []string) error {
 		if err == nil && len(localImports) > 0 {
 			var lines []string
 			for _, li := range localImports {
-				lines = append(lines, fmt.Sprintf("  spec.crds.%s.imports[%d]: %q", li.CRDName, li.Index, li.Path))
+				lines = append(lines, fmt.Sprintf("  spec.kinds.%s.imports[%d]: %q", li.CRDName, li.Index, li.Path))
 			}
 			return fmt.Errorf(
 				"✗ Push blocked: local file imports in %s\n\n%s\n\n"+

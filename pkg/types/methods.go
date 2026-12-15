@@ -729,8 +729,8 @@ func (c *CRDEntry) HasCRDFile() bool {
 
 // AppliedCRDFile returns the CRD file Inrun applies for this CRD where it
 // applies CRDs itself (dev mode, e2e): the declared migrate.transitional
-// crdFile, which holds both the old and the new paths so the gateway's
-// migration can move CRs, else crdFile.
+// schema, which holds both the old and the new paths so the gateway's
+// migration can move CRs, else schema.
 func (c *CRDEntry) AppliedCRDFile() string {
 	if c == nil {
 		return ""

@@ -78,7 +78,7 @@ functions:
         team-{{ repoSlug .spec.repoURL }}
 
 spec:
-  crds:
+  kinds:
     platFm:
       apiTypes:
         group: gateway.fixture.inrun.dev
@@ -101,7 +101,7 @@ spec:
               spec.workloadType: app
               metadata.name: internal-memo
             modes:
-              cr: false
+              object: false
             apply:
               overrides:
                 targetConflict: false

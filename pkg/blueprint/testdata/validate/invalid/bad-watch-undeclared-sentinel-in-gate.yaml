@@ -7,9 +7,9 @@ metadata:
   version: 0.1.0
   description: gate template references a sentinel that is not declared.
 spec:
-  crds:
+  kinds:
     widget:
-      crdFile: ../crd.yaml
+      schema: ../crd.yaml
       operatorBox:
         preReconcile:
           sentinels:

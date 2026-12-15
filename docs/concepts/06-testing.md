@@ -20,7 +20,7 @@ metadata:
   name: hello-website-sim
 spec:
   blueprint: ../blueprint.yaml
-  cr: ../manifests/cr.yaml
+  object: ../manifests/cr.yaml
   cycles: 5
   expect:
     steady: true
@@ -54,16 +54,16 @@ metadata:
   name: hello-website-e2e
 spec:
   blueprint: ../blueprint.yaml
-  crd: ../manifests/crd.yaml
-  cr: ../manifests/cr.yaml
+  schema: ../manifests/crd.yaml
+  object: ../manifests/cr.yaml
   checks:
     - name: Deployment ready
-      after: cr-applied
+      after: object-applied
       timeout: 60s
       resources:
         - {kind: Deployment, name: hello-website, namespace: default, ready: true}
     - name: Cleaned up
-      after: cr-deleted
+      after: object-deleted
       timeout: 30s
       resources:
         - {kind: Deployment, name: hello-website, namespace: default, count: 0}
@@ -73,7 +73,7 @@ A step can also make the calls a Blueprint's `external:` makes (HTTP, Prometheus
 
 ```yaml
     - name: Row written
-      after: cr-applied
+      after: object-applied
       timeout: 60s
       external:
         - include: ../externals.yaml

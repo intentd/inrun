@@ -28,7 +28,7 @@ security:
   serviceName:
     runtime: upstream-svc
 spec:
-  crds:
+  kinds:
     website:
       apiTypes:
         kind: Website

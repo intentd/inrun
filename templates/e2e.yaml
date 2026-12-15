@@ -8,8 +8,8 @@ metadata:
 spec:
   # --- Core files -----------------------------------------------------------
   blueprint: ./blueprint.yaml
-  crd: ./crd.yaml
-  cr: ./cr.yaml
+  schema: ./crd.yaml
+  object: ./cr.yaml
 
   # --- Steps (optional) -----------------------------------------------------
   # Your own steps, in order, after the CRDs and the Inrun bundle and before
@@ -41,7 +41,7 @@ spec:
   checks:
     # 1. CR created — confirms the CRD is registered and the CR was accepted
     - name: CR created
-      after: cr-applied
+      after: object-applied
       timeout: 60s
       resources:
         - kind: <CR Kind>
@@ -50,7 +50,7 @@ spec:
 
     # 2. Child resources created by the operator
     - name: Resources created
-      after: cr-applied
+      after: object-applied
       timeout: 60s
       resources:
         - kind: Deployment
@@ -63,7 +63,7 @@ spec:
 
     # 3. Shell command assertions (optional — same polling loop as resources)
     # - name: App responds
-    #   after: cr-applied
+    #   after: object-applied
     #   timeout: 90s
     #   commands:
     #     - run: "kubectl exec -n <namespace> deploy/<name> -- wget -qO- localhost:8080/health"
@@ -72,7 +72,7 @@ spec:
 
     # 4. Full cleanup verified after CR deletion
     - name: Cleanup verified
-      after: cr-deleted
+      after: object-deleted
       timeout: 30s
       resources:
         - kind: Deployment

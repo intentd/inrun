@@ -10,7 +10,7 @@ metadata:
 
 spec:
   blueprint: ../blueprint.yaml
-  cr: ../manifests/cr.yaml
+  object: ../manifests/cr.yaml
   prepare:
     - ../manifests/setup.yaml
 

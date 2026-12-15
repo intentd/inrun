@@ -46,7 +46,7 @@ func TestPopulateCustomResources_FillsFromFile(t *testing.T) {
 		t.Errorf("namespaced = %v; want false from the Cluster scope", cr.Metadata.Namespaced)
 	}
 	if cr.CRDFile != "" || cr.ResolvedCRDFile == "" {
-		t.Errorf("crdFile %q, resolved %q; want crdFile cleared and the path kept", cr.CRDFile, cr.ResolvedCRDFile)
+		t.Errorf("schema %q, resolved %q; want schema cleared and the path kept", cr.CRDFile, cr.ResolvedCRDFile)
 	}
 }
 

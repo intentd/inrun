@@ -7,14 +7,14 @@ metadata:
 
 spec:
   blueprint: ../blueprint.yaml
-  crd: ../crd.yaml
-  cr: ../cr-active.yaml
+  schema: ../crd.yaml
+  object: ../cr-active.yaml
   cycles: 2
 
   expect:
     steady: true
     noErrors: true
-    crds:
+    kinds:
       filter-probe:
         ops:
           - cycle: 1

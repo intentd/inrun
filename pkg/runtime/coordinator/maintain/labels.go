@@ -18,7 +18,7 @@ import (
 //
 // Label invariants:
 //  1. managed=true           — ownership marker, always present
-//  2. deletion-protection    — present iff global protection + CRD protectCRs
+//  2. deletion-protection    — present iff global protection + CRD protectObjects
 //  3. strict-mode-exempt     — present iff the CRD has opted out of strictMode
 //
 // Two-phase protection removal: transitioning protected→unprotected forces the

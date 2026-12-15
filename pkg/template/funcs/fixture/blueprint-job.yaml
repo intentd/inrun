@@ -12,10 +12,10 @@ metadata:
     Reuses the NoteProbe CRD.
 
 spec:
-  crds:
+  kinds:
     job-probe:
-      crdFile: ./crd.yaml
-      crFiles:
+      schema: ./crd.yaml
+      objects:
         - ./cr.yaml
       enrich:
         - pods

@@ -48,7 +48,7 @@ inrun simulate
 And the admission rule, against the app without an image:
 
 ```bash
-inrun gate --cr manifests/no-image.yaml
+inrun gate --object manifests/no-image.yaml
 ```
 
 Then run it. `--dev` creates a kind cluster when none is reachable _(requires Docker)_:
@@ -163,11 +163,11 @@ You learn:
 - `inrun patterns`, `inspect` and running a pattern by name:
 
   ```bash
-  inrun inspect postgres:v0.1.0             # version, description, test results
-  inrun postgres:v0.1.0 --apply-cr --dev    # run it
+  inrun inspect postgres:v0.2.0             # version, description, test results
+  inrun postgres:v0.2.0 --apply-object --dev    # run it
   ```
 
-  `postgres:v0.1.0` is short for `ghcr.io/intentd/registry/patterns/blueprints/postgres:v0.1.0`. Patterns can live in any OCI registry: set `INRUN_REGISTRY` to use your own. The published ones are built from [inrun-registry](https://github.com/intentd/inrun-registry).
+  `postgres:v0.2.0` is short for `ghcr.io/intentd/registry/patterns/blueprints/postgres:v0.2.0`. Patterns can live in any OCI registry: set `INRUN_REGISTRY` to use your own. The published ones are built from [inrun-registry](https://github.com/intentd/inrun-registry).
 - `inrun push` and the proof it records on the artifact
 - `lifecycle.deprecation`, and accepting it in a Stack
 

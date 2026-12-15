@@ -18,7 +18,7 @@ kind: Blueprint
 metadata:
   name: test-blueprint
 spec:
-  crds:
+  kinds:
     website:
       enabled: true
     database:
@@ -30,7 +30,7 @@ kind: Blueprint
 metadata:
   name: test-disabled-blueprint
 spec:
-  crds:
+  kinds:
     website:
       enabled: false
     cache:
@@ -102,7 +102,7 @@ kind: Blueprint
 metadata:
   name: blueprint-a
 spec:
-  crds:
+  kinds:
     alpha:
       enabled: true
 `)
@@ -111,7 +111,7 @@ kind: Blueprint
 metadata:
   name: blueprint-b
 spec:
-  crds:
+  kinds:
     beta:
       enabled: true
 `)
@@ -130,7 +130,7 @@ kind: Blueprint
 metadata:
   name: blueprint-a
 spec:
-  crds:
+  kinds:
     website:
       enabled: true
 `)
@@ -139,7 +139,7 @@ kind: Blueprint
 metadata:
   name: blueprint-b
 spec:
-  crds:
+  kinds:
     website:
       enabled: true
 `)
@@ -155,11 +155,11 @@ kind: Blueprint
 metadata:
   name: source-blueprint
 spec:
-  crds:
+  kinds:
     sourced-crd:
       enabled: true
 `)
-	stackContent := "apiVersion: inrun.dev/v1\nkind: Stack\nmetadata:\n  name: test-stack\nimports:\n  files:\n    - url: " + blueprintPath + "\nspec:\n  crds: {}\n"
+	stackContent := "apiVersion: inrun.dev/v1\nkind: Stack\nmetadata:\n  name: test-stack\nimports:\n  files:\n    - url: " + blueprintPath + "\nspec:\n  kinds: {}\n"
 	stackPath := writeTemp(t, stackContent)
 
 	m := merger.New(stackPath)
@@ -180,7 +180,7 @@ kind: Blueprint
 metadata:
   name: blueprint-a
 spec:
-  crds:
+  kinds:
     alpha:
       enabled: true
 `)
@@ -189,7 +189,7 @@ kind: Blueprint
 metadata:
   name: blueprint-b
 spec:
-  crds:
+  kinds:
     beta:
       enabled: true
 `)

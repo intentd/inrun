@@ -18,8 +18,8 @@ import (
 // is internal to the merger.
 //
 // Merge rules:
-//   - Sources within a Blueprint are loaded before spec.crds
-//   - Inline spec.crds win on name conflict (local overrides remote)
+//   - Sources within a Blueprint are loaded before spec.kinds
+//   - Inline spec.kinds win on name conflict (local overrides remote)
 //   - Duplicate names across independent Blueprint files are errors
 //   - disabled CRDs are preserved and filtered by Enabled()
 type Merger struct {
@@ -126,7 +126,7 @@ func (m *Merger) Merge() error {
 // The override wins on any field it explicitly declares.
 // Fields that are zero/nil/empty in the override are inherited from the base.
 //
-// This is how Stack spec.crds works: you declare only what you want
+// This is how Stack spec.kinds works: you declare only what you want
 // to change. Everything else — reconciler templates, validation rules,
 // mutation rules, status config — is inherited from the source Blueprint.
 func mergeCRDEntry(base, override types.CRDEntry) types.CRDEntry {
@@ -425,7 +425,7 @@ func (m *Merger) APIMetadata() apiMetadata {
 }
 
 // FirstEntryDir returns the directory of the first entry point path.
-// Used by the Blueprint parser to resolve relative crdFile paths.
+// Used by the Blueprint parser to resolve relative schema paths.
 func (m *Merger) FirstEntryDir() string {
 	if len(m.entryPoints) == 0 {
 		return ""

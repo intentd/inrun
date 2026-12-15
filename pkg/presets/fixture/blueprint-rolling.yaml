@@ -13,10 +13,10 @@ metadata:
     rollout behavior differ across presets.
 
 spec:
-  crds:
+  kinds:
     preset-probe-rolling:
-      crdFile: ./crd.yaml
-      crFiles:
+      schema: ./crd.yaml
+      objects:
         - ./cr.yaml
       operatorBox:
         reconcile:

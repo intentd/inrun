@@ -13,10 +13,10 @@ metadata:
     - typed
 
 spec:
-  crds:
+  kinds:
     constructorApp:
-      crdFile: ./manifests/crd.yaml
-      crFiles:
+      schema: ./manifests/crd.yaml
+      objects:
         - ./manifests/cr.yaml
       apiTypes:
         object: WebApp

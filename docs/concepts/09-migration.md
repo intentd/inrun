@@ -31,12 +31,12 @@ New intents land in the new shape from the start. `inrun migrate` reads each sto
 
 ```yaml
 spec:
-  crds:
+  kinds:
     appconfig:
-      crdFile: ./manifests/crd-appconfig.yaml
+      schema: ./manifests/crd-appconfig.yaml
       migrate:
         to:
-          crdFile: ./manifests/crd-newconfig.yaml
+          schema: ./manifests/crd-newconfig.yaml
         selection:
           selector: tier=web
           when:
@@ -53,7 +53,7 @@ By default a source stays where it is once its destination is written. `migrate.
 ```yaml
 migrate:
   to:
-    crdFile: ./manifests/crd-newconfig.yaml
+    schema: ./manifests/crd-newconfig.yaml
   lifecycle:
     prune: true
     children: reparent        # or orphan, or delete
@@ -71,17 +71,17 @@ The gateway never prunes. When it migrates at startup (`--migrate`), it moves th
 
 ## Needs: migrations in order
 
-`migrate.needs` names the CRDs (their `spec.crds` keys) whose migrations run first: the same CRs moved twice, or a destination another migration creates.
+`migrate.needs` names the CRDs (their `spec.kinds` keys) whose migrations run first: the same CRs moved twice, or a destination another migration creates.
 
 ```yaml
 spec:
-  crds:
+  kinds:
     appconfig:
       migrate:
         to:
-          crdFile: ./manifests/crd-newconfig.yaml
+          schema: ./manifests/crd-newconfig.yaml
     newconfig:
-      crdFile: ./manifests/crd-newconfig.yaml
+      schema: ./manifests/crd-newconfig.yaml
       serve:
         fields:
           replicas:

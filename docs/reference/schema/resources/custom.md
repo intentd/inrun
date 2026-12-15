@@ -73,7 +73,7 @@ Spec is the conventional spec block for CRDs. It is schema-agnostic and may cont
 
 ---
 
-### `crdFile`
+### `schema`
 
 Type: string
 
@@ -143,7 +143,7 @@ ForceConflict, when true, sets Force: true when applying this resource, taking o
 | `kind` | string |
 | `metadata` | object |
 | `spec` | map |
-| `crdFile` | string |
+| `schema` | string |
 | `observe` | boolean |
 | `reconcile` | boolean |
 | `when` | object |

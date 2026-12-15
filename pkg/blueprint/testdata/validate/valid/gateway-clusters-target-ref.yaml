@@ -6,9 +6,9 @@ metadata:
   version: 1.0.0
   description: Valid serve.clusters and target.clusters — two clusters in serve, each target scoped to one.
 spec:
-  crds:
+  kinds:
     widget:
-      crdFile: ../crd.yaml
+      schema: ../crd.yaml
       serve:
         enabled: true
         namespace: default

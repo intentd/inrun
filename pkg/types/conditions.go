@@ -49,7 +49,7 @@ type Condition struct {
 	//       greaterThan: "500"
 	//       source:
 	//         host: "http://inrun-database-operator:8080"
-	// 		   crd: managed-database
+	// 		   kind: managed-database
 	//   when:
 	//     - field: cross.managed-database.metrics.queueDepth
 	//       greaterThan: "500"

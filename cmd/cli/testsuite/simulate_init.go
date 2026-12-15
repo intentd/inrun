@@ -35,7 +35,7 @@ var simulateInitCmd = &cobra.Command{
 observed cycle-1 create operations as expect: rules. Edit and refine from there.
 
   inrun simulate init
-  inrun simulate init -f blueprint.yaml --cr cr.yaml
+  inrun simulate init -f blueprint.yaml --object cr.yaml
   inrun simulate init --force              # overwrite existing simulate.yaml
   inrun simulate init --suite              # aggregate all simulate.yaml files under .
   inrun simulate init --suite ./examples/  # aggregate under a specific dir`,
@@ -45,7 +45,7 @@ observed cycle-1 create operations as expect: rules. Edit and refine from there.
 		}
 
 		blueprintFile, _ := cmd.Flags().GetString("file")
-		crFile, _ := cmd.Flags().GetString("cr")
+		crFile, _ := cmd.Flags().GetString("object")
 		force, _ := cmd.Flags().GetBool("force")
 		dryRun, _ := cmd.Flags().GetBool("dry-run")
 
@@ -269,7 +269,7 @@ func generateSimulateDoc(blueprintPath, crPath, blueprintName string, results []
 
 	spec := map[string]interface{}{
 		"blueprint": blueprintPath,
-		"cr":        crPath,
+		"object":    crPath,
 		"cycles":    5,
 	}
 
@@ -296,7 +296,7 @@ func generateSimulateDoc(blueprintPath, crPath, blueprintName string, results []
 		}
 		spec["expect"] = map[string]interface{}{
 			"noErrors": trueVal,
-			"crds":     crds,
+			"kinds":    crds,
 		}
 	}
 

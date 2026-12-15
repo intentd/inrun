@@ -23,12 +23,12 @@ func (r *Runner) generateBundle(ctx context.Context) (string, error) {
 		return "", fmt.Errorf("resolving blueprint directory: %w", err)
 	}
 
-	// Resolve any crdFile references to inline apiTypes before bundling.
+	// Resolve any schema references to inline apiTypes before bundling.
 	// The Inrun runtime runs inside a container and cannot read local files —
 	// all type information must be embedded in the ConfigMap.
 	resolved, err := blueprint.ResolveCRDFiles(r.blueprintFile)
 	if err != nil {
-		return "", fmt.Errorf("resolving crdFile references: %w", err)
+		return "", fmt.Errorf("resolving schema references: %w", err)
 	}
 
 	// Create the temp file in the blueprint's directory (absolute) so that

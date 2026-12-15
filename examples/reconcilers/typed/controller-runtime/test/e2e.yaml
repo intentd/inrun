@@ -7,14 +7,14 @@ metadata:
 
 spec:
   blueprint: ../blueprint.yaml
-  crd: ../manifests/crd.yaml
-  cr: ../manifests/cr.yaml
+  schema: ../manifests/crd.yaml
+  object: ../manifests/cr.yaml
   valuesFiles:
     - ./values.yaml
 
   checks:
     - name: Deployment and Service created
-      after: cr-applied
+      after: object-applied
       timeout: 60s
       resources:
         - kind: Deployment
@@ -26,7 +26,7 @@ spec:
           namespace: default
 
     - name: Cleanup verified
-      after: cr-deleted
+      after: object-deleted
       timeout: 30s
       resources:
         - kind: Deployment

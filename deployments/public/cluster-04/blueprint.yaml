@@ -17,7 +17,7 @@ metadata:
     distribution. Imports local modules for structural patterns.
 
 spec:
-  crds:
+  kinds:
     application:
       namespaced: true
       apiTypes:

@@ -14,7 +14,7 @@ import (
 // the structure of external call metrics, but are specialized for Git.
 //
 // Labels:
-//   - crd:       CRD name (GVK string)
+//   - kind:       CRD name (GVK string)
 //   - operation: "clone" | "fetch" | "checkout"
 //   - repo:      repository URL
 //   - result:    "success" | "error"

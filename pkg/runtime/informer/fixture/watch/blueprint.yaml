@@ -12,12 +12,12 @@ metadata:
     uses keyFrom.name (singleton pattern).
 
 spec:
-  crds:
+  kinds:
     watch-probe:
       labels:
         watchprobe-tester: "{{ .metadata.name }}"
-      crdFile: crd.yaml
-      crFiles:
+      schema: crd.yaml
+      objects:
         - cr.yaml
       prepare:
         - configmap-shared.yaml

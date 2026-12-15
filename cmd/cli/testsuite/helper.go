@@ -31,7 +31,7 @@ func readSpecCRs(dir string, paths []string) (map[string][]*unstructured.Unstruc
 		buf = append(buf, data...)
 	}
 	if len(buf) == 0 {
-		return nil, fmt.Errorf("spec.cr, spec.crFiles or spec.intent is required")
+		return nil, fmt.Errorf("spec.object, spec.objects or spec.intent is required")
 	}
 	crs, err := cmdutil.ParseMultiDocCRs(buf)
 	if err != nil {
@@ -64,8 +64,8 @@ type PlayRequest struct {
 }
 
 // BlueprintCRDPaths returns the CRD files the Blueprint's CRDs point at with
-// crdFile, resolved like the Blueprint parser does. --envtest installs them when
-// a Simulate spec lists no crd or crdFiles.
+// schema, resolved like the Blueprint parser does. --envtest installs them when
+// a Simulate spec lists no crd or schemas.
 func BlueprintCRDPaths(m *merger.Merger) []string {
 	dir := m.FirstEntryDir()
 	seen := map[string]bool{}

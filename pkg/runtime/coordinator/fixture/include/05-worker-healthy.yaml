@@ -2,7 +2,7 @@
 checks:
   # Worker reconciles → healthy. Platform gate (healthy) opens → Platform healthy.
   - name: Worker CR applied — Worker healthy, Platform gate opens and reaches healthy
-    after: cr-applied
+    after: object-applied
     timeout: 90s
     kubectl:
       apply:

@@ -97,14 +97,14 @@ func inrunInternalGVRs() []GVREntry {
 //   - CRDEntry.ShouldProtectCRs() returns true
 //
 // This allows administrators to opt out of instance protection for specific CRDs
-// via the Blueprint's per‑CRD `deletionProtection.protectCRs: false` override.
+// via the Blueprint's per‑CRD `deletionProtection.protectObjects: false` override.
 //
 // When running outside the cluster (e.g. `inrun`), the webhook is not reachable
 // and this function returns nil (via the caller's guard).
 //
 // Example:
 //
-//	For a Blueprint enabling "websites.demo.inrun.dev" with protectCRs=true:
+//	For a Blueprint enabling "websites.demo.inrun.dev" with protectObjects=true:
 //	[
 //	  {
 //	    Key: "demo.inrun.dev/v1, Resource=websites",
@@ -208,7 +208,7 @@ func customChildGVRs(crd types.CRDEntry, seen map[string]bool) []GVREntry {
 //   - CRDEntry.ShouldProtectCRD() returns true
 //
 // This allows administrators to opt out of CRD type protection for specific CRDs
-// via the Blueprint's per‑CRD `deletionProtection.protectCRD: false` override.
+// via the Blueprint's per‑CRD `deletionProtection.protectSchema: false` override.
 //
 // When running outside the cluster (e.g. `inrun`), the webhook cannot be
 // reached, so no protection is guaranteed.

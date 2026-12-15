@@ -26,9 +26,9 @@ gateway:
             key: token
 
 spec:
-  crds:
+  kinds:
     blockchainappwithtargets:
-      crdFile: ./crd.yaml
+      schema: ./crd.yaml
       apiTypes:
         group: demo.inrun.dev
         version: v1alpha1

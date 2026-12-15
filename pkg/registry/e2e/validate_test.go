@@ -19,8 +19,8 @@ func TestNoClusterInstall(t *testing.T) {
 		{"none with nothing to install", &types.E2ESpec{Cluster: none}, false},
 		{"none with a blueprint", &types.E2ESpec{Cluster: none, Blueprint: "blueprint.yaml"}, true},
 		{"none with a crd", &types.E2ESpec{Cluster: none, CRD: "crd.yaml"}, true},
-		{"none with crdFiles", &types.E2ESpec{Cluster: none, CRDFiles: []string{"a.yaml"}}, true},
-		{"none with crFiles", &types.E2ESpec{Cluster: none, CRFiles: []string{"cr.yaml"}}, true},
+		{"none with schemas", &types.E2ESpec{Cluster: none, CRDFiles: []string{"a.yaml"}}, true},
+		{"none with objects", &types.E2ESpec{Cluster: none, CRFiles: []string{"cr.yaml"}}, true},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {

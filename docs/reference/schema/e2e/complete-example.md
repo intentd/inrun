@@ -23,8 +23,8 @@ metadata:
 
 spec:
   blueprint: ./blueprint.yaml
-  crd: ./crd.yaml
-  cr: ./cr.yaml
+  schema: ./crd.yaml
+  object: ./cr.yaml
 
   checks:
     - name: The dev server is running (run with --dev-server)
@@ -39,7 +39,7 @@ spec:
 
     # ── resources: ──────────────────────────────────────────────────────────
     - name: All resources created and ready
-      after: cr-applied
+      after: object-applied
       timeout: 120s
       resources:
         - kind: E2EProbe
@@ -65,7 +65,7 @@ spec:
 
     # ── kubectl.get ─────────────────────────────────────────────────────────
     - name: Both probes reach Ready status
-      after: cr-applied
+      after: object-applied
       timeout: 120s
       kubectl:
         get:
@@ -98,7 +98,7 @@ spec:
           - run: kubectl get pods -n default -o wide
 
     - name: Field assertions on Deployments and Services
-      after: cr-applied
+      after: object-applied
       timeout: 60s
       kubectl:
         get:
@@ -129,7 +129,7 @@ spec:
 
     # ── kubectl.logs ─────────────────────────────────────────────────────────
     - name: Pod logs show expected startup output
-      after: cr-applied
+      after: object-applied
       timeout: 60s
       kubectl:
         logs:
@@ -149,7 +149,7 @@ spec:
 
     # ── kubectl.describe ─────────────────────────────────────────────────────
     - name: Describe shows expected resource state
-      after: cr-applied
+      after: object-applied
       timeout: 30s
       kubectl:
         describe:
@@ -166,7 +166,7 @@ spec:
 
     # ── kubectl.exec ─────────────────────────────────────────────────────────
     - name: Exec into nginx pod (has sh)
-      after: cr-applied
+      after: object-applied
       timeout: 60s
       kubectl:
         exec:
@@ -178,7 +178,7 @@ spec:
 
     # ── kubectl.port-forward ─────────────────────────────────────────────────
     - name: Port-forward to devserver health endpoints
-      after: cr-applied
+      after: object-applied
       timeout: 60s
       kubectl:
         port-forward:
@@ -203,7 +203,7 @@ spec:
 
     # ── kubectl.apply ────────────────────────────────────────────────────────
     - name: Apply a ConfigMap inline and assert it landed
-      after: cr-applied
+      after: object-applied
       timeout: 30s
       kubectl:
         apply:
@@ -225,7 +225,7 @@ spec:
 
     # ── kubectl.patch ────────────────────────────────────────────────────────
     - name: Patch server probe and assert the CR field updated
-      after: cr-applied
+      after: object-applied
       timeout: 30s
       kubectl:
         patch:
@@ -243,7 +243,7 @@ spec:
 
     # ── kubectl.delete ───────────────────────────────────────────────────────
     - name: Delete the inline ConfigMap and verify it is gone
-      after: cr-applied
+      after: object-applied
       timeout: 30s
       kubectl:
         delete:
@@ -259,7 +259,7 @@ spec:
 
     # ── kubectl.events ───────────────────────────────────────────────────────
     - name: Kubernetes events recorded for both Deployments
-      after: cr-applied
+      after: object-applied
       timeout: 60s
       kubectl:
         events:
@@ -276,7 +276,7 @@ spec:
 
     # ── kubectl.auth ─────────────────────────────────────────────────────────
     - name: Current user can query cluster resources
-      after: cr-applied
+      after: object-applied
       timeout: 10s
       kubectl:
         auth:
@@ -293,7 +293,7 @@ spec:
 
     # ── kubectl.cp ───────────────────────────────────────────────────────────
     - name: Copy file out of nginx container and assert content
-      after: cr-applied
+      after: object-applied
       timeout: 30s
       kubectl:
         cp:
@@ -305,7 +305,7 @@ spec:
 
     # ── kubectl.top ──────────────────────────────────────────────────────────
     - name: Live resource usage visible via kubectl top
-      after: cr-applied
+      after: object-applied
       timeout: 60s
       kubectl:
         top:
@@ -322,7 +322,7 @@ spec:
 
     # ── commands: (arbitrary shell) ──────────────────────────────────────────
     - name: Arbitrary commands still work alongside the DSL
-      after: cr-applied
+      after: object-applied
       timeout: 30s
       commands:
         - run: kubectl get e2eprobe -n default -o name
@@ -331,7 +331,7 @@ spec:
 
     # ── kubectl.restart ──────────────────────────────────────────────────────
     - name: Rollout restart recovers the probe deployment
-      after: cr-applied
+      after: object-applied
       timeout: 120s
       kubectl:
         restart:
@@ -348,7 +348,7 @@ spec:
     # Use a standalone deployment — scaling a reconciled deployment is immediately
     # undone by the Inrun reconciler restoring the CR's replica count.
     - name: Scale standalone deployment up to 2 replicas
-      after: cr-applied
+      after: object-applied
       timeout: 60s
       kubectl:
         apply:
@@ -385,7 +385,7 @@ spec:
               equals: "2"
 
     - name: Scale standalone deployment back to 1 and clean up
-      after: cr-applied
+      after: object-applied
       timeout: 60s
       kubectl:
         scale:
@@ -401,7 +401,7 @@ spec:
 
     # ── cleanup ──────────────────────────────────────────────────────────────
     - name: Cleanup verified
-      after: cr-deleted
+      after: object-deleted
       timeout: 60s
       resources:
         - kind: E2EProbe

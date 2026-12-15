@@ -2,7 +2,7 @@
 # Cleanup: remove the CRs, the gateway-created one through the gateway
 checks:
   - name: Clean up applied CRs
-    after: cr-applied
+    after: object-applied
     timeout: 30s
     kubectl:
       delete:
@@ -23,7 +23,7 @@ checks:
   
   # The CR came from the gateway, not a file, so delete it the same way. 
   - name: Deleted through the gateway
-    after: cr-deleted
+    after: object-deleted
     timeout: 60s
     kubectl:
       port-forward:
@@ -38,7 +38,7 @@ checks:
 
   # The cronjob goes once its finalizing reconcile is done.
   - name: Garbage collection on CR delete
-    after: cr-deleted
+    after: object-deleted
     resources:
       - kind: CronJob
         name: daily-backup

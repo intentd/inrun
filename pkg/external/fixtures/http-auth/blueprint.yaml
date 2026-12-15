@@ -11,10 +11,10 @@ metadata:
     authenticated call reached the protected endpoint.
 
 spec:
-  crds:
+  kinds:
     webapp:
-      crdFile: ./crd.yaml
-      crFiles:
+      schema: ./crd.yaml
+      objects:
         - ./cr.yaml
       prepare:
         - ./secret.yaml

@@ -44,7 +44,7 @@ func (c *Blueprint) SerializeExpanded() ([]byte, error) {
 }
 
 // withoutLocalPaths returns the CRDs with the development-only file fields
-// (crdFile, crFiles, setup) cleared: the serialized Blueprint runs in a pod,
+// (schema, objects, setup) cleared: the serialized Blueprint runs in a pod,
 // where those local paths don't exist.
 func withoutLocalPaths(crds map[string]types.CRDEntry) map[string]types.CRDEntry {
 	out := make(map[string]types.CRDEntry, len(crds))

@@ -570,7 +570,7 @@ func (c *MutationConfig) References(nr KELFunctionRegistry, root string) bool {
 // ── AdmissionWebhookConfig ────────────────────────────────────────────────
 
 // AdmissionWebhookConfig is the per-CRD admission webhook control block.
-// Declared under spec.crds[].webhooks in the Blueprint.
+// Declared under spec.kinds[].webhooks in the Blueprint.
 //
 // Example:
 //

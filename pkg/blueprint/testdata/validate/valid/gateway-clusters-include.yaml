@@ -6,9 +6,9 @@ metadata:
   version: 1.0.0
   description: Valid gateway.clusters loaded via include file, with one inline cluster that overrides the included one.
 spec:
-  crds:
+  kinds:
     widget:
-      crdFile: ../crd.yaml
+      schema: ../crd.yaml
       serve:
         enabled: true
         namespace: default

@@ -69,13 +69,13 @@ func noClusterInstall(spec *types.E2ESpec) []error {
 		return nil
 	}
 	if spec.Blueprint != "" || spec.CRD != "" || len(spec.CRDFiles) > 0 || len(spec.CRFiles) > 0 {
-		return []error{fmt.Errorf("cluster.provider none cannot install an operator — omit blueprint, crd, crdFiles, and crFiles")}
+		return []error{fmt.Errorf("cluster.provider none cannot install an operator — omit blueprint, crd, schemas, and objects")}
 	}
 	return nil
 }
 
 // ValidatePaths reports every file Inrun's own fields name that is not
-// there (blueprint, crd and crdFiles, cr and crFiles, valuesFiles), resolved
+// there (blueprint, crd and schemas, cr and objects, valuesFiles), resolved
 // from baseDir as the run resolves them. jig checks the rest.
 func ValidatePaths(baseDir string, spec *types.E2ESpec) []error {
 	var errs []error
@@ -89,13 +89,13 @@ func ValidatePaths(baseDir string, spec *types.E2ESpec) []error {
 		}
 	}
 	check("blueprint", spec.Blueprint)
-	check("crd", spec.CRD)
+	check("schema", spec.CRD)
 	for i, p := range spec.CRDFiles {
-		check(fmt.Sprintf("crdFiles[%d]", i), p)
+		check(fmt.Sprintf("schemas[%d]", i), p)
 	}
-	check("cr", spec.CR)
+	check("object", spec.CR)
 	for i, p := range spec.CRFiles {
-		check(fmt.Sprintf("crFiles[%d]", i), p)
+		check(fmt.Sprintf("objects[%d]", i), p)
 	}
 	for i, p := range spec.ValuesFiles {
 		check(fmt.Sprintf("valuesFiles[%d]", i), p)

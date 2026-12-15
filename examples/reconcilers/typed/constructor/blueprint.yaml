@@ -11,10 +11,10 @@ metadata:
     Demonstrates the state machine pattern: Pending → Running → Succeeded/Failed.
 
 spec:
-  crds:
+  kinds:
     pipeline:
-      crdFile: ./manifests/crd.yaml
-      crFiles:
+      schema: ./manifests/crd.yaml
+      objects:
         - ./manifests/cr.yaml
       apiTypes:
         object: Pipeline

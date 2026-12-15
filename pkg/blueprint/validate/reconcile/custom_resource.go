@@ -89,7 +89,7 @@ func (c *checker) validateCustomResources() error {
 
 // ValidateCustomResource validates a single CustomResource declaration. It
 // enforces the structural and semantic rules required by Inrun, and checks
-// spec against the child's CRD schema when the declaration names a crdFile.
+// spec against the child's CRD schema when the declaration names a schema.
 //
 // Validation responsibilities:
 //   - Ensure required top-level fields (apiVersion, kind) are present and well-formed.
@@ -97,7 +97,7 @@ func (c *checker) validateCustomResources() error {
 //   - Enforce namespaced vs cluster-scoped semantics using Metadata.Namespaced
 //     with a defensive default of namespaced=true.
 //   - Validate labels and annotations.
-//   - With crdFile, check spec against the child kind's CRD schema.
+//   - With schema, check spec against the child kind's CRD schema.
 //   - Return path-aware errors so callers can point users to the exact declaration.
 //
 // funcMap is what templated values are parsed against: the built-in functions
@@ -208,7 +208,7 @@ func ValidateCustomResource(crd *types.CRDEntry, cr *types.CustomResourceTemplat
 		// A key holding a template expression is only known at reconcile.
 		unknown, err := kube.UnknownSpecFields(cr.ResolvedCRDFile, cr.Spec, isExpression)
 		if err != nil {
-			return fmt.Errorf("%s %s: crdFile: %w", failureMark(), path, err)
+			return fmt.Errorf("%s %s: schema: %w", failureMark(), path, err)
 		}
 		if len(unknown) > 0 {
 			return fmt.Errorf("%s %s: not in %s's schema, so the API server would drop or reject them: %s",

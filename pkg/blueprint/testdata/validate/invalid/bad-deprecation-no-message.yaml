@@ -10,6 +10,6 @@ lifecycle:
     migratedTo: task-runner:v1.0.0
     # message is required — this should fail validation
 spec:
-  crds:
+  kinds:
     widget:
-      crdFile: ../crd.yaml
+      schema: ../crd.yaml

@@ -6,9 +6,9 @@ metadata:
   version: 0.1.0
   description: Invalid requeue.after — not a duration or template.
 spec:
-  crds:
+  kinds:
     widget:
-      crdFile: ../crd.yaml
+      schema: ../crd.yaml
       operatorBox:
         reconcile:
           requeue:

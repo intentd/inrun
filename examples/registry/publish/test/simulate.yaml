@@ -7,8 +7,8 @@ metadata:
 
 spec:
   blueprint: ../blueprint.yaml
-  crd: ../manifests/crd.yaml
-  cr: ../manifests/cr.yaml
+  schema: ../manifests/crd.yaml
+  object: ../manifests/cr.yaml
   cycles: 5
 
   expect:

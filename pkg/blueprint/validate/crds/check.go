@@ -1,4 +1,4 @@
-// Package crds checks spec.crds entries: unique names and kinds, dependsOn, and entry labels and annotations.
+// Package crds checks spec.kinds entries: unique names and kinds, dependsOn, and entry labels and annotations.
 package crds
 
 import (

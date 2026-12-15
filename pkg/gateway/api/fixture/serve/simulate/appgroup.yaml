@@ -7,19 +7,19 @@ metadata:
 
 spec:
   blueprint: ../../blueprint.yaml
-  crdFiles:
+  schemas:
     - ../../crd.yaml
     - ../../argocd/crd.yaml
   prepare:
     - ../../setup.yaml
     - ../../argocd/setup.yaml
-  cr: ../../crs/appgroup-basic.yaml
+  object: ../../crs/appgroup-basic.yaml
   cycles: 3
 
   expect:
     steady: true
     noErrors: true
-    crds:
+    kinds:
       appGroup:
         ops:
           - cycle: 1

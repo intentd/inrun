@@ -15,10 +15,10 @@ functions:
   include: ../include/functions.yaml
 
 spec:
-  crds:
+  kinds:
     blockchainapp:
-      crdFile: ./crd.yaml
-      crFiles:
+      schema: ./crd.yaml
+      objects:
         - ./cr.yaml
       apiTypes:
         group: demo.inrun.dev

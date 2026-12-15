@@ -14,15 +14,15 @@ metadata:
     - stateless
 
 spec:
-  crds:
+  kinds:
     webservice:
-      crdFile: ./manifests/crd.yaml
+      schema: ./manifests/crd.yaml
       operatorBox:
         reconcile:
           workers: 2
           resync: 1m
           imports:
-            - module: oci://ghcr.io/intentd/registry/patterns/modules/deployment-stack:v0.1.0
+            - module: oci://ghcr.io/intentd/registry/patterns/modules/deployment-stack:v0.2.0
               with:
                 name: '{{ .metadata.name }}'
                 namespace: '{{ .metadata.namespace }}'
@@ -42,7 +42,7 @@ lifecycle:
   maturity: deprecated
   deprecation:
     message: "WebService adds nothing deployment-stack doesn't. Use deployment-stack directly."
-    migratedTo: ghcr.io/intentd/registry/patterns/blueprints/deployment-stack:v0.1.0
+    migratedTo: ghcr.io/intentd/registry/patterns/blueprints/deployment-stack:v0.2.0
     timeline:
       from: "2026-10-26"   # warn from this date
       to: "2027-01-31"     # end of life

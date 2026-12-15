@@ -886,7 +886,7 @@
       "description": "BlueprintSources declares where to load CRD definitions from.",
       "properties": {
         "files": {
-          "description": "Files — local paths, remote URLs, or environment variable references.\nEach entry must be a valid Blueprint YAML (apiVersion, kind, spec.crds).\nSupports environment variable references: $MY_BLUEPRINT_URL\n\nSimple form: just a path string (no auth)\n  files:\n    - ./blueprints/project.yaml\n    - https://public.url/blueprint.yaml\n    - $MY_BLUEPRINT_URL\n\nAuthenticated form: a FileSource struct with auth block\n  files:\n    - url: https://private.url/blueprint.yaml\n      auth:\n        type: bearer\n        fromEnv: MY_TOKEN",
+          "description": "Files — local paths, remote URLs, or environment variable references.\nEach entry must be a valid Blueprint YAML (apiVersion, kind, spec.kinds).\nSupports environment variable references: $MY_BLUEPRINT_URL\n\nSimple form: just a path string (no auth)\n  files:\n    - ./blueprints/project.yaml\n    - https://public.url/blueprint.yaml\n    - $MY_BLUEPRINT_URL\n\nAuthenticated form: a FileSource struct with auth block\n  files:\n    - url: https://private.url/blueprint.yaml\n      auth:\n        type: bearer\n        fromEnv: MY_TOKEN",
           "items": {
             "$ref": "#/$defs/FileSource"
           },
@@ -922,16 +922,6 @@
       "additionalProperties": false,
       "description": "BlueprintSpec holds the actual CRD definitions.",
       "properties": {
-        "crds": {
-          "additionalProperties": {
-            "$ref": "#/$defs/CRDEntry"
-          },
-          "description": "CRDs — the CRD entries managed by this Inrun instance.\nMap key is the CRD name; Name field is injected from the key during loading.",
-          "type": [
-            "object",
-            "null"
-          ]
-        },
         "finalizers": {
           "description": "Finalizers — Blueprint-level finalizers applied to all CRDs\nunless overridden at the CRD level.",
           "items": {
@@ -947,12 +937,22 @@
           ]
         },
         "imports": {
-          "description": "Imports declares Modules whose presets are merged into the Blueprint-wide\nPresetRegistry. Only presets: from each Module are consumed here;\nresources, status, and admission declarations in the Module are ignored\nat this level. Use spec.crds[name].imports for those.",
+          "description": "Imports declares Modules whose presets are merged into the Blueprint-wide\nPresetRegistry. Only presets: from each Module are consumed here;\nresources, status, and admission declarations in the Module are ignored\nat this level. Use spec.kinds[name].imports for those.",
           "items": {
             "$ref": "#/$defs/ModuleImport"
           },
           "type": [
             "array",
+            "null"
+          ]
+        },
+        "kinds": {
+          "additionalProperties": {
+            "$ref": "#/$defs/CRDEntry"
+          },
+          "description": "CRDs — the CRD entries managed by this Inrun instance.\nMap key is the CRD name; Name field is injected from the key during loading.",
+          "type": [
+            "object",
             "null"
           ]
         }
@@ -1103,29 +1103,6 @@
             "null"
           ]
         },
-        "crFiles": {
-          "description": "CRFiles is an ordered list of CR YAML files to apply before the runtime\nstarts. Applied in declaration order after the CRD is registered.\nSame path resolution as CRDFile. Dev mode only.",
-          "items": {
-            "type": [
-              "string",
-              "number",
-              "boolean"
-            ]
-          },
-          "type": [
-            "array",
-            "null"
-          ]
-        },
-        "crdFile": {
-          "description": "CRDFile is the path to the CRD YAML file to apply before operator start.\nSupports relative (resolved from blueprint file location), absolute, or\nremote (https://…) paths.\n\nOnly applied when running outside the cluster (dev mode via inrun).\nIn production, CRDs must be pre-applied by the platform operator.\n\nDuring inrun validate, the file is read and its group/kind are checked\nagainst apiTypes to catch mismatches before deployment.",
-          "type": [
-            "string",
-            "number",
-            "boolean",
-            "null"
-          ]
-        },
         "crossAccess": {
           "description": "CrossAccess controls whether other Blueprints can read this CRD's CR state\nvia the cross: block. Defaults to true (readable). Set to false to opt\nthis CRD out of cross reads — the reconciler returns empty for any\ncross: reference that targets an opted-out CRD.",
           "type": [
@@ -1264,6 +1241,20 @@
             "null"
           ]
         },
+        "objects": {
+          "description": "CRFiles is an ordered list of CR YAML files to apply before the runtime\nstarts. Applied in declaration order after the CRD is registered.\nSame path resolution as CRDFile. Dev mode only.",
+          "items": {
+            "type": [
+              "string",
+              "number",
+              "boolean"
+            ]
+          },
+          "type": [
+            "array",
+            "null"
+          ]
+        },
         "operatorBox": {
           "anyOf": [
             {
@@ -1284,6 +1275,15 @@
             }
           ],
           "description": "Prepare declares prerequisite resources to apply before Inrun starts.\nShorthand: a plain list of strings applies each file"
+        },
+        "schema": {
+          "description": "CRDFile is the path to the CRD YAML file to apply before operator start.\nSupports relative (resolved from blueprint file location), absolute, or\nremote (https://…) paths.\n\nOnly applied when running outside the cluster (dev mode via inrun).\nIn production, CRDs must be pre-applied by the platform operator.\n\nDuring inrun validate, the file is read and its group/kind are checked\nagainst apiTypes to catch mismatches before deployment.",
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "null"
+          ]
         },
         "serve": {
           "anyOf": [
@@ -1319,7 +1319,7 @@
               "type": "null"
             }
           ],
-          "description": "From is the schema CRs are stored under before the migration, and CR\nfiles in it. Field level needs it to rehearse (the CRD's crdFile is the\nnew schema); kind level defaults to the CRD's own crdFile."
+          "description": "From is the schema CRs are stored under before the migration, and CR\nfiles in it. Field level needs it to rehearse (the CRD's schema is the\nnew schema); kind level defaults to the CRD's own schema."
         },
         "lifecycle": {
           "anyOf": [
@@ -1333,7 +1333,7 @@
           "description": "Lifecycle is what happens to each source once its destination holds\nevery source field. Kind level only."
         },
         "needs": {
-          "description": "Needs names the CRDs (spec.crds keys) whose migrations must be done\nbefore this one: the same objects moved twice, or a destination\nanother migration creates.",
+          "description": "Needs names the CRDs (spec.kinds keys) whose migrations must be done\nbefore this one: the same objects moved twice, or a destination\nanother migration creates.",
           "items": {
             "type": [
               "string",
@@ -1377,7 +1377,7 @@
               "type": "null"
             }
           ],
-          "description": "Transitional is the schema a field migration runs under, holding both\nthe old and the new paths. Generated from From and the CRD's crdFile\nwhen absent; checked when declared. Field level only."
+          "description": "Transitional is the schema a field migration runs under, holding both\nthe old and the new paths. Generated from From and the CRD's schema\nwhen absent; checked when declared. Field level only."
         }
       },
       "type": "object"
@@ -1428,7 +1428,7 @@
       "additionalProperties": false,
       "description": "CRMigrateSource is a migration's stored shape: its CRD file and CR files.",
       "properties": {
-        "crFiles": {
+        "objects": {
           "description": "CRFiles are files of CRs in that shape; `inrun migrate rehearse` seeds\nthem.",
           "items": {
             "type": [
@@ -1442,7 +1442,7 @@
             "null"
           ]
         },
-        "crdFile": {
+        "schema": {
           "description": "CRDFile is the CRD the CRs are stored under, relative to the Blueprint.",
           "type": [
             "string",
@@ -1469,29 +1469,6 @@
         "copyStatus": {
           "description": "CopyStatus copies the source's status onto the destination. Off by\ndefault: status is what the destination's controller has observed.",
           "type": [
-            "boolean",
-            "null"
-          ]
-        },
-        "crFiles": {
-          "description": "CRFiles are files of CRs already in the destination shape;\n`inrun migrate rehearse` seeds them. They do not make a migration kind\nlevel: at field level they are CRs in the CRD's new schema.",
-          "items": {
-            "type": [
-              "string",
-              "number",
-              "boolean"
-            ]
-          },
-          "type": [
-            "array",
-            "null"
-          ]
-        },
-        "crdFile": {
-          "description": "CRDFile fills APIVersion, Kind and Plural at load (declared values\nmust match) and lets validation check scope and schema.",
-          "type": [
-            "string",
-            "number",
             "boolean",
             "null"
           ]
@@ -1525,8 +1502,31 @@
             "null"
           ]
         },
+        "objects": {
+          "description": "CRFiles are files of CRs already in the destination shape;\n`inrun migrate rehearse` seeds them. They do not make a migration kind\nlevel: at field level they are CRs in the CRD's new schema.",
+          "items": {
+            "type": [
+              "string",
+              "number",
+              "boolean"
+            ]
+          },
+          "type": [
+            "array",
+            "null"
+          ]
+        },
         "plural": {
           "description": "Plural is used for RBAC; inferred from Kind when empty.",
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "null"
+          ]
+        },
+        "schema": {
+          "description": "CRDFile fills APIVersion, Kind and Plural at load (declared values\nmust match) and lets validation check scope and schema.",
           "type": [
             "string",
             "number",
@@ -1541,7 +1541,7 @@
       "additionalProperties": false,
       "description": "CRMigrateTarget is migrate.to.",
       "properties": {
-        "crdFile": {
+        "schema": {
           "description": "CRDFile is the transitional CRD, relative to the Blueprint.",
           "type": [
             "string",
@@ -2118,7 +2118,7 @@
               "type": "null"
             }
           ],
-          "description": "Source is the HTTP fallback for cross-binary metric observation.\nOnly used when field is a cross.\u003ccrd\u003e.metrics.* field and the CRD\nis not registered in GlobalCrossMetricsRegistry (different binary).\nThe endpoint must be the remote operator's /blueprint/{crd} URL.\n\n  when:\n    - field: cross.managed-database.metrics.queueDepth\n      greaterThan: \"500\"\n      source:\n        host: \"http://inrun-database-operator:8080\"\n\t\t   crd: managed-database\n  when:\n    - field: cross.managed-database.metrics.queueDepth\n      greaterThan: \"500\"\n      source:\n        endpoint: \"http://non-inrun-database-operator:8080/api/managed-database/metrics\""
+          "description": "Source is the HTTP fallback for cross-binary metric observation.\nOnly used when field is a cross.\u003ccrd\u003e.metrics.* field and the CRD\nis not registered in GlobalCrossMetricsRegistry (different binary).\nThe endpoint must be the remote operator's /blueprint/{crd} URL.\n\n  when:\n    - field: cross.managed-database.metrics.queueDepth\n      greaterThan: \"500\"\n      source:\n        host: \"http://inrun-database-operator:8080\"\n\t\t   kind: managed-database\n  when:\n    - field: cross.managed-database.metrics.queueDepth\n      greaterThan: \"500\"\n      source:\n        endpoint: \"http://non-inrun-database-operator:8080/api/managed-database/metrics\""
         },
         "suffix": {
           "description": "Suffix passes when the value's text ends with this text.",
@@ -2833,8 +2833,8 @@
             "null"
           ]
         },
-        "crd": {
-          "description": "CRD is the target CRD name (lowercase, matches the map key in spec.crds).\n  crd: database",
+        "kind": {
+          "description": "CRD is the target CRD name (lowercase, matches the map key in spec.kinds).\n  kind: database",
           "type": [
             "string",
             "number",
@@ -2999,15 +2999,6 @@
             "null"
           ]
         },
-        "crdFile": {
-          "description": "CRDFile — the child kind's CRD manifest, relative to the Blueprint. At\nload it fills apiVersion, kind and metadata.namespaced (declared values\nmust match), and inrun validate checks spec against the CRD's schema.",
-          "type": [
-            "string",
-            "number",
-            "boolean",
-            "null"
-          ]
-        },
         "forEach": {
           "anyOf": [
             {
@@ -3067,6 +3058,15 @@
         "reconcile": {
           "description": "Reconcile: true — also apply this declaration as drift correction on every\nreconcile. Equivalent to declaring the same entry under both onCreate and\nonReconcile. When false (default), only runs on onCreate (idempotent create).",
           "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "schema": {
+          "description": "CRDFile — the child kind's CRD manifest, relative to the Blueprint. At\nload it fills apiVersion, kind and metadata.namespaced (declared values\nmust match), and inrun validate checks spec against the CRD's schema.",
+          "type": [
+            "string",
+            "number",
             "boolean",
             "null"
           ]
@@ -3133,15 +3133,15 @@
       "additionalProperties": false,
       "description": "DeletionProtectionOverride controls per‑CRD behaviour when the global security.deletionProtection.enabled is true.",
       "properties": {
-        "protectCRD": {
-          "description": "ProtectCRD determines whether the CRD definition itself (the type)\nis protected from deletion. Default true.",
+        "protectObjects": {
+          "description": "ProtectCRs determines whether instances of this CRD are protected\nfrom deletion (via the inrun.dev/deletion-protection label).\nDefault true.",
           "type": [
             "boolean",
             "null"
           ]
         },
-        "protectCRs": {
-          "description": "ProtectCRs determines whether instances of this CRD are protected\nfrom deletion (via the inrun.dev/deletion-protection label).\nDefault true.",
+        "protectSchema": {
+          "description": "ProtectCRD determines whether the CRD definition itself (the type)\nis protected from deletion. Default true.",
           "type": [
             "boolean",
             "null"
@@ -9911,7 +9911,7 @@
     "ServeModes": {
       "additionalProperties": false,
       "properties": {
-        "cr": {
+        "object": {
           "description": "CR mode — submit a full Kubernetes CR (apiVersion + kind).\nDefault: true.",
           "type": [
             "boolean",

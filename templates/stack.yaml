@@ -9,7 +9,7 @@ metadata:
 
 # ── Sources ──────────────────────────────────────────────────────────────────
 # Inrun merges all sources into one unified operator runtime.
-# Later sources win on name conflict — except spec.crds, which always wins.
+# Later sources win on name conflict — except spec.kinds, which always wins.
 
 imports:
   files:
@@ -30,7 +30,7 @@ imports:
 # Only override what you need — everything else is inherited from the source.
 
 spec:
-  crds:
+  kinds:
     <crd-name>:
       operatorBox:
         reconcile:

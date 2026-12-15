@@ -20,15 +20,15 @@ gateway:
           token: "${DEV_TOKEN}"
 
 spec:
-  crds:
+  kinds:
     cronjob:
-      crdFile: ./manifests/crd.yaml
+      schema: ./manifests/crd.yaml
       # The schema and CRs before the migration, for inrun migrate rehearse and
       # inrun migrate transitional. The transitional schema is generated.
       migrate:
         from:
-          crdFile: ./manifests/old-crd.yaml
-          crFiles: [./manifests/old-crs.yaml]
+          schema: ./manifests/old-crd.yaml
+          objects: [./manifests/old-crs.yaml]
       serve:
         enabled: true
         target: cronjob

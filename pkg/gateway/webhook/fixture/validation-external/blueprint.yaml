@@ -31,10 +31,10 @@ functions:
         {{ end }}
 
 spec:
-  crds:
+  kinds:
     webapp:
-      crdFile: ./crd.yaml
-      crFiles:
+      schema: ./crd.yaml
+      objects:
         - ./cr-placeholder.yaml
       admission:
         validation:

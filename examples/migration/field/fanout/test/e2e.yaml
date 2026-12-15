@@ -11,7 +11,7 @@ metadata:
 
 spec:
   blueprint: ../blueprint.yaml
-  crd: ../manifests/old-crd.yaml
+  schema: ../manifests/old-crd.yaml
   valuesFiles:
     - ./e2e-values.yaml
   steps:

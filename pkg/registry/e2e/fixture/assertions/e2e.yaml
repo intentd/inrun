@@ -11,18 +11,18 @@ spec:
   checks:
     - name: Inline — one comparison
       commands:
-        - run: echo "2 CRDs valid (0 built-in, 2 custom)"
+        - run: echo "2 kinds valid (0 built-in, 2 custom)"
           assert:
-            contains: "2 CRDs valid"
+            contains: "2 kinds valid"
 
     - name: Text — several comparisons on one output, all must hold
       commands:
         - run: |
-            echo "2 CRDs valid (0 built-in, 2 custom)"
+            echo "2 kinds valid (0 built-in, 2 custom)"
             echo "warning: sources with the same name in different namespaces will fail as collisions"
           assert:
             text:
-              - contains: "2 CRDs valid (0 built-in, 2 custom)"
+              - contains: "2 kinds valid (0 built-in, 2 custom)"
               - contains: "will fail as collisions"
               - notContains: "error"
               - regex: '\(0 built-in, [0-9]+ custom\)'

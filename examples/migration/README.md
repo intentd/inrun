@@ -25,7 +25,7 @@ Two levels, one folder each:
 
 ### kind/[rename](kind/rename/README.md)
 
-`AppConfig` moves to a new kind, `NewConfig`. Shows selection narrowed from the CLI, a `when` on status, validate-time schema checks from both crdFiles, prune with confirmation, rollback that recreates pruned sources, and clean. Callers keep sending the same intents through the gateway.
+`AppConfig` moves to a new kind, `NewConfig`. Shows selection narrowed from the CLI, a `when` on status, validate-time schema checks from both schemas, prune with confirmation, rollback that recreates pruned sources, and clean. Callers keep sending the same intents through the gateway.
 
 ### kind/[rescope](kind/rescope/README.md)
 

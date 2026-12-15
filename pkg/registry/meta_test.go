@@ -160,7 +160,7 @@ lifecycle:
     migratedTo: ghcr.io/test/patterns/redis:v7
     message: "Upgrade to v7 — adds TLS support"
 spec:
-  crds: {}
+  kinds: {}
 `
 	if err := os.WriteFile(filepath.Join(dir, FileBlueprint), []byte(blueprintYAML), 0o644); err != nil {
 		t.Fatalf("writing test blueprint: %v", err)
@@ -191,7 +191,7 @@ metadata:
   name: postgres
   version: v14
 spec:
-  crds: {}
+  kinds: {}
 `
 	if err := os.WriteFile(filepath.Join(dir, FileBlueprint), []byte(blueprintYAML), 0o644); err != nil {
 		t.Fatalf("writing test blueprint: %v", err)

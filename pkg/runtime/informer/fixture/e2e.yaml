@@ -12,8 +12,8 @@ metadata:
 
 spec:
   blueprint: ./blueprint.yaml
-  crd: ./crd.yaml
-  cr: ./cr.yaml
+  schema: ./crd.yaml
+  object: ./cr.yaml
 
   steps:
     - name: install
@@ -23,7 +23,7 @@ spec:
   checks:
     # Allowed namespace — informer fires, reconciler runs, ConfigMap created.
     - name: Allowed CR reconciled — status set, ConfigMap created
-      after: cr-applied
+      after: object-applied
       timeout: 60s
       kubectl:
         get:
@@ -41,7 +41,7 @@ spec:
     # Restricted namespace — CR accepted by API, informer drops event.
     # Reconciler never runs; no ConfigMap created; status.phase stays empty.
     - name: Restricted CR accepted but not reconciled — no ConfigMap, status empty
-      after: cr-applied
+      after: object-applied
       timeout: 30s
       wait: 5s
       kubectl:
@@ -62,7 +62,7 @@ spec:
 
     # Cleanup
     - name: Cleanup verified
-      after: cr-deleted
+      after: object-deleted
       timeout: 30s
       kubectl:
         delete:

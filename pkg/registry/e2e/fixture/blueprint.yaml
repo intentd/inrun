@@ -15,10 +15,10 @@ metadata:
     When you add a new subcommand to the DSL, add a checkpoint here.
 
 spec:
-  crds:
+  kinds:
     e2e-probe:
-      crdFile: ./crd.yaml
-      crFiles:
+      schema: ./crd.yaml
+      objects:
         - ./cr.yaml  # multi-document: my-probe-server (devserver) + my-probe-exec (nginx:alpine)
       operatorBox:
         reconcile:

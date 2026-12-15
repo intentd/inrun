@@ -41,14 +41,6 @@ spec:
         values:
           gateway:
             enabled: true
-            image:
-              tag: 0.1.0-rc
-          runtime:
-            image:
-              tag: 0.1.0-rc
-          console:
-            image:
-              tag: 0.1.0-rc
         wait:
           - kind: Deployment
             name: inrun-runtime

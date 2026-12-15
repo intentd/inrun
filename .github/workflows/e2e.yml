@@ -71,6 +71,14 @@ jobs:
           kind create cluster --name "$CLUSTER" --wait 120s
           kind load docker-image "$RUNTIME_IMAGE:$TAG" "$GATEWAY_IMAGE:$TAG" --name "$CLUSTER"
 
+      # --set reaches the Inrun each suite installs, not a chart a suite installs
+      # itself (charts/inrun/e2e.yaml's prepare.helm): point the chart's own
+      # defaults at the built images too, as inrun-chart-e2e.yml does.
+      - name: Point the chart at the built images
+        run: |
+          yq eval -i ".runtime.image.repository = \"$RUNTIME_IMAGE\" | .runtime.image.tag = \"$TAG\"" charts/inrun/values.yaml
+          yq eval -i ".gateway.image.repository = \"$GATEWAY_IMAGE\" | .gateway.image.tag = \"$TAG\"" charts/inrun/values.yaml
+
       # The typed fixtures and examples (kubeclient, resources, typed) run a
       # runtime built with their own type registry, so they are skipped here.
       # templates holds the starter files, not suites; the env fixture's leaves

@@ -13,7 +13,7 @@ metadata:
 
 spec:
   blueprint: ./blueprint.yaml
-  cr: ./cr.yaml
+  object: ./cr.yaml
   target: v2-disabled
   cycles: 3
 

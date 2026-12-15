@@ -9,6 +9,6 @@ lifecycle:
   compatibility:
     kubernetes: "!!!invalid"
 spec:
-  crds:
+  kinds:
     widget:
-      crdFile: ../crd.yaml
+      schema: ../crd.yaml

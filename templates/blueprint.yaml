@@ -10,9 +10,9 @@ metadata:
     - <tag>
 
 spec:
-  crds:
+  kinds:
     <crd-name>:
-      crdFile: ./crd.yaml          # Inrun applies the CRD at startup
+      schema: ./crd.yaml          # Inrun applies the CRD at startup
 
       operatorBox:
         runtime:

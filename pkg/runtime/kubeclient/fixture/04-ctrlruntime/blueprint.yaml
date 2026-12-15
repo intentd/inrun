@@ -11,10 +11,10 @@ metadata:
     so it plugs into Inrun without rewriting the reconciler body.
 
 spec:
-  crds:
+  kinds:
     webapp:
-      crdFile: ./crd-webapp.yaml
-      crFiles:
+      schema: ./crd-webapp.yaml
+      objects:
         - ./cr-webapp.yaml
       apiTypes:
         group: migration.demo.inrun.dev

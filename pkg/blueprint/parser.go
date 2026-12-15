@@ -85,8 +85,8 @@ func (c *Blueprint) BuildRuntimeBlueprint(
 	}
 
 	for name, entry := range c.enabledCRDs {
-		// Populate APITypes from crdFile before enrichment so isFullySpecified sees
-		// the correct values. crdFile is the source of truth — overwrites any apiTypes.
+		// Populate APITypes from schema before enrichment so isFullySpecified sees
+		// the correct values. schema is the source of truth — overwrites any apiTypes.
 		// Clear CRDFile afterwards: the runtime (and any serialized bundle) must not
 		// reference local filesystem paths that don't exist inside a container.
 		if entry.CRDFile != "" {

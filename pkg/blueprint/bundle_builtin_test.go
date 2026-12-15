@@ -11,7 +11,7 @@ kind: Blueprint
 metadata:
   name: deployment-gate
 spec:
-  crds:
+  kinds:
     deployment:
       apiTypes:
         group: apps
@@ -43,7 +43,7 @@ kind: Blueprint
 metadata:
   name: configmap-apps
 spec:
-  crds:
+  kinds:
     app:
       apiTypes:
         kind: ConfigMap
@@ -92,7 +92,7 @@ security:
     admission:
       enabled: true
 spec:
-  crds:
+  kinds:
     app:
       apiTypes:
         kind: ConfigMap

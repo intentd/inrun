@@ -7,9 +7,9 @@ metadata:
   version: 0.1.0
   description: Tests that enrichAll and enrich are mutually exclusive.
 spec:
-  crds:
+  kinds:
     widget:
-      crdFile: ../crd.yaml
+      schema: ../crd.yaml
       enrichAll: true
       enrich:
         - pods

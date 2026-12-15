@@ -14,7 +14,7 @@ metadata:
 
 spec:
   blueprint: ./blueprint.yaml
-  cr: ./cr-webapp.yaml
+  object: ./cr-webapp.yaml
   cycles: 3
 
   expect:

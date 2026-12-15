@@ -7,7 +7,7 @@ checks:
         - file: ../secret.yaml
 
   - name: WebApp reaches Ready
-    after: cr-applied
+    after: object-applied
     timeout: 90s
     kubectl:
       get:
@@ -19,7 +19,7 @@ checks:
             equals: "Ready"
 
   - name: healthStatus is 200
-    after: cr-applied
+    after: object-applied
     timeout: 90s
     kubectl:
       get:
@@ -31,7 +31,7 @@ checks:
             equals: "200"
 
   - name: configStatus is 200 — protected endpoint reached with valid token
-    after: cr-applied
+    after: object-applied
     timeout: 90s
     kubectl:
       get:
@@ -43,7 +43,7 @@ checks:
             equals: "200"
 
   - name: tokenValid is true — secretRef credential was accepted
-    after: cr-applied
+    after: object-applied
     timeout: 90s
     kubectl:
       get:

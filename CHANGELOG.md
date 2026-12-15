@@ -10,6 +10,8 @@ Inrun runs on jig v0.2.0, KOME v0.2.0, KEL v0.2.1 and tools 8be95ae.
 
 - Comparisons are typed: `max: 10` is a number and `equals: true` a bool; numbers compare as numbers. `in`, `notIn`, `between` and `notBetween` take lists, not comma strings.
 - `${ }` CEL sees what templates see: the CR is `object` and the Blueprint's functions are callable by name.
+- Names say kind, not CRD, since an entry covers any kind: `spec.crds` → `spec.kinds`; `crdFile` → `schema` and `crFiles` → `objects` (entries, children, migrate); in simulate and e2e specs `crd`, `crdFiles`, `cr`, `crFiles` → `schema`, `schemas`, `object`, `objects`; simulate `expect.crds` → `expect.kinds`; e2e `after: cr-applied`/`cr-deleted` → `object-applied`/`object-deleted`; `protectCRs`/`protectCRD` → `protectObjects`/`protectSchema`; observe cross `crd` → `kind`; serve mode `cr` → `object`. `manageCRD` and `crossAccess` stay.
+- Flags follow: `--cr` → `--object`, `--crd` → `--kind` (`-c` → `-k` on `validate template`), `--apply-cr` → `--apply-object`.
 
 ### Added
 
@@ -22,7 +24,8 @@ Inrun runs on jig v0.2.0, KOME v0.2.0, KEL v0.2.1 and tools 8be95ae.
 ### Fixed
 
 - CEL validation rules ran as plain text: only `{{ }}` counted as an expression.
-- `inrun e2e` no longer requires `spec.crd` beside `spec.blueprint`.
+- `inrun e2e` no longer requires `spec.schema` beside `spec.blueprint`.
+- `inrun simulate` starts with the namespaces every API server holds (`default`, `kube-system`, `kube-public`, `kube-node-lease`), so a Blueprint that applies one matches envtest.
 
 ## v0.1.1
 

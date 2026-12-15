@@ -8,7 +8,7 @@ metadata:
     the API server, with fake clients and against envtest's real one.
 spec:
   blueprint: ../blueprint-pods.yaml
-  cr: ../cr.yaml
+  object: ../cr.yaml
   cycles: 7
   expect:
     steady: true

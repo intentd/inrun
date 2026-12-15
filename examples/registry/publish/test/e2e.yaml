@@ -7,12 +7,12 @@ metadata:
 
 spec:
   blueprint: ../blueprint.yaml
-  crd: ../manifests/crd.yaml
-  cr: ../manifests/cr.yaml
+  schema: ../manifests/crd.yaml
+  object: ../manifests/cr.yaml
 
   checks:
     - name: Complete Stack Running
-      after: cr-applied
+      after: object-applied
       timeout: 90s
       resources:
         - kind: Deployment
@@ -33,7 +33,7 @@ spec:
           name: orders-hpa
 
     - name: Cleaned up
-      after: cr-deleted
+      after: object-deleted
       timeout: 60s
       resources:
         - kind: Deployment

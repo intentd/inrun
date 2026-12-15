@@ -6,9 +6,9 @@ metadata:
   version: 0.1.0
   description: Valid serve field translation — value, values, and gate-only.
 spec:
-  crds:
+  kinds:
     widget:
-      crdFile: ../crd.yaml
+      schema: ../crd.yaml
       serve:
         enabled: true
         namespace: default

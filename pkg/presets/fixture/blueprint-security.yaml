@@ -12,10 +12,10 @@ metadata:
     kubectl get deployment -l inrun.dev/managed-by=my-probe -o yaml
 
 spec:
-  crds:
+  kinds:
     preset-probe-security:
-      crdFile: ./crd.yaml
-      crFiles:
+      schema: ./crd.yaml
+      objects:
         - ./cr.yaml
       operatorBox:
         reconcile:

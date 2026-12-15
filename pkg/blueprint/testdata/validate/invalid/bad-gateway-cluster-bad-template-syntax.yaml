@@ -6,9 +6,9 @@ metadata:
   version: 1.0.0
   description: Tests that a malformed Go template in serve.clusters fails validation.
 spec:
-  crds:
+  kinds:
     widget:
-      crdFile: ../crd.yaml
+      schema: ../crd.yaml
       serve:
         enabled: true
         namespace: default

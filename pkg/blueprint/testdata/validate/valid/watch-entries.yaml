@@ -6,9 +6,9 @@ metadata:
   version: 0.1.0
   description: Valid operatorBox.observe.watch and preReconcile.sentinels.
 spec:
-  crds:
+  kinds:
     widget:
-      crdFile: ../crd.yaml
+      schema: ../crd.yaml
       operatorBox:
         preReconcile:
           sentinels:

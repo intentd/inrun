@@ -116,6 +116,9 @@ func buildFakeCluster(
 	for gk, namespaced := range crds.Scopes {
 		kube.SetScope(gk, namespaced)
 	}
+	if err := kube.Seed(systemNamespaces()...); err != nil {
+		return nil, err
+	}
 	objs, err := prepareObjects(crdEntry, setup)
 	if err != nil {
 		return nil, err
@@ -286,5 +289,20 @@ func randomSecretKeys(box *types.OperatorBoxConfig, functions types.KELFunctionR
 		out = append(out, k)
 	}
 	sort.Strings(out)
+	return out
+}
+
+// systemNamespaces are the namespaces every API server holds from the start,
+// so a Blueprint that applies one finds it already there, as on a cluster.
+func systemNamespaces() []*unstructured.Unstructured {
+	names := []string{"default", "kube-system", "kube-public", "kube-node-lease"}
+	out := make([]*unstructured.Unstructured, len(names))
+	for i, name := range names {
+		ns := &unstructured.Unstructured{}
+		ns.SetAPIVersion("v1")
+		ns.SetKind("Namespace")
+		ns.SetName(name)
+		out[i] = ns
+	}
 	return out
 }

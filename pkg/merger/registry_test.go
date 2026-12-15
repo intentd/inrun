@@ -194,7 +194,7 @@ func patternServer(t *testing.T, version string, overrides map[string][]byte) *h
 	files := map[string][]byte{
 		"/" + version + "/crd.yaml":       []byte("kind: CustomResourceDefinition"),
 		"/" + version + "/blueprint.yaml": testBlueprintYAML,
-		"/" + version + "/stack.yaml":     []byte("apiVersion: inrun.dev/v1\nkind: Stack\nmetadata:\n  name: c\nspec:\n  crds:\n    - name: myapp\n      enabled: true\n      apiTypes:\n        group: test.inrun.dev\n        version: v1alpha1\n        kind: MyApp\n        plural: myapps\n"),
+		"/" + version + "/stack.yaml":     []byte("apiVersion: inrun.dev/v1\nkind: Stack\nmetadata:\n  name: c\nspec:\n  kinds:\n    - name: myapp\n      enabled: true\n      apiTypes:\n        group: test.inrun.dev\n        version: v1alpha1\n        kind: MyApp\n        plural: myapps\n"),
 		"/" + version + "/cr.yaml":        []byte("kind: MyApp"),
 		"/" + version + "/README.md":      []byte("# MyApp"),
 	}
@@ -217,7 +217,7 @@ kind: Blueprint
 metadata:
   name: test-blueprint
 spec:
-  crds:
+  kinds:
     - name: myapp
       enabled: true
       apiTypes:

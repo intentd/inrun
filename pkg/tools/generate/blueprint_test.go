@@ -215,7 +215,7 @@ func TestBlueprintScaffold_AlwaysHasRequiredFields(t *testing.T) {
 		"kind: Blueprint",
 		"metadata:",
 		"spec:",
-		"crds:",
+		"kinds:",
 		"apiTypes:",
 		"workers:",
 		"resync:",

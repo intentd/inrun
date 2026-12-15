@@ -17,7 +17,7 @@ presets:
     - name: slow
       workers: 1
 spec:
-  crds:
+  kinds:
     widget:
       apiTypes:
         kind: Widget

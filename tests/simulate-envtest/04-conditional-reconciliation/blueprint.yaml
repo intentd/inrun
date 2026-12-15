@@ -10,9 +10,9 @@ metadata:
     the reconciler is never called and no Deployment is created.
 
 spec:
-  crds:
+  kinds:
     probe:
-      crdFile: ./crd.yaml
+      schema: ./crd.yaml
 
       operatorBox:
         preReconcile:

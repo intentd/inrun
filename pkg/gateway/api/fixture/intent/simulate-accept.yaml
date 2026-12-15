@@ -9,7 +9,7 @@ metadata:
     Run: inrun simulate -f simulate-accept.yaml (builds the CR from intent:, as serve play does)
 spec:
   blueprint: ../blueprint.yaml
-  crdFiles:
+  schemas:
     - ../simulate/fakecrd.yaml
     - ../crd.yaml
   prepare:

@@ -2,7 +2,7 @@
 # Auth: every call to the reconciler carries the token
 checks:
   - name: Reconciler logs show authenticated calls
-    after: cr-applied
+    after: object-applied
     timeout: 30s
     kubectl:
       logs:

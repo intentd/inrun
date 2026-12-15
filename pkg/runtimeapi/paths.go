@@ -1,6 +1,6 @@
 package runtimeapi
 
-// The runtime's HTTP routes for one CRD, by its blueprint key (spec.crds.<key>).
+// The runtime's HTTP routes for one CRD, by its blueprint key (spec.kinds.<key>).
 // The runtime registers them and every client builds its URLs from them, so
 // both sides change together.
 

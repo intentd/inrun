@@ -12,7 +12,7 @@ metadata:
     CRD health stays healthy (not gated, unlike preReconcile.reconcileGate).
 
 spec:
-  crds:
+  kinds:
     filter-probe:
       apiTypes:
         group: filter.inrun.dev

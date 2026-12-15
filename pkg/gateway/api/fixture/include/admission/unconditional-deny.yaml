@@ -1,7 +1,7 @@
 # yaml-language-server: $schema=https://inrun.dev/schema/v1/include/e2e-expect.json
 checks:
   - name: Admission blocks missing spec.team
-    after: cr-applied
+    after: object-applied
     timeout: 30s
     commands:
       - run: |
@@ -24,7 +24,7 @@ checks:
           contains: "spec.team: Required value"   # the CRD schema rejects it before the webhook
 
   - name: Admission blocks invalid workloadType
-    after: cr-applied
+    after: object-applied
     timeout: 30s
     commands:
       - run: |

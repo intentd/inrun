@@ -6,8 +6,8 @@ metadata:
   description: "End-to-end test for <operator>"
 spec:
   blueprint: ../blueprint.yaml
-  crd: ../manifests/crd.yaml
-  cr: ../manifests/cr.yaml
+  schema: ../manifests/crd.yaml
+  object: ../manifests/cr.yaml
 {{- if .Typed}}
   valuesFiles:
     - ./values.yaml
@@ -16,7 +16,7 @@ spec:
   expect:
     # TODO: add assertions
     # - name: Deployment ready
-    #   after: cr-applied
+    #   after: object-applied
     #   timeout: 60s
     #   resources:
     #     - kind: Deployment

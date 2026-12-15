@@ -6,7 +6,7 @@ metadata:
 
 spec:
   blueprint: ./blueprint.yaml
-  cr: ./cr-bad-health.yaml
+  object: ./cr-bad-health.yaml
   cycles: 3
 
   # healthCheck is admission-only (fires.reconcile: false), so the bad URL

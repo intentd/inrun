@@ -22,7 +22,7 @@ security:
     failurePolicy: Fail        # block the DELETE when Inrun is unreachable
 
 spec:
-  crds:
+  kinds:
     app:
       apiTypes:
         group: security.inrun.dev

@@ -12,10 +12,10 @@ metadata:
     trigger load to observe autoscaler behavior per preset.
 
 spec:
-  crds:
+  kinds:
     preset-probe-burst:
-      crdFile: crds/probes/crd-burst.yaml
-      crFiles:
+      schema: crds/probes/crd-burst.yaml
+      objects:
         - crds/probes/cr-burst.yaml
       operatorBox:
         reconcile:
@@ -49,8 +49,8 @@ spec:
                     equals: "true"
 
     preset-probe-steady:
-      crdFile: crds/probes/crd-steady.yaml
-      crFiles:
+      schema: crds/probes/crd-steady.yaml
+      objects:
         - crds/probes/cr-steady.yaml
       operatorBox:
         reconcile:
@@ -83,8 +83,8 @@ spec:
                     equals: "true"
 
     preset-probe-batch:
-      crdFile: crds/probes/crd-batch.yaml
-      crFiles:
+      schema: crds/probes/crd-batch.yaml
+      objects:
         - crds/probes/cr-batch.yaml
       operatorBox:
         reconcile:
@@ -118,8 +118,8 @@ spec:
                     equals: "true"
 
     preset-probe-latency-sensitive:
-      crdFile: crds/probes/crd-latency-sensitive.yaml
-      crFiles:
+      schema: crds/probes/crd-latency-sensitive.yaml
+      objects:
         - crds/probes/cr-latency-sensitive.yaml
       operatorBox:
         reconcile:
@@ -154,8 +154,8 @@ spec:
                     equals: "true"
 
     preset-probe-cost-optimized:
-      crdFile: crds/probes/crd-optimized.yaml
-      crFiles:
+      schema: crds/probes/crd-optimized.yaml
+      objects:
         - crds/probes/cr-optimized.yaml
       operatorBox:
         reconcile:

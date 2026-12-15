@@ -7,8 +7,8 @@ metadata:
 
 spec:
   blueprint: ../blueprint.yaml
-  crd: ../crd.yaml
-  cr: ../cr.yaml
+  schema: ../crd.yaml
+  object: ../cr.yaml
   prepare:
     - ../setup.yaml
   cycles: 2
@@ -16,7 +16,7 @@ spec:
   expect:
     steady: true
     noErrors: true
-    crds:
+    kinds:
       informer-probe:
         ops:
           - cycle: 1

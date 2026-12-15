@@ -193,7 +193,7 @@ type ServeModes struct {
 
 	// CR mode — submit a full Kubernetes CR (apiVersion + kind).
 	// Default: true.
-	CR *bool `yaml:"cr,omitempty" json:"cr,omitempty"`
+	CR *bool `yaml:"object,omitempty" json:"object,omitempty"`
 }
 
 // TargetModeEnabled returns true if target mode is allowed.

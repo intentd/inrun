@@ -15,8 +15,8 @@ metadata:
     - data
 
 spec:
-  crds:
-    {{- range $name, $crd := .Values.crds }}
+  kinds:
+    {{- range $name, $crd := .Values.kinds }}
     {{ $name }}:
       enabled: {{ if hasKey $crd "enabled" }}{{ $crd.enabled }}{{ else }}true{{ end }}
       namespaced: {{ if hasKey $crd "namespaced" }}{{ $crd.namespaced }}{{ else }}true{{ end }}

@@ -11,12 +11,12 @@ metadata:
 
 spec:
   blueprint: ./blueprint.yaml
-  crd: ./crd.yaml
-  cr: ./cr.yaml
+  schema: ./crd.yaml
+  object: ./cr.yaml
 
   checks:
     - name: WatchProbe reconciled — output ConfigMap created
-      after: cr-applied
+      after: object-applied
       timeout: 60s
       kubectl:
         apply:
@@ -34,7 +34,7 @@ spec:
           namespace: default
 
     - name: Operator reports watch-probe as healthy
-      after: cr-applied
+      after: object-applied
       timeout: 60s
       kubectl:
         port-forward:
@@ -48,7 +48,7 @@ spec:
               equals: healthy
 
     - name: ConfigMap patched — WatchProbe re-enqueued, health remains healthy
-      after: cr-applied
+      after: object-applied
       timeout: 60s
       wait: 3s
       kubectl:
@@ -70,7 +70,7 @@ spec:
           namespace: default
 
     - name: Operator still healthy after re-enqueue
-      after: cr-applied
+      after: object-applied
       timeout: 60s
       kubectl:
         port-forward:
@@ -84,7 +84,7 @@ spec:
               equals: healthy
 
     - name: Cleanup verified
-      after: cr-deleted
+      after: object-deleted
       timeout: 30s
       resources:
         - kind: WatchProbe

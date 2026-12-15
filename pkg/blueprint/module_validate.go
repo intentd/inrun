@@ -89,7 +89,7 @@ func ValidateModuleImports(crdName string, imports []types.ModuleImport) []Modul
 		m, err := module.LoadImport(&imp)
 		if err != nil {
 			errs = append(errs, ModuleValidationError{
-				Path:    fmt.Sprintf("spec.crds.%s.operatorBox.imports[%d]", crdName, i),
+				Path:    fmt.Sprintf("spec.kinds.%s.operatorBox.imports[%d]", crdName, i),
 				Message: fmt.Sprintf("loading module %q: %s", imp.Module, err),
 			})
 			continue
@@ -99,7 +99,7 @@ func ValidateModuleImports(crdName string, imports []types.ModuleImport) []Modul
 			if input.Required {
 				if _, ok := imp.With[input.Name]; !ok {
 					errs = append(errs, ModuleValidationError{
-						Path: fmt.Sprintf("spec.crds.%s.operatorBox.imports[%d]", crdName, i),
+						Path: fmt.Sprintf("spec.kinds.%s.operatorBox.imports[%d]", crdName, i),
 						Message: fmt.Sprintf(
 							"import %q is missing required input %q\n"+
 								"  Module requires: %s\n"+
@@ -122,7 +122,7 @@ func ValidateModuleImports(crdName string, imports []types.ModuleImport) []Modul
 		for name := range imp.With {
 			if !declared[name] {
 				errs = append(errs, ModuleValidationError{
-					Path: fmt.Sprintf("spec.crds.%s.operatorBox.imports[%d]", crdName, i),
+					Path: fmt.Sprintf("spec.kinds.%s.operatorBox.imports[%d]", crdName, i),
 					Message: fmt.Sprintf(
 						"unknown input %q supplied in with: — module %q does not declare it",
 						name, imp.Module,

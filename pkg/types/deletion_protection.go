@@ -6,12 +6,12 @@ package types
 type DeletionProtectionOverride struct {
 	// ProtectCRD determines whether the CRD definition itself (the type)
 	// is protected from deletion. Default true.
-	ProtectCRD *bool `yaml:"protectCRD,omitempty" json:"protectCRD,omitempty"`
+	ProtectCRD *bool `yaml:"protectSchema,omitempty" json:"protectSchema,omitempty"`
 
 	// ProtectCRs determines whether instances of this CRD are protected
 	// from deletion (via the inrun.dev/deletion-protection label).
 	// Default true.
-	ProtectCRs *bool `yaml:"protectCRs,omitempty" json:"protectCRs,omitempty"`
+	ProtectCRs *bool `yaml:"protectObjects,omitempty" json:"protectObjects,omitempty"`
 
 	// StrictMode controls whether removing the deletion-protection label from a resource
 	// is itself treated as a deletion attempt and blocked.

@@ -1,7 +1,7 @@
 # yaml-language-server: $schema=https://inrun.dev/schema/v1/include/e2e-expect.json
 checks:
   - name: Apply via primary target creates CR and returns pollUrl
-    after: cr-applied
+    after: object-applied
     timeout: 60s
     kubectl:
       port-forward:
@@ -23,7 +23,7 @@ checks:
             exists: true
 
   - name: Apply response stamps serve-target annotation on CR
-    after: cr-applied
+    after: object-applied
     timeout: 30s
     kubectl:
       get:
@@ -35,7 +35,7 @@ checks:
             equals: "apifixture"
 
   - name: Apply via primary target — serve-alias annotation is absent
-    after: cr-applied
+    after: object-applied
     timeout: 30s
     kubectl:
       get:
@@ -47,7 +47,7 @@ checks:
             notExists: true
 
   - name: GET via gateway returns provenance in payload — primary target
-    after: cr-applied
+    after: object-applied
     timeout: 60s
     kubectl:
       port-forward:
@@ -72,7 +72,7 @@ checks:
             equals: "app"
 
   - name: Poll URL endpoint responds for gw-primary (poll.field = status.phase)
-    after: cr-applied
+    after: object-applied
     timeout: 30s
     kubectl:
       port-forward:

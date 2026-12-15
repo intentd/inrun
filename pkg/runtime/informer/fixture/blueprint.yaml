@@ -12,7 +12,7 @@ metadata:
     and /blueprint/informer-probe/cr via leader port-forward.
 
 spec:
-  crds:
+  kinds:
     informer-probe:
       apiTypes:
         group: informer.inrun.dev

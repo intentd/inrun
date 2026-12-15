@@ -18,7 +18,7 @@ kind: Blueprint
 metadata:
   name: includes
 spec:
-  crds:
+  kinds:
     website:
       apiTypes:
         kind: Website

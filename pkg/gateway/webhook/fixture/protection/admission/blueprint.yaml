@@ -23,7 +23,7 @@ security:
     failurePolicy: Ignore   # allow apply through if Inrun is temporarily unreachable
 
 spec:
-  crds:
+  kinds:
     platform:
       apiTypes:
         group: admission.inrun.dev

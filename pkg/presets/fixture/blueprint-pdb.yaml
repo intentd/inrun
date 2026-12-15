@@ -13,10 +13,10 @@ metadata:
     to observe disruption budget enforcement per preset.
 
 spec:
-  crds:
+  kinds:
     preset-probe-pdb:
-      crdFile: ./crd.yaml
-      crFiles:
+      schema: ./crd.yaml
+      objects:
         - ./cr.yaml
       operatorBox:
         reconcile:

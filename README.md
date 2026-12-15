@@ -19,9 +19,9 @@
   </p>
 </div>
 
-An operator gives a kind behaviour: when an object appears or changes, the right things happen, and an object that is wrong never gets in. Kubernetes gives that to its own kinds. Writing it for anything else means a purpose-built controller, Kubernetes expertise, and maintenance for as long as it runs.
+A Kubernetes operator makes a kind behave the way you want: when an object appears or changes, the right things happen, and an object that is wrong never gets in. Kubernetes is great at this for its built-ins: a Deployment rolls out, a Service routes. Making a kind behave *your* way, even a Deployment or a Service, means writing a controller: Kubernetes expertise, and upkeep for as long as it runs.
 
-Inrun gives it to any kind, without writing a controller. Built-in or custom: a ConfigMap can own a Deployment, a Secret can own a custom resource, a Deployment can be checked before it is admitted. You declare what should happen; Inrun runs the informers, queues, retries, leader election, server-side apply, owner references, finalizers, status, events, cleanup and metrics.
+Inrun does it for **any kind**, without a controller to write: a Deployment can manage or police itself, with no CRD to install. A ConfigMap can own a Deployment, a Secret can own a custom resource, and your own CRDs work the same way. You declare what should happen; Inrun runs the informers, queues, retries, leader election, server-side apply, owner references, finalizers, status, events, cleanup and metrics.
 
 ## An example
 
@@ -44,7 +44,7 @@ The Blueprint says which ConfigMaps count, what each one owns, and what a valid 
 
 ```yaml
 spec:
-  crds:
+  kinds:
     app:
       apiTypes:
         kind: ConfigMap
@@ -87,7 +87,7 @@ Then, in a second terminal, `kubectl get deployment payments -n team-a`. Without
 What gets the behaviour:
 
 - **Built-in kinds:** ConfigMaps, Secrets, Deployments, any kind the cluster already serves, scoped by label and namespace.
-- **Custom kinds:** your own CRD, or one Inrun generates from the Blueprint.
+- **Custom kinds:** any CRD, yours or one you install.
 
 Every kind gets the same operator capabilities:
 

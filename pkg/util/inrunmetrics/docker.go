@@ -11,7 +11,7 @@ import (
 // Tracks docker build/push operations executed by the reconciler.
 //
 // Labels:
-//   - crd:       CRD name (GVK string)
+//   - kind:       CRD name (GVK string)
 //   - operation: "build" | "push"
 //   - image:     image reference
 //   - result:    "success" | "error"

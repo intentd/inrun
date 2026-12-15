@@ -57,14 +57,14 @@ metadata:
   version: 0.1.0
 
 spec:
-  crds:
+  kinds:
     webapp:
       apiTypes:
         group: testground.inrun.dev
         version: v1alpha1
         kind: WebApp
         plural: webapps
-      crdFile: ./crd.yaml
+      schema: ./crd.yaml
       prepare:
         - ./secret.yaml
       operatorBox:

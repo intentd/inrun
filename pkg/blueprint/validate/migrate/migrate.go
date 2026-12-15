@@ -16,7 +16,7 @@ import (
 // the destination metadata so they fail at blueprint load rather than at
 // migration time.
 //
-// migrate.to.crdFile has already filled apiVersion, kind and plural at parse
+// migrate.to.schema has already filled apiVersion, kind and plural at parse
 // time. The lifecycle is checked as KOME checks it, and prune warns because
 // it deletes sources; a missing plural warns because RBAC falls back to a
 // naive guess. migrate.needs must name CRDs that declare a migration, with
@@ -103,7 +103,7 @@ func (c *checker) validateMigrate() error {
 
 		if crd.Migrate.To.Plural == "" {
 			crd.Warnings.AddWarning(fmt.Sprintf(
-				"CRD: %s - migrate.to.plural is not declared and no migrate.to.crdFile was provided; RBAC generation will infer %q from kind %q. Set migrate.to.plural explicitly if the destination's plural differs (e.g. ingress → ingresses).",
+				"CRD: %s - migrate.to.plural is not declared and no migrate.to.schema was provided; RBAC generation will infer %q from kind %q. Set migrate.to.plural explicitly if the destination's plural differs (e.g. ingress → ingresses).",
 				crd.Name, kube.PluralForKind(crd.Migrate.To.Kind), crd.Migrate.To.Kind,
 			))
 		}
@@ -114,7 +114,7 @@ func (c *checker) validateMigrate() error {
 }
 
 // validateMigrateNeeds checks migrate.needs across the Blueprint: each name is
-// an enabled CRD (its spec.crds key) that declares a migration, and the needs
+// an enabled CRD (its spec.kinds key) that declares a migration, and the needs
 // form no cycle, so every run has an order.
 func (c *checker) validateMigrateNeeds() error {
 	enabled := c.Blueprint.Enabled()
@@ -198,8 +198,8 @@ func literalValues(m map[string]string) map[string]string {
 }
 
 // checkMigrateScope checks the source and destination scopes when the
-// destination's crdFile is declared. The source's scope comes from its
-// crdFile when present, else from namespaced: (default true).
+// destination's schema is declared. The source's scope comes from its
+// schema when present, else from namespaced: (default true).
 func checkMigrateScope(crd *types.CRDEntry) error {
 	to := crd.Migrate.To
 	if to.ResolvedCRDFile == "" {
@@ -207,12 +207,12 @@ func checkMigrateScope(crd *types.CRDEntry) error {
 	}
 	dstNamespaced, err := readCRDNamespaced(to.ResolvedCRDFile)
 	if err != nil {
-		return fmt.Errorf("migrate.to.crdFile %w", err)
+		return fmt.Errorf("migrate.to.schema %w", err)
 	}
 	srcNamespaced := crd.IsNamespaced()
 	if crd.ResolvedCRDFile != "" {
 		if srcNamespaced, err = readCRDNamespaced(crd.ResolvedCRDFile); err != nil {
-			return fmt.Errorf("crdFile %w", err)
+			return fmt.Errorf("schema %w", err)
 		}
 	}
 
@@ -235,7 +235,7 @@ func checkMigrateScope(crd *types.CRDEntry) error {
 }
 
 // checkMigrateSchemas rejects a destination schema that cannot hold every
-// source field, when both crdFiles are declared. The server would drop or
+// source field, when both schemas are declared. The server would drop or
 // reject those fields, so every CR would fail at migration time.
 func checkMigrateSchemas(crd *types.CRDEntry) error {
 	to := crd.Migrate.To
@@ -244,11 +244,11 @@ func checkMigrateSchemas(crd *types.CRDEntry) error {
 	}
 	src, err := readCRDSchema(crd.ResolvedCRDFile)
 	if err != nil {
-		return fmt.Errorf("crdFile %w", err)
+		return fmt.Errorf("schema %w", err)
 	}
 	dst, err := readCRDSchema(to.ResolvedCRDFile)
 	if err != nil {
-		return fmt.Errorf("migrate.to.crdFile %w", err)
+		return fmt.Errorf("migrate.to.schema %w", err)
 	}
 	if src == nil || dst == nil {
 		return nil

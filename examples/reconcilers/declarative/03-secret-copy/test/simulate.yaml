@@ -11,7 +11,7 @@ metadata:
 
 spec:
   blueprint: ../blueprint.yaml
-  cr: ../manifests/cr.yaml
+  object: ../manifests/cr.yaml
   cycles: 1
   prepare:
     - ../manifests/setup.yaml

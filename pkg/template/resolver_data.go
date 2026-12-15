@@ -205,7 +205,7 @@ func (r *Resolver) WithArgs(args map[string]interface{}) *Resolver {
 // Each observed CR is keyed by the "as" name from the cross: declaration:
 //
 //	cross:
-//	  - crd: database
+//	  - kind: database
 //	    selector:
 //	      name: "{{ .metadata.name }}"
 //	    as: database

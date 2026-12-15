@@ -32,7 +32,7 @@ All blueprints use the same `PresetProbe` CRD. One CRD is enough to probe every 
 cd pkg/presets/fixture
 
 # Run the blueprint for the preset family you want to verify.
-# crdFile and crFiles are embedded — Inrun applies the CRD and CR automatically:
+# schema and objects are embedded — Inrun applies the CRD and CR automatically:
 inrun -f blueprint-resource.yaml    # resource presets
 inrun -f blueprint-security.yaml   # security presets
 inrun -f blueprint-probes.yaml     # probe presets

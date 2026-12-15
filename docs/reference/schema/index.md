@@ -7,7 +7,7 @@ Every field Inrun reads, by file kind.
 | [Resources](resources/index.md) | The Kubernetes kinds declarable under `onCreate`, `onReconcile` and `onDelete`, one page per kind |
 | [E2E](e2e/complete-example.md) | A complete `e2e.yaml` |
 
-The Blueprint's own blocks (`metadata`, `spec.crds`, `operatorBox`, `serve`,
+The Blueprint's own blocks (`metadata`, `spec.kinds`, `operatorBox`, `serve`,
 `admission`, `migrate`, `security`, `gateway`, `presets`, `functions`, `lifecycle`,
 `publish`) are
 described in [The Blueprint](../../concepts/01-blueprint.md); `inrun validate`

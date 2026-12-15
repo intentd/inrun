@@ -24,10 +24,10 @@ metadata:
       - events and replicasets appear in .children
 
 spec:
-  crds:
+  kinds:
     when-probe:
-      crdFile: ./crd.yaml
-      crFiles:
+      schema: ./crd.yaml
+      objects:
         - ./cr.yaml
       # ── Conditional enrichment ──────────────────────────────────────────────
       # events: only pay the API cost when the deployment is degraded.

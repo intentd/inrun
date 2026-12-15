@@ -12,10 +12,10 @@ metadata:
     Apply the CR and inspect: kubectl get noteprobe <name> -o yaml
 
 spec:
-  crds:
+  kinds:
     note-probe:
-      crdFile: ./crd.yaml
-      crFiles:
+      schema: ./crd.yaml
+      objects:
         - ./cr.yaml
       operatorBox:
         reconcile:

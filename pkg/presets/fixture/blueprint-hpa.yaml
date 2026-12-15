@@ -13,10 +13,10 @@ metadata:
     load to observe scale-up and scale-down behavior per preset.
 
 spec:
-  crds:
+  kinds:
     preset-probe-hpa:
-      crdFile: ./crd.yaml
-      crFiles:
+      schema: ./crd.yaml
+      objects:
         - ./cr.yaml
       operatorBox:
         reconcile:

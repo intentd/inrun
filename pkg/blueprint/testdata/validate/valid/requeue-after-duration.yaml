@@ -6,9 +6,9 @@ metadata:
   version: 0.1.0
   description: Valid requeue.after with a plain duration string.
 spec:
-  crds:
+  kinds:
     widget:
-      crdFile: ../crd.yaml
+      schema: ../crd.yaml
       operatorBox:
         reconcile:
           requeue:

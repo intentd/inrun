@@ -6,6 +6,6 @@ metadata:
   version: 0.1.0
   description: Minimal valid blueprint for validator test coverage.
 spec:
-  crds:
+  kinds:
     widget:
-      crdFile: ../crd.yaml
+      schema: ../crd.yaml

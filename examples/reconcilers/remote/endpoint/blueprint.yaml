@@ -26,10 +26,10 @@ functions:
         {{ end }}
 
 spec:
-  crds:
+  kinds:
     webapp:
-      crdFile: ./manifests/crd.yaml
-      crFiles:
+      schema: ./manifests/crd.yaml
+      objects:
         - ./manifests/cr.yaml
       prepare:
         - ./manifests/secret.yaml

@@ -1,7 +1,7 @@
 # yaml-language-server: $schema=https://inrun.dev/schema/v1/include/e2e-expect.json
 checks:
   - name: Admission blocks app workload missing repoURL (deny or)
-    after: cr-applied
+    after: object-applied
     timeout: 30s
     commands:
       - run: |
@@ -25,7 +25,7 @@ checks:
           contains: "spec.repoURL is required for app and monitoring workloads"
 
   - name: Admission blocks monitoring workload missing repoURL (deny or)
-    after: cr-applied
+    after: object-applied
     timeout: 30s
     commands:
       - run: |
@@ -50,7 +50,7 @@ checks:
           contains: "spec.repoURL is required for app and monitoring workloads"
 
   - name: Deny or skipped for monitoring with repoURL present
-    after: cr-applied
+    after: object-applied
     timeout: 30s
     kubectl:
       apply:
@@ -73,7 +73,7 @@ checks:
         namespace: team-platform
 
   - name: Prometheus ServiceMonitor created for monitoring workload
-    after: cr-applied
+    after: object-applied
     timeout: 60s
     resources:
       - kind: ServiceMonitor
@@ -81,7 +81,7 @@ checks:
         namespace: team-platform
 
   - name: Deny or skipped for cert workload (not in or list)
-    after: cr-applied
+    after: object-applied
     timeout: 30s
     kubectl:
       apply:

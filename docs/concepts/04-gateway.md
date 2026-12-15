@@ -13,7 +13,7 @@ caller ◀──view──── gateway ◀── status
 
 ```yaml
 spec:
-  crds:
+  kinds:
     website:
       serve:
         enabled: true

@@ -29,11 +29,11 @@ func TestValidateSimulate_CRSource(t *testing.T) {
 	cases := []struct {
 		name, spec, wantErr string
 	}{
-		{name: "cr", spec: "  cr: cr.yaml\n"},
+		{name: "cr", spec: "  object: cr.yaml\n"},
 		{name: "intent with token", spec: "  intent: intent.json\n  token: dev\n"},
 		{name: "intent without token", spec: "  intent: intent.json\n", wantErr: "spec.token is required"},
-		{name: "intent and cr", spec: "  intent: intent.json\n  token: dev\n  cr: cr.yaml\n", wantErr: "not both"},
-		{name: "neither", spec: "", wantErr: "spec.cr, spec.crFiles or spec.intent is required"},
+		{name: "intent and cr", spec: "  intent: intent.json\n  token: dev\n  object: cr.yaml\n", wantErr: "not both"},
+		{name: "neither", spec: "", wantErr: "spec.object, spec.objects or spec.intent is required"},
 		{name: "missing intent file", spec: "  intent: nope.json\n  token: dev\n", wantErr: "intent file not found"},
 	}
 	for _, tc := range cases {

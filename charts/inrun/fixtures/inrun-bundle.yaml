@@ -197,7 +197,7 @@ data:
         description: Fixture blueprint for chart e2e — one CRD, one Deployment, one Service.
         version: 0.1.0
     spec:
-        crds:
+        kinds:
             website:
                 blueprintName: hello-website
                 blueprintNamespace: default

@@ -26,7 +26,7 @@ func (o *OCIImports) Empty() bool {
 // ExtractOCIImports parses a blueprint or stack file and returns all OCI
 // references that must be pre-pulled before validate/generate/run.
 //
-// For Blueprint files: spec.crds[*].imports[*].module refs that resolve to OCI.
+// For Blueprint files: spec.kinds[*].imports[*].module refs that resolve to OCI.
 // For Stack files: imports.registry[*] sources where oci: true or the URL
 // has an oci:// prefix.
 //
@@ -46,7 +46,7 @@ func ExtractOCIImports(filePath string) (*OCIImports, error) {
 
 	out := &OCIImports{}
 
-	// Module imports from spec.crds[*].imports (Blueprint and inline Stack CRDs)
+	// Module imports from spec.kinds[*].imports (Blueprint and inline Stack CRDs)
 	for _, crd := range kf.Spec.CRDs {
 		for _, imp := range crd.EffectiveImports() {
 			if isOCIModuleImport(imp) {

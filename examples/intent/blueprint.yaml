@@ -29,9 +29,9 @@ functions:
         {{ end }}
 
 spec:
-  crds:
+  kinds:
     website:
-      crdFile: ./manifests/crd.yaml
+      schema: ./manifests/crd.yaml
       prepare: [./manifests/secret.yaml]
       serve:
         enabled: true

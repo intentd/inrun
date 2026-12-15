@@ -8,10 +8,10 @@ metadata:
     Queries the inrun.test collection to assert connectivity and document count.
 
 spec:
-  crds:
+  kinds:
     webapp:
-      crdFile: ./crd.yaml
-      crFiles:
+      schema: ./crd.yaml
+      objects:
         - ./cr.yaml
       operatorBox:
         reconcile:

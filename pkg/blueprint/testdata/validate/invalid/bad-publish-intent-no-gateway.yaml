@@ -6,9 +6,9 @@ metadata:
   version: 1.0.0
   description: Tests that intent true requires gateway.api.enabled.
 spec:
-  crds:
+  kinds:
     widget:
-      crdFile: ../crd.yaml
+      schema: ../crd.yaml
 publish:
   tests:
     intent: true

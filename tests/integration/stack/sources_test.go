@@ -14,7 +14,7 @@ import (
 // writeBlueprintFile creates a minimal Blueprint YAML temp file with the given CRD names.
 func writeBlueprintFile(t *testing.T, name string, crdNames ...string) string {
 	t.Helper()
-	content := "apiVersion: inrun.dev/v1\nkind: Blueprint\nmetadata:\n  name: " + name + "\nspec:\n  crds:\n"
+	content := "apiVersion: inrun.dev/v1\nkind: Blueprint\nmetadata:\n  name: " + name + "\nspec:\n  kinds:\n"
 	for _, n := range crdNames {
 		content += "    " + n + ":\n      enabled: true\n"
 	}
@@ -31,7 +31,7 @@ func writeBlueprintFile(t *testing.T, name string, crdNames ...string) string {
 func TestStack_InlineOverride_WinsOverSource(t *testing.T) {
 	sourceBlueprint := writeBlueprintFile(t, "source", "website", "database")
 
-	stackContent := "apiVersion: inrun.dev/v1\nkind: Stack\nmetadata:\n  name: override-test\nimports:\n  files:\n    - url: " + sourceBlueprint + "\nspec:\n  crds:\n    website:\n      enabled: false\n"
+	stackContent := "apiVersion: inrun.dev/v1\nkind: Stack\nmetadata:\n  name: override-test\nimports:\n  files:\n    - url: " + sourceBlueprint + "\nspec:\n  kinds:\n    website:\n      enabled: false\n"
 	f, err := os.CreateTemp("", "*.yaml")
 	if err != nil {
 		t.Fatalf("creating temp file: %v", err)
@@ -70,7 +70,7 @@ func TestStack_MultipleFileSources_AllMerged(t *testing.T) {
 	srcA := writeBlueprintFile(t, "source-a", "crd-a1", "crd-a2")
 	srcB := writeBlueprintFile(t, "source-b", "crd-b1")
 
-	content := "apiVersion: inrun.dev/v1\nkind: Stack\nmetadata:\n  name: multi-source\nimports:\n  files:\n    - url: " + srcA + "\n    - url: " + srcB + "\nspec:\n  crds: {}\n"
+	content := "apiVersion: inrun.dev/v1\nkind: Stack\nmetadata:\n  name: multi-source\nimports:\n  files:\n    - url: " + srcA + "\n    - url: " + srcB + "\nspec:\n  kinds: {}\n"
 	f, _ := os.CreateTemp("", "*.yaml")
 	f.WriteString(content)
 	f.Close()
@@ -93,7 +93,7 @@ metadata:
 sources:
   files: []
 spec:
-  crds:
+  kinds:
     inner:
       enabled: true
 `
@@ -102,7 +102,7 @@ spec:
 	fInner.Close()
 	t.Cleanup(func() { os.Remove(fInner.Name()) })
 
-	outerContent := "apiVersion: inrun.dev/v1\nkind: Stack\nmetadata:\n  name: outer-stack\nsources:\n  files:\n    - url: " + fInner.Name() + "\nspec:\n  crds: {}\n"
+	outerContent := "apiVersion: inrun.dev/v1\nkind: Stack\nmetadata:\n  name: outer-stack\nsources:\n  files:\n    - url: " + fInner.Name() + "\nspec:\n  kinds: {}\n"
 	fOuter, _ := os.CreateTemp("", "*.yaml")
 	fOuter.WriteString(outerContent)
 	fOuter.Close()
@@ -123,7 +123,7 @@ sources:
   files:
     - url: ./some-file.yaml
 spec:
-  crds:
+  kinds:
     website:
       enabled: true
 `

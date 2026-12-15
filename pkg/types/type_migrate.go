@@ -13,12 +13,12 @@ import (
 // with To.CopyStatus; the snapshot keeps it so rollback can restore it.
 type CRMigrate struct {
 	// From is the schema CRs are stored under before the migration, and CR
-	// files in it. Field level needs it to rehearse (the CRD's crdFile is the
-	// new schema); kind level defaults to the CRD's own crdFile.
+	// files in it. Field level needs it to rehearse (the CRD's schema is the
+	// new schema); kind level defaults to the CRD's own schema.
 	From *CRMigrateSource `yaml:"from,omitempty" json:"from,omitempty"`
 
 	// Transitional is the schema a field migration runs under, holding both
-	// the old and the new paths. Generated from From and the CRD's crdFile
+	// the old and the new paths. Generated from From and the CRD's schema
 	// when absent; checked when declared. Field level only.
 	Transitional *CRMigrateTransitional `yaml:"transitional,omitempty" json:"transitional,omitempty"`
 
@@ -33,7 +33,7 @@ type CRMigrate struct {
 	// every source field. Kind level only.
 	Lifecycle *MigrateLifecycle `yaml:"lifecycle,omitempty" json:"lifecycle,omitempty"`
 
-	// Needs names the CRDs (spec.crds keys) whose migrations must be done
+	// Needs names the CRDs (spec.kinds keys) whose migrations must be done
 	// before this one: the same objects moved twice, or a destination
 	// another migration creates.
 	Needs []string `yaml:"needs,omitempty" json:"needs,omitempty"`
@@ -116,7 +116,7 @@ func (m CRMigrate) Plural() string {
 // CRMigrateTransitional is a declared transitional schema.
 type CRMigrateTransitional struct {
 	// CRDFile is the transitional CRD, relative to the Blueprint.
-	CRDFile string `yaml:"crdFile" json:"crdFile"`
+	CRDFile string `yaml:"schema" json:"schema"`
 	// ResolvedCRDFile is the path read at load.
 	ResolvedCRDFile string `yaml:"-" json:"-"`
 }
@@ -124,10 +124,10 @@ type CRMigrateTransitional struct {
 // CRMigrateSource is a migration's stored shape: its CRD file and CR files.
 type CRMigrateSource struct {
 	// CRDFile is the CRD the CRs are stored under, relative to the Blueprint.
-	CRDFile string `yaml:"crdFile,omitempty" json:"crdFile,omitempty"`
+	CRDFile string `yaml:"schema,omitempty" json:"schema,omitempty"`
 	// CRFiles are files of CRs in that shape; `inrun migrate rehearse` seeds
 	// them.
-	CRFiles []string `yaml:"crFiles,omitempty" json:"crFiles,omitempty"`
+	CRFiles []string `yaml:"objects,omitempty" json:"objects,omitempty"`
 
 	// ResolvedCRDFile and ResolvedCRFiles are the paths read at load.
 	ResolvedCRDFile string   `yaml:"-" json:"-"`
@@ -153,12 +153,12 @@ type CRMigrateTarget struct {
 
 	// CRDFile fills APIVersion, Kind and Plural at load (declared values
 	// must match) and lets validation check scope and schema.
-	CRDFile string `yaml:"crdFile,omitempty" json:"crdFile,omitempty"`
+	CRDFile string `yaml:"schema,omitempty" json:"schema,omitempty"`
 
 	// CRFiles are files of CRs already in the destination shape;
 	// `inrun migrate rehearse` seeds them. They do not make a migration kind
 	// level: at field level they are CRs in the CRD's new schema.
-	CRFiles []string `yaml:"crFiles,omitempty" json:"crFiles,omitempty"`
+	CRFiles []string `yaml:"objects,omitempty" json:"objects,omitempty"`
 
 	// ResolvedCRDFile and ResolvedCRFiles are the absolute paths read at load.
 	ResolvedCRDFile string   `yaml:"-" json:"-"`

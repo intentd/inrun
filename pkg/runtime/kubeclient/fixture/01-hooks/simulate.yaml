@@ -12,7 +12,7 @@ metadata:
 
 spec:
   blueprint: ./blueprint.yaml
-  cr: ./cr.yaml
+  object: ./cr.yaml
   cycles: 3
 
   expect:

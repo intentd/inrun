@@ -9,9 +9,9 @@ metadata:
   name: hello-website
   version: 0.1.0
 spec:
-  crds:
+  kinds:
     website:
-      crdFile: ./manifests/crd.yaml
+      schema: ./manifests/crd.yaml
       operatorBox:
         reconcile:
           onCreate:
@@ -29,7 +29,7 @@ An entry for a built-in kind names the kind and which of its objects are the Blu
 
 ```yaml
 spec:
-  crds:
+  kinds:
     app:
       apiTypes:
         kind: ConfigMap
@@ -51,7 +51,7 @@ spec:
 | Key | Holds |
 | --- | --- |
 | `metadata` | name, version, author, description, tags |
-| `spec.crds` | one entry per kind, keyed by a short name |
+| `spec.kinds` | one entry per kind, keyed by a short name |
 | `spec.imports` | Modules whose resources this Blueprint takes in |
 | `spec.finalizers` | finalizers added to every object Inrun reconciles, besides Inrun's own |
 | `imports` | other Blueprints and Stacks to merge in: from the registry, files or Helm |
@@ -67,7 +67,7 @@ spec:
 
 | Key | Holds |
 | --- | --- |
-| `crdFile` / `apiTypes` | the kind: a CRD manifest, or group, version, kind and plural (`apiTypes.location` makes it typed). For a built-in kind, `apiTypes.kind` alone |
+| `schema` / `apiTypes` | the kind: a CRD manifest, or group, version, kind and plural (`apiTypes.location` makes it typed). For a built-in kind, `apiTypes.kind` alone |
 | `labelSelector` | which objects of the kind are the Blueprint's. Required in practice for a built-in kind, so that only the labelled ConfigMaps (say) are reconciled and admitted |
 | `operatorBox` | how the objects are reconciled, in five blocks (below) |
 | `serve` | how callers reach it through the gateway |

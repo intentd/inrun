@@ -10,8 +10,8 @@ metadata:
 
 spec:
   blueprint: ../blueprint.yaml
-  crd: ../manifests/crd.yaml
-  cr: ../manifests/cr.yaml
+  schema: ../manifests/crd.yaml
+  object: ../manifests/cr.yaml
 
   checks:
     - name: The dev server is running (run with --dev-server)
@@ -25,7 +25,7 @@ spec:
           ready: true
 
     - name: The API's answer mapped into status
-      after: cr-applied
+      after: object-applied
       timeout: 60s
       kubectl:
         get:
@@ -37,7 +37,7 @@ spec:
               equals: ready
 
     - name: The template after the call turns the answer into a ConfigMap
-      after: cr-applied
+      after: object-applied
       timeout: 60s
       kubectl:
         get:
@@ -55,7 +55,7 @@ spec:
               equals: https://b-assets.storage.example
 
     - name: Delete released once the API answers 404, ConfigMap gone with it
-      after: cr-deleted
+      after: object-deleted
       timeout: 60s
       resources:
         - kind: Bucket

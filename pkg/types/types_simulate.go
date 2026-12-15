@@ -39,19 +39,19 @@ type SimulateSpec struct {
 	// Blueprint — the Blueprint (or Stack) file, relative to this one.
 	Blueprint string `yaml:"blueprint"`
 	// CR — the CR to reconcile, a file relative to this one.
-	CR string `yaml:"cr,omitempty"`
+	CR string `yaml:"object,omitempty"`
 	// CRFiles — several CR files, reconciled together.
-	CRFiles []string `yaml:"crFiles,omitempty"`
+	CRFiles []string `yaml:"objects,omitempty"`
 	// Intent is a serve intent file (JSON or YAML) to build the CR from, the
-	// way the gateway and inrun serve play do. Used instead of cr/crFiles.
+	// way the gateway and inrun serve play do. Used instead of cr/objects.
 	Intent string `yaml:"intent,omitempty"`
 	// Token is the gateway token the intent is sent with; required with Intent.
 	Token string `yaml:"token,omitempty"`
 	// CRD — a CRD manifest for --envtest to install. Default: the Blueprint's
-	// crdFile entries.
-	CRD string `yaml:"crd,omitempty"`
+	// schema entries.
+	CRD string `yaml:"schema,omitempty"`
 	// CRDFiles — several CRD manifests for --envtest.
-	CRDFiles []string `yaml:"crdFiles,omitempty"`
+	CRDFiles []string `yaml:"schemas,omitempty"`
 	// Prepare — manifests applied before the CR, after the Blueprint's own
 	// prepare: what the test needs in the cluster, such as the CR's
 	// Namespace. Paths relative to this file, as a list or prepare.apply;
@@ -70,7 +70,7 @@ type SimulateSpec struct {
 	Expect *SimulateExpect `yaml:"expect,omitempty"` // nil = op-print only
 }
 
-// AllCRPaths returns all CR file paths in declaration order (cr then crFiles).
+// AllCRPaths returns all CR file paths in declaration order (cr then objects).
 func (s *SimulateSpec) AllCRPaths() []string {
 	var paths []string
 	if s.CR != "" {
@@ -80,7 +80,7 @@ func (s *SimulateSpec) AllCRPaths() []string {
 	return paths
 }
 
-// AllCRDPaths returns all CRD file paths in declaration order (crd then crdFiles).
+// AllCRDPaths returns all CRD file paths in declaration order (crd then schemas).
 func (s *SimulateSpec) AllCRDPaths() []string {
 	var paths []string
 	if s.CRD != "" {
@@ -146,7 +146,7 @@ type SimulateExpect struct {
 	Ops    SimulateOpRules `yaml:"ops,omitempty"`
 	Absent SimulateOpRules `yaml:"absent,omitempty"` // ops that must NOT appear
 	// CRDs — expectations for one CRD of a multi-CRD Blueprint, by name.
-	CRDs map[string]*SimulateExpect `yaml:"crds,omitempty"`
+	CRDs map[string]*SimulateExpect `yaml:"kinds,omitempty"`
 }
 
 // ExpectForCRD returns the expect block for a named CRD. An explicit entry in

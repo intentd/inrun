@@ -27,7 +27,7 @@ type templateRuntimeOutput struct {
 }
 
 type templateSpecOutput struct {
-	CRDs map[string]types.CRDEntry `yaml:"crds" json:"crds"`
+	CRDs map[string]types.CRDEntry `yaml:"kinds" json:"kinds"`
 }
 
 var templateCmd = &cobra.Command{
@@ -45,14 +45,14 @@ Examples:
   inrun template -f blueprint.yaml --yaml
   inrun template -f blueprint.yaml --json
   inrun template -f blueprint.yaml --graph
-  inrun template -f blueprint.yaml --crd pipeline
+  inrun template -f blueprint.yaml --kind pipeline
   inrun template -f blueprint.yaml --yaml -o runtime.yaml
   inrun template -f a.yaml -f b.yaml --graph`,
 	RunE: func(cmd *cobra.Command, args []string) error {
 		jsonOut, _ := cmd.Flags().GetBool("json")
 		yamlOut, _ := cmd.Flags().GetBool("yaml")
 		graphOut, _ := cmd.Flags().GetBool("graph")
-		crdName, _ := cmd.Flags().GetString("crd")
+		crdName, _ := cmd.Flags().GetString("kind")
 		outFile, _ := cmd.Flags().GetString("output")
 		noValidate, _ := cmd.Flags().GetBool("no-validate")
 
@@ -92,7 +92,7 @@ Examples:
 
 		switch {
 
-		// ── --crd <name>: drill into one CRD ───────────────────────────────────
+		// ── --kind <name>: drill into one CRD ───────────────────────────────────
 		case crdName != "":
 			crd, ok := crds[crdName]
 			if !ok {
@@ -206,7 +206,7 @@ func init() {
 	templateCmd.Flags().BoolP("yaml", "y", false, "Output full expanded runtime Blueprint as YAML")
 	templateCmd.Flags().BoolP("json", "j", false, "Output full expanded runtime Blueprint as JSON")
 	templateCmd.Flags().BoolP("graph", "g", false, "Show dependency graph with startup order")
-	templateCmd.Flags().StringP("crd", "c", "", "Drill into a specific CRD by name")
+	templateCmd.Flags().StringP("kind", "k", "", "Drill into one entry of spec.kinds by name")
 	templateCmd.Flags().StringP("output", "o", "", "Write output to file instead of stdout")
 	templateCmd.Flags().Bool("no-validate", false, "Skip validation (show expanded state even if invalid)")
 

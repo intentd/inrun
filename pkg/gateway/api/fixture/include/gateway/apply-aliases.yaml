@@ -4,7 +4,7 @@ checks:
   # preview is read-only for console (get, list): an apply through it is
   # refused, and its CR is made the way an alias apply would have written it.
   - name: Apply via preview alias is refused (console may only read)
-    after: cr-applied
+    after: object-applied
     timeout: 60s
     kubectl:
       port-forward:
@@ -24,7 +24,7 @@ checks:
           statusCode: 403
 
   - name: A preview CR, with the provenance an alias apply writes
-    after: cr-applied
+    after: object-applied
     timeout: 30s
     kubectl:
       apply:
@@ -47,7 +47,7 @@ checks:
               targetNamespace: team-payments
 
   - name: GET via gateway for preview alias — the payload, with its alias, is the response
-    after: cr-applied
+    after: object-applied
     timeout: 60s
     kubectl:
       port-forward:
@@ -62,7 +62,7 @@ checks:
             equals: "preview"
 
   - name: GET via gateway for preview alias — no raw CR (default false)
-    after: cr-applied
+    after: object-applied
     timeout: 60s
     kubectl:
       port-forward:
@@ -80,7 +80,7 @@ checks:
   # internal routes by fieldSelector: workloadType app and the name
   # internal-memo, so that is the CR applied through it.
   - name: Apply via internal alias creates CR with alias annotation
-    after: cr-applied
+    after: object-applied
     timeout: 60s
     kubectl:
       port-forward:
@@ -102,7 +102,7 @@ checks:
             equals: "internal-memo"
 
   - name: GET via gateway for internal alias — alias provenance in payload
-    after: cr-applied
+    after: object-applied
     timeout: 60s
     kubectl:
       port-forward:
