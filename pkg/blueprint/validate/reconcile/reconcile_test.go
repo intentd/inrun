@@ -167,7 +167,6 @@ func TestValidateRemote_NoEndpoint(t *testing.T) {
 	assert.ErrorContains(t, err, "endpoint is required")
 }
 
-
 func TestValidateRemote_NoManagedResources_Info(t *testing.T) {
 	e := blueprintWithRemote("https://svc.internal/reconcile", types.RemoteReconcileProtocolHTTP, nil)
 	crd := crdPtr(e, "app")

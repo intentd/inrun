@@ -1,7 +1,6 @@
 // pkg/types/types_emit.go
 package types
 
-
 // EmitEventType mirrors corev1.EventType* for use in declarative emit declarations.
 type EmitEventType string
 

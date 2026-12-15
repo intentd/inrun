@@ -223,7 +223,6 @@ func (c *checker) validateRemote(name string, crd *types.CRDEntry) error {
 		}
 	}
 
-
 	if err := c.validateRemoteRequest(name, crd, remote); err != nil {
 		return err
 	}

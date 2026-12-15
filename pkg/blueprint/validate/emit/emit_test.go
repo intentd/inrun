@@ -54,7 +54,6 @@ func TestValidateEmit_ValidWarning(t *testing.T) {
 	assert.NoError(t, e.validateEmit())
 }
 
-
 func TestValidateEmit_EmptyType(t *testing.T) {
 	e := blueprintWithEmit("myapp", &types.EmitConfig{
 		Events: map[string]*types.EmitEventEntry{

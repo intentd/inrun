@@ -114,7 +114,6 @@ func validateCRDWatchEntries(crdName string, crd types.CRDEntry) error {
 			return fmt.Errorf("%s crd %q: watch[%d]: kind must not be empty", failureMark(), crdName, i)
 		}
 
-
 		idx := fmt.Sprintf("watch[%d]", i)
 		if err := validateWatchKeyFrom(crdName, idx, w); err != nil {
 			return err

@@ -91,7 +91,6 @@ func TestValidateLifecycle_DeprecatedWithDeprecationBlock(t *testing.T) {
 	assert.False(t, e.Blueprint.Warnings.HasWarnings())
 }
 
-
 // ── compatibility ─────────────────────────────────────────────────────────────
 
 func TestValidateLifecycle_ValidCompatibility(t *testing.T) {
@@ -325,4 +324,3 @@ func TestStackAccept_Accepts(t *testing.T) {
 	assert.False(t, a.Accepts("unknown-pattern", ""))
 	assert.False(t, (*types.StackAccept)(nil).Accepts("any", ""))
 }
-

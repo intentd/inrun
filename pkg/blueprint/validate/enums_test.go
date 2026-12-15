@@ -48,7 +48,7 @@ func TestExecute_EnumValues(t *testing.T) {
           events:
             Bad: {reason: Oops, message: wrong}
 `, "type must not be empty"},
-		"crd mode": {head + strings.Replace(widget, "schema:", "mode: hybrid\n      schema:", 1), `"hybrid" isn't one of: typed, dynamic`},
+		"crd mode":           {head + strings.Replace(widget, "schema:", "mode: hybrid\n      schema:", 1), `"hybrid" isn't one of: typed, dynamic`},
 		"lifecycle maturity": {head + "lifecycle:\n  maturity: gamma\n" + widget, `lifecycle.maturity: "gamma" isn't one of`},
 		"admission action": {head + `gateway:
   enabled: true

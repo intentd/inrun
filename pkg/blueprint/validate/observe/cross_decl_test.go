@@ -292,7 +292,6 @@ func TestValidateCrossDecl_ValidProtocols(t *testing.T) {
 	assert.NoError(t, err)
 }
 
-
 func TestValidateCrossDecl_ValidTokenAuth(t *testing.T) {
 	e := newBlueprintExec(map[string]types.CRDEntry{
 		"app": {

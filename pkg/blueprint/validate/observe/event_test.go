@@ -205,7 +205,6 @@ func TestValidateEventEntries_OnValid(t *testing.T) {
 	assert.NoError(t, e.validateEventEntries())
 }
 
-
 func TestValidateEventEntries_OnAllValid(t *testing.T) {
 	e := blueprintWithObserve("myapp", &types.Observe{
 		Events: map[string]*types.EventEntry{
