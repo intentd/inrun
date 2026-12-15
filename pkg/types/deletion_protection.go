@@ -6,7 +6,7 @@ package types
 type DeletionProtectionOverride struct {
 	// ProtectCRD determines whether the CRD definition itself (the type)
 	// is protected from deletion. Default true.
-	ProtectCRD *bool `yaml:"protectSchema,omitempty" json:"protectSchema,omitempty"`
+	ProtectCRD *bool `yaml:"protectCRD,omitempty" json:"protectCRD,omitempty"`
 
 	// ProtectCRs determines whether instances of this CRD are protected
 	// from deletion (via the inrun.dev/deletion-protection label).
@@ -32,6 +32,12 @@ func (c *CRDEntry) deletionProtection() *DeletionProtectionOverride {
 // HasDeletionProtectionOverride reports whether deletion protection override is set for this CRD.
 func (c *CRDEntry) HasDeletionProtectionOverride() bool {
 	return c.deletionProtection() != nil
+}
+
+// HasProtectCRD reports whether protectCRD is set for this kind.
+func (c *CRDEntry) HasProtectCRD() bool {
+	dp := c.deletionProtection()
+	return dp != nil && dp.ProtectCRD != nil
 }
 
 // ShouldProtectCRD reports whether the CRD *type definition* itself should be protected.

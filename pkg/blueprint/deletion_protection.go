@@ -208,7 +208,7 @@ func customChildGVRs(crd types.CRDEntry, seen map[string]bool) []GVREntry {
 //   - CRDEntry.ShouldProtectCRD() returns true
 //
 // This allows administrators to opt out of CRD type protection for specific CRDs
-// via the Blueprint's per‑CRD `deletionProtection.protectSchema: false` override.
+// via the Blueprint's per‑CRD `deletionProtection.protectCRD: false` override.
 //
 // When running outside the cluster (e.g. `inrun`), the webhook cannot be
 // reached, so no protection is guaranteed.
