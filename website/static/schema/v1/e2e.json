@@ -4170,8 +4170,27 @@
           "additionalProperties": false,
           "description": "KubectlDelete deletes resources during an expect checkpoint.",
           "properties": {
-            "Timeout": {
-              "description": "--timeout=\u003cdur\u003e; empty means kubectl's default",
+            "assert": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/assert.Assertions"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Assert checks the output: the comparisons conditions use."
+            },
+            "between": {
+              "description": "Between passes when the value is a number inside [min, max], inclusive.",
+              "items": true,
+              "type": [
+                "array",
+                "null"
+              ]
+            },
+            "contains": {
+              "description": "Contains passes when the value's text contains this text.",
               "type": [
                 "string",
                 "number",
@@ -4179,12 +4198,47 @@
                 "null"
               ]
             },
-            "Wait": {
-              "description": "--wait=false when set to false; nil means kubectl's default (wait)",
+            "dryRun": {
+              "description": "DryRun asks the API server whether it would delete, without deleting:\nadmission and validation run, nothing is removed.\nGenerates: kubectl delete ... --dry-run=server",
               "type": [
                 "boolean",
                 "null"
               ]
+            },
+            "empty": {
+              "description": "Empty, when true, passes when the value is empty whatever its type:\nabsent, null, \"\", [] or {}. false is notEmpty: true.",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "equals": {
+              "description": "Equals passes when the value is this one: equals: 3, equals: true,\nequals: web. Numbers compare as numbers, bools as bools."
+            },
+            "exists": {
+              "description": "Exists, when true, passes when the value is present: not absent, null\nor \"\". false is notExists: true.",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "exitCode": {
+              "description": "ExitCode is the expected exit code. Default 0 (success). Set to\nnon-zero to assert the delete must be refused, e.g. by an admission\nwebhook. Same convention as Command.ExitCode.",
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "expr": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/assert.Exprs"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Expr — expressions that must each come out true (one line, or a\nlist): ${ … } is CEL, {{ … }} a template, both with KEL's functions.\nvalue is what is asserted on (a number, boolean, list or map when it\nis JSON, else the text); object is the whole document, when there is\none."
             },
             "file": {
               "description": "File is a path to a manifest file. All resources in the file are deleted.\nRelative paths resolve from the directory of the file that declares the\nstep: an include file's own.\nGenerates: kubectl delete -f \u003cfile\u003e",
@@ -4195,10 +4249,21 @@
                 "null"
               ]
             },
+            "greaterThan": {
+              "description": "GreaterThan passes when the value is a number above this one."
+            },
             "ignoreNotFound": {
               "description": "IgnoreNotFound silences errors when the resource does not exist.",
               "type": [
                 "boolean",
+                "null"
+              ]
+            },
+            "in": {
+              "description": "In passes when the value equals one of these: in: [dev, prod].",
+              "items": true,
+              "type": [
+                "array",
                 "null"
               ]
             },
@@ -4231,6 +4296,15 @@
               ],
               "description": "LeaderElection resolves the pod to delete by reading the holder of a Kubernetes Lease.\nMutually exclusive with file, kind, and name."
             },
+            "lessThan": {
+              "description": "LessThan passes when the value is a number below this one."
+            },
+            "max": {
+              "description": "Max passes when the value is a number at most this one."
+            },
+            "min": {
+              "description": "Min passes when the value is a number at least this one."
+            },
             "name": {
               "description": "Name is the resource name.",
               "type": [
@@ -4245,6 +4319,125 @@
               "type": [
                 "string",
                 "number",
+                "boolean",
+                "null"
+              ]
+            },
+            "notBetween": {
+              "description": "NotBetween passes when the value is a number outside [min, max].",
+              "items": true,
+              "type": [
+                "array",
+                "null"
+              ]
+            },
+            "notContains": {
+              "description": "NotContains passes when the value's text does not contain this text.",
+              "type": [
+                "string",
+                "number",
+                "boolean",
+                "null"
+              ]
+            },
+            "notEmpty": {
+              "description": "NotEmpty, when true, passes when the value is not empty, as Empty\nmeans it. false is empty: true.",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "notEquals": {
+              "description": "NotEquals passes when the value is not this one."
+            },
+            "notExists": {
+              "description": "NotExists, when true, passes when the value is absent, null or \"\".\nfalse is exists: true.",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "notIn": {
+              "description": "NotIn passes when the value equals none of these.",
+              "items": true,
+              "type": [
+                "array",
+                "null"
+              ]
+            },
+            "notPrefix": {
+              "description": "NotPrefix passes when the value's text does not start with this text.",
+              "type": [
+                "string",
+                "number",
+                "boolean",
+                "null"
+              ]
+            },
+            "notSuffix": {
+              "description": "NotSuffix passes when the value's text does not end with this text.",
+              "type": [
+                "string",
+                "number",
+                "boolean",
+                "null"
+              ]
+            },
+            "prefix": {
+              "description": "Prefix passes when the value's text starts with this text.",
+              "type": [
+                "string",
+                "number",
+                "boolean",
+                "null"
+              ]
+            },
+            "regex": {
+              "description": "Regex passes when the value's text matches this RE2 pattern.",
+              "type": [
+                "string",
+                "number",
+                "boolean",
+                "null"
+              ]
+            },
+            "suffix": {
+              "description": "Suffix passes when the value's text ends with this text.",
+              "type": [
+                "string",
+                "number",
+                "boolean",
+                "null"
+              ]
+            },
+            "timeout": {
+              "description": "Timeout bounds how long kubectl waits for the deletion to finish.\nEmpty means kubectl's default.\nGenerates: kubectl delete ... --timeout=\u003ctimeout\u003e",
+              "type": [
+                "string",
+                "number",
+                "boolean",
+                "null"
+              ]
+            },
+            "typeOf": {
+              "description": "TypeOf passes when the value has this type: map, slice, string,\nnumber, bool or null.",
+              "type": [
+                "string",
+                "number",
+                "boolean",
+                "null"
+              ]
+            },
+            "unique": {
+              "description": "Unique, when true, passes when no other object has the same value.\nAlways passes where no UniquenessChecker is in the data.",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "wait": {
+              "description": "Wait set to false returns once the deletion is accepted, without\nwaiting for the object to go: what follows can see it while its\nfinalizers hold it. Unset means kubectl's default (wait).\nGenerates: kubectl delete ... --wait=false",
+              "type": [
                 "boolean",
                 "null"
               ]

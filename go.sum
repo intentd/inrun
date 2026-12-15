@@ -207,8 +207,8 @@ github.com/huandu/xstrings v1.5.0 h1:2ag3IFq9ZDANvthTwTiqSSZLjDc+BedvHPAp5tJy2TI
 github.com/huandu/xstrings v1.5.0/go.mod h1:y5/lhBue+AyNmUVz9RLU9xbLR0o4KIIExikq4ovT0aE=
 github.com/inconshreveable/mousetrap v1.1.0 h1:wN+x4NVGpMsO7ErUn/mUI3vEoE6Jt13X2s0bqwp9tc8=
 github.com/inconshreveable/mousetrap v1.1.0/go.mod h1:vpF70FUmC8bwa3OWnCshd2FqLfsEA9PFc4w1p2J65bw=
-github.com/intentd/jig v0.2.0 h1:WgDjtVpLTx8ElWZhiJKmpT23E0DYxj9xAkZbQpxfaYI=
-github.com/intentd/jig v0.2.0/go.mod h1:zUi7Xr7w8ZNdlGOnJF94dIF202yH2sADG6LWrHGvHYM=
+github.com/intentd/jig v0.2.1 h1:31KwuAkjL8CdYu7QLsG3nQaslrlyzJm1/REWsxCMG4g=
+github.com/intentd/jig v0.2.1/go.mod h1:zUi7Xr7w8ZNdlGOnJF94dIF202yH2sADG6LWrHGvHYM=
 github.com/intentd/kel v0.2.1 h1:1rlNlVQ7kq+NWPwf5UDxMTVDiei9L8TWOjW95Irz9Lo=
 github.com/intentd/kel v0.2.1/go.mod h1:u5lroEu6Zf6SgukVg53eVWY0U++oPvU+B8H9nS0+a68=
 github.com/intentd/kel/cel v0.2.0 h1:x0SNoVr6YX5JUF3jVvzFf27clpI/K51A6mgALdirNBY=
