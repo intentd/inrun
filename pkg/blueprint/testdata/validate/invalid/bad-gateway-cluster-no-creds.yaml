@@ -6,9 +6,9 @@ metadata:
   version: 1.0.0
   description: Tests that a cluster entry without any credential form fails validation.
 spec:
-  crds:
+  kinds:
     widget:
-      crdFile: ../crd.yaml
+      schema: ../crd.yaml
 gateway:
   enabled: true
   clusters:

@@ -12,7 +12,7 @@ metadata:
     The e2e applies CRDs and CRs in phases to observe each transition.
 
 spec:
-  crds:
+  kinds:
     worker:
       apiTypes:
         group: coordinator.inrun.dev

@@ -27,9 +27,9 @@ is named. What a CR would meet for real (a name collision, a destination that
 drops fields) is a known issue: the CR is set aside, the rehearsal goes on,
 and every issue is listed at the end.
 
-The schemas and CRs come from migrate.from (crdFile, crFiles),
-migrate.transitional.crdFile and migrate.to (crdFile, crFiles); the CRD's own
-crdFile is the new schema at field level and the source at kind level. The
+The schemas and CRs come from migrate.from (schema, objects),
+migrate.transitional.schema and migrate.to (schema, objects); the CRD's own
+schema is the new schema at field level and the source at kind level. The
 transitional schema is generated when not declared.
 
 By default a kind cluster is created and deleted afterwards; --use-current or
@@ -86,8 +86,8 @@ Example:
 var transitionalCmd = &cobra.Command{
 	Use:   "transitional",
 	Short: "Write each field migration's transitional schema",
-	Long: `Write the CRD a field migration runs under: the CRD's crdFile, plus every
-migrate.from path it lacks (types from migrate.from.crdFile), with the new
+	Long: `Write the CRD a field migration runs under: the CRD's schema, plus every
+migrate.from path it lacks (types from migrate.from.schema), with the new
 paths optional. Apply it before migrating, and the final CRD after.
 
 Example:

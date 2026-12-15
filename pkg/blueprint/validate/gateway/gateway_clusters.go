@@ -89,7 +89,7 @@ func validateServeClusterRefs(c *checker) error {
 				c.Blueprint,
 				crdName,
 				cluster,
-				fmt.Sprintf("spec.crds.%s.serve.clusters[%d]", crdName, i),
+				fmt.Sprintf("spec.kinds.%s.serve.clusters[%d]", crdName, i),
 			); err != nil {
 				return err
 			}
@@ -97,7 +97,7 @@ func validateServeClusterRefs(c *checker) error {
 
 		for targetName, target := range entry.Serve.Target.Entries {
 			for i, cluster := range target.Clusters {
-				path := fmt.Sprintf("spec.crds.%s.serve.target.%s.clusters[%d]", crdName, targetName, i)
+				path := fmt.Sprintf("spec.kinds.%s.serve.target.%s.clusters[%d]", crdName, targetName, i)
 				if err := validateClusterRef(c.Blueprint, crdName, cluster, path); err != nil {
 					return err
 				}

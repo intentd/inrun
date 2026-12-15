@@ -2,7 +2,7 @@
 # Reconcile: the remote reconciler answers and Inrun writes the CR
 checks:
   - name: WebApp CR created
-    after: cr-applied
+    after: object-applied
     timeout: 30s
     resources:
       - kind: WebApp
@@ -10,7 +10,7 @@ checks:
         namespace: default
 
   - name: Inrun's finalizer on the CR
-    after: cr-applied
+    after: object-applied
     timeout: 30s
     kubectl:
       get:
@@ -21,7 +21,7 @@ checks:
           equals: inrun.dev/cleanup
 
   - name: Status written by reconciler
-    after: cr-applied
+    after: object-applied
     timeout: 60s
     kubectl:
       get:
@@ -37,7 +37,7 @@ checks:
           equals: my-webapp-svc.default.svc.cluster.local
 
   - name: Labels and annotations set on the CR
-    after: cr-applied
+    after: object-applied
     timeout: 60s
     kubectl:
       get:

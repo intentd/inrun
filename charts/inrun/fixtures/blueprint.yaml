@@ -15,7 +15,7 @@ gateway:
   enabled: true
 
 spec:
-  crds:
+  kinds:
     website:
       apiTypes:
         group: demo.inrun.dev

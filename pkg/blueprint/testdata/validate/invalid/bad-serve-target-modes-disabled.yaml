@@ -6,12 +6,12 @@ metadata:
   version: 1.0.0
   description: Tests that serve.modes where serve is enabled but all modes are disabled fail validation.
 spec:
-  crds:
+  kinds:
     widget:
-      crdFile: ../crd.yaml
+      schema: ../crd.yaml
       serve:
         enabled: true
         namespace: default
         modes:
           target: false
-          cr: false
+          object: false

@@ -10,7 +10,7 @@ resources itself. It imports the published `deployment-stack` module and fills i
 
 ```yaml
 imports:
-  - module: oci://ghcr.io/intentd/registry/patterns/modules/deployment-stack:v0.1.0
+  - module: oci://ghcr.io/intentd/registry/patterns/modules/deployment-stack:v0.2.0
     with:
       name: '{{ .metadata.name }}'
       namespace: '{{ .metadata.namespace }}'
@@ -92,7 +92,7 @@ The Simulate and E2E lines show the gate results the push recorded. Anyone can n
 [consume](../consume/) step ran `deployment-stack`:
 
 ```bash
-inrun webservice:v0.1.0 --apply-cr
+inrun webservice:v0.1.0 --apply-object
 ```
 
 New packages on ghcr.io start private: make the package public in its settings for others to pull it.

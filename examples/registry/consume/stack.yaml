@@ -9,11 +9,11 @@ metadata:
 
 imports:
   registry:
-    - url: oci://ghcr.io/intentd/registry/patterns/blueprints/deployment-stack:v0.1.0
+    - url: oci://ghcr.io/intentd/registry/patterns/blueprints/deployment-stack:v0.2.0
 
 # Everything else comes from the pattern: the CRD, the reconciler, the resources.
 spec:
-  crds:
+  kinds:
     application:
       operatorBox:
         reconcile:

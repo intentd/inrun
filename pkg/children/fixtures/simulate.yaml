@@ -7,13 +7,13 @@ metadata:
 
 spec:
   blueprint: ./blueprint.yaml
-  cr: ./cr.yaml
+  object: ./cr.yaml
   cycles: 3
 
   expect:
     steady: true
     noErrors: true
-    crds:
+    kinds:
       tenant:
         ops:
           - include: ./ops/01-namespaced.yaml

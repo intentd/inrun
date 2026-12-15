@@ -7,10 +7,10 @@ metadata:
   description: Probe operator configured to allow only "staging" namespace.
 
 spec:
-  crds:
+  kinds:
     probe:
-      crdFile: ../crd.yaml
-      crFiles:
+      schema: ../crd.yaml
+      objects:
         - ../cr.yaml
       operatorBox:
         runtime:

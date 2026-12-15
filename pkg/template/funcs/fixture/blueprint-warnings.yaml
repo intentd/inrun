@@ -13,10 +13,10 @@ metadata:
     Reuses the NoteProbe CRD.
 
 spec:
-  crds:
+  kinds:
     warnings-probe:
-      crdFile: ./crd.yaml
-      crFiles:
+      schema: ./crd.yaml
+      objects:
         - ./cr.yaml
       enrich:
         - events

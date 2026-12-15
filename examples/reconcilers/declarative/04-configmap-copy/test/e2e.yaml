@@ -12,8 +12,8 @@ metadata:
 
 spec:
   blueprint: ../blueprint.yaml
-  crd: ../manifests/crd.yaml
-  cr: ../manifests/cr.yaml
+  schema: ../manifests/crd.yaml
+  object: ../manifests/cr.yaml
 
   steps:
     - name: install
@@ -27,7 +27,7 @@ spec:
 
   checks:
     - name: CR created
-      after: cr-applied
+      after: object-applied
       timeout: 60s
       resources:
         - kind: ConfigMapDistribution
@@ -35,7 +35,7 @@ spec:
           namespace: platform
 
     - name: ConfigMap distributed to team-alpha
-      after: cr-applied
+      after: object-applied
       timeout: 60s
       resources:
         - kind: ConfigMap
@@ -43,7 +43,7 @@ spec:
           namespace: team-alpha
 
     - name: ConfigMap distributed to team-beta
-      after: cr-applied
+      after: object-applied
       timeout: 60s
       resources:
         - kind: ConfigMap
@@ -53,7 +53,7 @@ spec:
     # The copies are in other namespaces than their namespaced owner, so they
     # carry no owner reference; Inrun removes them by the owner-uid label.
     - name: Cleanup verified
-      after: cr-deleted
+      after: object-deleted
       timeout: 30s
       resources:
         - kind: ConfigMapDistribution

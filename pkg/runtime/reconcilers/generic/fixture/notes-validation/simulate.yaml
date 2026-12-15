@@ -10,7 +10,7 @@ metadata:
 
 spec:
   blueprint: ./blueprint.yaml
-  cr: ./cr-bad-image.yaml
+  object: ./cr-bad-image.yaml
   cycles: 3
 
   # The denied CR is never reconciled: no Deployment is created.

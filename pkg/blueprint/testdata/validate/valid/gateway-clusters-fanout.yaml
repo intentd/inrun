@@ -6,9 +6,9 @@ metadata:
   version: 1.0.0
   description: Valid serve.clusters fan-out — all targets absent, defaults to all of serve.clusters.
 spec:
-  crds:
+  kinds:
     widget:
-      crdFile: ../crd.yaml
+      schema: ../crd.yaml
       serve:
         enabled: true
         namespace: default

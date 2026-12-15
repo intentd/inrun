@@ -41,7 +41,7 @@ func (r *Runner) resolveSource() error {
 
 	default:
 		// Without a blueprint the test is plain Kubernetes: its CRs, if any,
-		// are still applied (cr) and deleted (cr-deleted).
+		// are still applied (cr) and deleted (object-deleted).
 		if spec.Blueprint != "" {
 			r.blueprintFile = r.abs(spec.Blueprint)
 		}

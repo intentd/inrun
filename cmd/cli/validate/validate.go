@@ -186,9 +186,9 @@ Examples:
 		}
 
 		// Summary
-		crdText := "CRDs"
+		crdText := "kinds"
 		if (builtIn + custom) == 1 {
-			crdText = "CRD"
+			crdText = "kind"
 		}
 
 		fmt.Println(strings.Repeat("─", 60))
@@ -367,7 +367,7 @@ func validateSimulateFileOpts(path string, quiet bool) error {
 		}
 		switch {
 		case doc.Spec.Intent != "" && len(doc.Spec.AllCRPaths()) > 0:
-			errs = append(errs, "set spec.intent or spec.cr/crFiles, not both")
+			errs = append(errs, "set spec.intent or spec.object/objects, not both")
 		case doc.Spec.Intent != "":
 			if !cmdutil.FileExists(filepath.Join(baseDir, doc.Spec.Intent)) {
 				errs = append(errs, "intent file not found: "+doc.Spec.Intent)
@@ -376,7 +376,7 @@ func validateSimulateFileOpts(path string, quiet bool) error {
 				errs = append(errs, "spec.token is required with spec.intent: the gateway token the intent is sent with")
 			}
 		case len(doc.Spec.AllCRPaths()) == 0:
-			errs = append(errs, "spec.cr, spec.crFiles or spec.intent is required")
+			errs = append(errs, "spec.object, spec.objects or spec.intent is required")
 		default:
 			for _, p := range doc.Spec.AllCRPaths() {
 				if !cmdutil.FileExists(filepath.Join(baseDir, p)) {

@@ -24,7 +24,7 @@ type runtimeQuery struct {
 	ctx      context.Context
 	client   *http.Client
 	endpoint string // e.g. http://inrun-runtime.inrun-system.svc:8080
-	crdName  string // blueprint key (spec.crds.<key>), matches {crd} in /blueprint/{crd}/cr
+	crdName  string // blueprint key (spec.kinds.<key>), matches {crd} in /blueprint/{crd}/cr
 }
 
 // New builds a query client targeting the given runtime endpoint

@@ -713,13 +713,13 @@ func (d *BlueprintDeprecation) DaysUntilEOL(today time.Time) int {
 }
 
 // BlueprintSources declares where to load CRD definitions from.
-// Sources are loaded before spec.crds — inline CRDs are merged last
+// Sources are loaded before spec.kinds — inline CRDs are merged last
 // and win on name conflict (allowing local overrides of remote definitions).
 //
 // Only valid on kind: Stack documents.
 type BlueprintSources struct {
 	// Files — local paths, remote URLs, or environment variable references.
-	// Each entry must be a valid Blueprint YAML (apiVersion, kind, spec.crds).
+	// Each entry must be a valid Blueprint YAML (apiVersion, kind, spec.kinds).
 	// Supports environment variable references: $MY_BLUEPRINT_URL
 	//
 	// Simple form: just a path string (no auth)
@@ -752,8 +752,8 @@ type BlueprintSources struct {
 //	apiVersion: inrun.dev/v1
 //	kind: Blueprint
 //	spec:
-//	  crds:
-//	    {{- range .Values.crds }}
+//	  kinds:
+//	    {{- range .Values.kinds }}
 //	    - name: {{ .name }}
 //	      enabled: {{ .enabled }}
 //	      ...
@@ -792,7 +792,7 @@ type BlueprintSpec struct {
 	// Imports declares Modules whose presets are merged into the Blueprint-wide
 	// PresetRegistry. Only presets: from each Module are consumed here;
 	// resources, status, and admission declarations in the Module are ignored
-	// at this level. Use spec.crds[name].imports for those.
+	// at this level. Use spec.kinds[name].imports for those.
 	Imports []ModuleImport `yaml:"imports,omitempty"`
 
 	// Finalizers — Blueprint-level finalizers applied to all CRDs
@@ -801,7 +801,7 @@ type BlueprintSpec struct {
 
 	// CRDs — the CRD entries managed by this Inrun instance.
 	// Map key is the CRD name; Name field is injected from the key during loading.
-	CRDs map[string]CRDEntry `yaml:"crds"`
+	CRDs map[string]CRDEntry `yaml:"kinds"`
 }
 
 // BlueprintForUI is a UI-friendly representation of the merged Blueprint.

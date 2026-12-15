@@ -6,9 +6,9 @@ metadata:
   version: 1.0.0
   description: Tests that target.clusters entries not declared in serve.clusters fail validation.
 spec:
-  crds:
+  kinds:
     widget:
-      crdFile: ../crd.yaml
+      schema: ../crd.yaml
       serve:
         enabled: true
         namespace: default

@@ -47,7 +47,7 @@ func (c *checker) validateServeFieldPaths() error {
 			seenPaths[specPath] = true
 
 			// 4. If the path is nested, validate it against the CRD schema when a
-			//    crdFile is declared; otherwise warn that the check cannot run.
+			//    schema is declared; otherwise warn that the check cannot run.
 			if isNestedPath(specPath) {
 				if crd.HasResolvedCRDFile() {
 					if err := blueprint.ValidateSchemaPath(crd.ResolvedCRDFile, specPath); err != nil {
@@ -58,7 +58,7 @@ func (c *checker) validateServeFieldPaths() error {
 					}
 				} else {
 					crd.Warnings.AddWarning(fmt.Sprintf(
-						"CRD %q: serve.fields %q has nested path %q — no crdFile declared; "+
+						"CRD %q: serve.fields %q has nested path %q — no schema declared; "+
 							"verify the path exists in the CRD spec (e.g., 'spec.%s') and that it is a leaf field.",
 						crdName, name, specPath, specPath,
 					))

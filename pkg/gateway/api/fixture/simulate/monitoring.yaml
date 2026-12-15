@@ -7,18 +7,18 @@ metadata:
 
 spec:
   blueprint: ../blueprint.yaml
-  crdFiles:
+  schemas:
     - fakecrd.yaml
     - ../crd.yaml
   prepare:
     - ../setup.yaml
-  cr: ../crs/monitoring-valid.yaml
+  object: ../crs/monitoring-valid.yaml
   cycles: 3
 
   expect:
     steady: true
     noErrors: true
-    crds:
+    kinds:
       platFm:
         ops:
           - cycle: 1

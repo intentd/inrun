@@ -2,7 +2,7 @@
 # Intent: the gateway turns the intent into a reconciled Website and reads it back
 checks:
   - name: Intent accepted by the gateway
-    after: cr-applied
+    after: object-applied
     timeout: 60s
     kubectl:
       port-forward:
@@ -19,7 +19,7 @@ checks:
           equals: "true"
 
   - name: Intent became a reconciled Website
-    after: cr-applied
+    after: object-applied
     timeout: 120s
     resources:
       - kind: Deployment
@@ -31,7 +31,7 @@ checks:
         namespace: default
 
   - name: View read back through the gateway
-    after: cr-applied
+    after: object-applied
     timeout: 60s
     kubectl:
       port-forward:

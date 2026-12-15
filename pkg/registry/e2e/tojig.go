@@ -29,9 +29,9 @@ import (
 //
 // The steps, in order: the CRDs; the bundle; the e2e prepare's manifests and
 // charts; the dev server; Inrun, installed or upgraded; the wait for its
-// admission webhooks; the CRs (cr); their deletion (cr-deleted). A server dry run installs nothing, so it gets only
+// admission webhooks; the CRs (cr); their deletion (object-deleted). A server dry run installs nothing, so it gets only
 // the CR steps. Expectations after setup-complete run after the step before
-// cr, cr-applied after cr, cr-deleted after cr-deleted.
+// cr, object-applied after cr, object-deleted after object-deleted.
 func (r *Runner) Map() (*jig.Declaration, error) {
 	e := r.e2e.Spec
 	d := &jig.Declaration{
@@ -127,9 +127,9 @@ func (r *Runner) Map() (*jig.Declaration, error) {
 		}
 	}
 	// Expectations run in the file's order: after: moves the run forward
-	// (the first cr-applied applies the CR, the first cr-deleted deletes it)
+	// (the first object-applied applies the CR, the first object-deleted deletes it)
 	// and never back, so one without after:, or with setup-complete, written
-	// after a cr-applied one still runs with the CR applied.
+	// after a object-applied one still runs with the CR applied.
 	points := []jig.After{setup, crApplied, crDeleted}
 	phase := 0
 	for _, x := range expects {
@@ -147,13 +147,13 @@ func (r *Runner) Map() (*jig.Declaration, error) {
 
 // The steps Map emits.
 const (
-	stepCRDs      = "crds"
+	stepCRDs      = "schemas"
 	stepBundle    = "bundle"
 	stepDevServer = "dev-server"
 	stepInrun     = "inrun"
 	stepAdmission = "admission-webhooks"
-	stepCR        = "cr"
-	stepCRDeleted = "cr-deleted"
+	stepCR        = "object"
+	stepCRDeleted = "object-deleted"
 )
 
 // ToJig is Map made runnable: the OCI imports pulled, the bundle generated
@@ -273,8 +273,8 @@ func (r *Runner) inrunStep() (jig.Step, error) {
 	return jig.Step{Name: stepInrun, Helm: &h, Keep: true}, nil
 }
 
-// crdPaths are the CRDs to apply: the spec's, else the Blueprint's crdFiles,
-// a declared transitional CRD in its crdFile's place. Absolute, or a URL.
+// crdPaths are the CRDs to apply: the spec's, else the Blueprint's schemas,
+// a declared transitional CRD in its schema's place. Absolute, or a URL.
 func (r *Runner) crdPaths() ([]string, error) {
 	if paths := r.e2e.Spec.AllCRDPaths(); len(paths) > 0 {
 		out := make([]string, len(paths))
@@ -289,13 +289,13 @@ func (r *Runner) crdPaths() ([]string, error) {
 	var raw struct {
 		Spec struct {
 			CRDs map[string]struct {
-				CRDFile string `yaml:"crdFile"`
+				CRDFile string `yaml:"schema"`
 				Migrate struct {
 					Transitional struct {
-						CRDFile string `yaml:"crdFile"`
+						CRDFile string `yaml:"schema"`
 					} `yaml:"transitional"`
 				} `yaml:"migrate"`
-			} `yaml:"crds"`
+			} `yaml:"kinds"`
 		} `yaml:"spec"`
 	}
 	data, err := readLocal(r.blueprintFile)

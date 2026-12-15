@@ -6,9 +6,9 @@ metadata:
   version: 1.0.0
   description: Tests that declaring both secretRef and tokenRef on a cluster fails validation.
 spec:
-  crds:
+  kinds:
     widget:
-      crdFile: ../crd.yaml
+      schema: ../crd.yaml
 gateway:
   enabled: true
   clusters:

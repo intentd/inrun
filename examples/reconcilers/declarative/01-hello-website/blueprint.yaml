@@ -11,10 +11,10 @@ metadata:
     - web
 
 spec:
-  crds:
+  kinds:
     website:
-      crdFile: ./manifests/crd.yaml
-      crFiles:
+      schema: ./manifests/crd.yaml
+      objects:
         - ./manifests/cr.yaml
       operatorBox:
         reconcile:

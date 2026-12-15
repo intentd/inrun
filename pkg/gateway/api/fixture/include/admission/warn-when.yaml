@@ -4,7 +4,7 @@ checks:
   # rule reports it; inside it, the ticket is required and the CR is denied.
   # The window is the serve include's condition, as written there.
   - name: Admission warns on production without approval ticket (warn when)
-    after: cr-applied
+    after: object-applied
     timeout: 30s
     # The serve rule's window for productionApproval (blueprint serve
     # include), outside it.
@@ -39,7 +39,7 @@ checks:
           contains: "productionApproval"
 
   - name: Admission denies production without approval ticket in the approval window
-    after: cr-applied
+    after: object-applied
     timeout: 30s
     # Inside the serve rule's window: the ticket is required.
     when:
@@ -72,7 +72,7 @@ checks:
           contains: "Production Approval Ticket is required"
 
   - name: Warn rule skipped when approval ticket present
-    after: cr-applied
+    after: object-applied
     timeout: 30s
     kubectl:
       apply:
@@ -96,7 +96,7 @@ checks:
         namespace: team-payments
 
   - name: Warn rule skipped entirely for staging
-    after: cr-applied
+    after: object-applied
     timeout: 30s
     kubectl:
       apply:

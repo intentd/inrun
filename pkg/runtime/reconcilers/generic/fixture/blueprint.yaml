@@ -19,7 +19,7 @@ gateway:
   enabled: true
 
 spec:
-  crds:
+  kinds:
     reconciler-suite:
       apiTypes:
         group: reconciler.inrun.dev

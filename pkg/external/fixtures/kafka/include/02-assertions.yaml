@@ -1,7 +1,7 @@
 # yaml-language-server: $schema=https://inrun.dev/schema/v1/include/e2e-expect.json
 checks:
   - name: phase is Ready — Kafka topic metadata read succeeded
-    after: cr-applied
+    after: object-applied
     timeout: 90s
     kubectl:
       get:
@@ -13,7 +13,7 @@ checks:
             equals: "Ready"
 
   - name: partitionCount is set
-    after: cr-applied
+    after: object-applied
     timeout: 90s
     kubectl:
       get:

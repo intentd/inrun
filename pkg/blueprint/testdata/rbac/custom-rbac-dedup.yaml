@@ -4,7 +4,7 @@ kind: Blueprint
 metadata:
   name: appcert-operator
 spec:
-  crds:
+  kinds:
     appcert:
       apiTypes:
         group: demo.inrun.dev

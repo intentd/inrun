@@ -4,7 +4,7 @@ checks:
   # them together (Phase 2 of the retry loop, no dependency check). All become
   # pending with workers running. timeout covers the 90s retry interval.
   - name: CRDs installed — reconcilers started, all pending
-    after: cr-applied
+    after: object-applied
     timeout: 2m
     kubectl:
       apply:

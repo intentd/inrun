@@ -13,6 +13,6 @@ lifecycle:
       from: "2026-01-01"
       to:   "2027-01-01"
 spec:
-  crds:
+  kinds:
     widget:
-      crdFile: ../crd.yaml
+      schema: ../crd.yaml

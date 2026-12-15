@@ -134,7 +134,7 @@ func e2eFileHasAssertions(path string) bool {
 
 // countSimulateAssertions counts the total number of discrete assertions in
 // simulate.yaml: each ops/absent rule counts as one, plus one each for
-// steady, steadyAt, and noErrors when set. Recurses into crds: sub-expects.
+// steady, steadyAt, and noErrors when set. Recurses into kinds: sub-expects.
 func countSimulateAssertions(path string) int {
 	data, err := cmdutil.ReadLocal(path)
 	if err != nil {
@@ -146,7 +146,7 @@ func countSimulateAssertions(path string) int {
 		NoErrors bool                    `yaml:"noErrors"`
 		Ops      []struct{}              `yaml:"ops"`
 		Absent   []struct{}              `yaml:"absent"`
-		CRDs     map[string]*expectBlock `yaml:"crds"`
+		CRDs     map[string]*expectBlock `yaml:"kinds"`
 	}
 	var doc struct {
 		Spec *struct {

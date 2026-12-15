@@ -67,7 +67,7 @@ func BuildCRDRawHandler(m *merger.Merger, crdName string) http.HandlerFunc {
 //   - apiVersion: The Inrun API version
 //   - kind: Always "Blueprint" at runtime (merged from sources)
 //   - metadata: Blueprint metadata (name, description, version, author, license)
-//   - spec.crds: All merged CRD definitions from all sources
+//   - spec.kinds: All merged CRD definitions from all sources
 //
 // Example response:
 //

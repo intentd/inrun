@@ -2,7 +2,7 @@
 checks:
   # ── unknown target ─────────────────────────────────────────────────────────
   - name: Apply with unknown target is rejected
-    after: cr-applied
+    after: object-applied
     timeout: 30s
     kubectl:
       port-forward:
@@ -20,7 +20,7 @@ checks:
 
   # ── unauthenticated ────────────────────────────────────────────────────────
   - name: Unauthenticated apply is rejected with 401
-    after: cr-applied
+    after: object-applied
     timeout: 30s
     kubectl:
       port-forward:
@@ -38,7 +38,7 @@ checks:
   # The alias is the path's kind segment: through platformresource the
   # CRD-level tokens apply, through preview its own.
   - name: console denied delete on preview alias (only get/list allowed)
-    after: cr-applied
+    after: object-applied
     timeout: 30s
     kubectl:
       port-forward:
@@ -57,7 +57,7 @@ checks:
   # in a raw curl through a background port-forward.
 
   - name: ci-pipeline token denied for preview alias (not in alias token map)
-    after: cr-applied
+    after: object-applied
     timeout: 30s
     commands:
       - run: |
@@ -75,7 +75,7 @@ checks:
         exitCode: 0
 
   - name: ci-pipeline token denied for internal alias (not in alias token map)
-    after: cr-applied
+    after: object-applied
     timeout: 30s
     commands:
       - run: |
@@ -93,7 +93,7 @@ checks:
         exitCode: 0
 
   - name: ci-pipeline token denied for create on primary target (read-only at CRD level)
-    after: cr-applied
+    after: object-applied
     timeout: 30s
     commands:
       - run: |
@@ -111,7 +111,7 @@ checks:
         exitCode: 0
 
   - name: ci-pipeline token allowed for GET on primary target (read-only is sufficient)
-    after: cr-applied
+    after: object-applied
     timeout: 30s
     commands:
       - run: |

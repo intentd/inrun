@@ -26,7 +26,7 @@ func TestExpandBlueprintImports_MergesPresets(t *testing.T) {
 	assert.Equal(t, "org-standard", bp.Presets.Resources[0].Name)
 }
 
-// Presets from spec.crds[name].imports are ignored — only resources/admission merge there.
+// Presets from spec.kinds[name].imports are ignored — only resources/admission merge there.
 func TestExpandModuleImports_DoesNotMergePresets(t *testing.T) {
 	bp := &Blueprint{
 		enabledCRDs: map[string]types.CRDEntry{

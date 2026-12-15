@@ -7,14 +7,14 @@ metadata:
 
 spec:
   blueprint: ./blueprint.yaml
-  crd: ./crd.yaml
-  cr: ./cr.yaml
+  schema: ./crd.yaml
+  object: ./cr.yaml
   cycles: 3
 
   expect:
     steady: true
     noErrors: true
-    crds:
+    kinds:
       reconciler-suite:
         ops:
           - cycle: 1

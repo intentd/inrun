@@ -46,7 +46,7 @@ func (s *Simulator) Execute(backend Backend) (*Result, error) {
 	case Envtest:
 		// A built-in owner needs no CRD: the API server already serves it.
 		if len(s.opts.CRDPaths) == 0 && !s.opts.Blueprint.EnabledCRDs()[s.opts.CRDName].IsBuiltIn {
-			return nil, fmt.Errorf("envtest requires spec.crd or spec.crdFiles to be set")
+			return nil, fmt.Errorf("envtest requires spec.schema or spec.schemas to be set")
 		}
 		r, err = runWithEnvtest(s.ctx, s.opts)
 	default:

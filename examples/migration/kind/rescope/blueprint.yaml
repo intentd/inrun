@@ -10,17 +10,17 @@ metadata:
     instead of overwriting.
 
 spec:
-  crds:
+  kinds:
     appconfig:
-      crdFile: ./manifests/crd-appconfig.yaml
+      schema: ./manifests/crd-appconfig.yaml
       migrate:
         # CRs to seed for inrun migrate rehearse.
         from:
-          crFiles: [./manifests/crs.yaml]
+          objects: [./manifests/crs.yaml]
         to:
-          crdFile: ./manifests/crd-appconfig-cluster.yaml
+          schema: ./manifests/crd-appconfig-cluster.yaml
           copyStatus: true
         # lifecycle:       # what happens to each source once migrated
         #   prune: true    # delete it; or for one run: inrun migrate --kind AppConfig --set lifecycle.prune=true --yes
     platform-appconfig:
-      crdFile: ./manifests/crd-appconfig-cluster.yaml
+      schema: ./manifests/crd-appconfig-cluster.yaml

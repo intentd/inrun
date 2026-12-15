@@ -6,9 +6,9 @@ metadata:
   version: 1.0.0
   description: Tests that serve.modes where serve.modes.target is disabled but serve.target is enabled fail validation.
 spec:
-  crds:
+  kinds:
     widget:
-      crdFile: ../crd.yaml
+      schema: ../crd.yaml
       serve:
         enabled: true
         namespace: default

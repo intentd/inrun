@@ -45,7 +45,7 @@ kind: Blueprint
 metadata:
   name: hello-website
 spec:
-  crds:
+  kinds:
     website:
       apiTypes:
         group: demo.inrun.dev

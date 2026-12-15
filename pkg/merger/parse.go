@@ -24,14 +24,14 @@ func parseBlueprintDoc(doc []byte, source string) (*types.BlueprintFile, error) 
 	}
 
 	// Detect list-format CRDs before full parsing — gives a clear error instead of
-	// a raw YAML unmarshal failure. spec.crds must be a map, not a sequence:
-	//   spec.crds:             ← correct (map)
+	// a raw YAML unmarshal failure. spec.kinds must be a map, not a sequence:
+	//   spec.kinds:             ← correct (map)
 	//     myresource: {}
-	//   spec.crds:             ← wrong (list)
+	//   spec.kinds:             ← wrong (list)
 	//     - name: myresource
 	if looksLikeCRDList(doc) {
 		return nil, fmt.Errorf(
-			"%q: spec.crds must be a map (name: {}) not a list (- name:).\n"+
+			"%q: spec.kinds must be a map (name: {}) not a list (- name:).\n"+
 				"  See: https://inrun.dev/reference/blueprint#spec-crds",
 			source,
 		)
@@ -67,18 +67,18 @@ func parseBlueprintDoc(doc []byte, source string) (*types.BlueprintFile, error) 
 	return &blueprint, nil
 }
 
-// looksLikeCRDList detects the common mistake of writing spec.crds as a YAML
-// list instead of a map. Checks for "- name:" immediately after "crds:" with
+// looksLikeCRDList detects the common mistake of writing spec.kinds as a YAML
+// list instead of a map. Checks for "- name:" immediately after "kinds:" with
 // optional whitespace — good enough to catch the pattern without full parsing.
 func looksLikeCRDList(doc []byte) bool {
 	s := string(doc)
-	idx := strings.Index(s, "crds:")
+	idx := strings.Index(s, "kinds:")
 	if idx < 0 {
 		return false
 	}
-	// Look at the content after "crds:" — if the next non-blank line starts
+	// Look at the content after "kinds:" — if the next non-blank line starts
 	// with "- " it is a list entry.
-	after := strings.TrimLeft(s[idx+5:], " \t\r\n")
+	after := strings.TrimLeft(s[idx+len("kinds:"):], " \t\r\n")
 	return strings.HasPrefix(after, "- ")
 }
 

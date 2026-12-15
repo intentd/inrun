@@ -4,7 +4,7 @@ kind: Blueprint
 metadata:
   name: test
 spec:
-  crds:
+  kinds:
     platform:
       apiTypes:
         group: platform.inrun.dev

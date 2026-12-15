@@ -155,7 +155,7 @@
               "type": "null"
             }
           ],
-          "description": "Checks are what proves the test, each after a lifecycle event\n(after: cr-applied, cr-deleted, or a step's name)."
+          "description": "Checks are what proves the test, each after a lifecycle event\n(after: object-applied, object-deleted, or a step's name)."
         },
         "cluster": {
           "anyOf": [
@@ -167,52 +167,6 @@
             }
           ],
           "description": "Cluster is the cluster the run executes against (kind by default;\nprovider none runs commands only)."
-        },
-        "cr": {
-          "description": "CR is the path to the CR YAML file to apply during the test.",
-          "type": [
-            "string",
-            "number",
-            "boolean",
-            "null"
-          ]
-        },
-        "crFiles": {
-          "description": "CRFiles is a list of additional CR YAML files. Applied in declaration order\nafter CR. Use when the test needs multiple CR instances or kinds.",
-          "items": {
-            "type": [
-              "string",
-              "number",
-              "boolean"
-            ]
-          },
-          "type": [
-            "array",
-            "null"
-          ]
-        },
-        "crd": {
-          "description": "CRD is the path to the CRD YAML file for this operator.\nApplied before the bundle and before Inrun starts.",
-          "type": [
-            "string",
-            "number",
-            "boolean",
-            "null"
-          ]
-        },
-        "crdFiles": {
-          "description": "CRDFiles is a list of additional CRD YAML files. Applied in declaration order\nafter CRD. Use when the operator manages multiple custom resource",
-          "items": {
-            "type": [
-              "string",
-              "number",
-              "boolean"
-            ]
-          },
-          "type": [
-            "array",
-            "null"
-          ]
         },
         "data": {
           "anyOf": [
@@ -283,6 +237,29 @@
           ],
           "description": "Init uses an example pack — for Inrun's own CI."
         },
+        "object": {
+          "description": "CR is the path to the CR YAML file to apply during the test.",
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "null"
+          ]
+        },
+        "objects": {
+          "description": "CRFiles is a list of additional CR YAML files. Applied in declaration order\nafter CR. Use when the test needs multiple CR instances or kinds.",
+          "items": {
+            "type": [
+              "string",
+              "number",
+              "boolean"
+            ]
+          },
+          "type": [
+            "array",
+            "null"
+          ]
+        },
         "onFailure": {
           "anyOf": [
             {
@@ -304,6 +281,29 @@
             }
           ],
           "description": "Runtime controls runtime-specific behavior during the e2e test."
+        },
+        "schema": {
+          "description": "CRD is the path to the CRD YAML file for this operator.\nApplied before the bundle and before Inrun starts.",
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "null"
+          ]
+        },
+        "schemas": {
+          "description": "CRDFiles is a list of additional CRD YAML files. Applied in declaration order\nafter CRD. Use when the operator manages multiple custom resource",
+          "items": {
+            "type": [
+              "string",
+              "number",
+              "boolean"
+            ]
+          },
+          "type": [
+            "array",
+            "null"
+          ]
         },
         "services": {
           "anyOf": [

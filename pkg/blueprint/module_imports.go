@@ -6,7 +6,7 @@
 //	  Merges presets: and functions: from each Module into the Blueprint-wide registries.
 //	  Resources, status, and admission in the Module are ignored at this level.
 //
-//	spec.crds[name].imports (CRD-scoped) — expandModuleImports
+//	spec.kinds[name].imports (CRD-scoped) — expandModuleImports
 //	  Merges resources, status, and admission into the target CRD.
 //	  Presets and notes in the Module are ignored at this level.
 package blueprint
@@ -54,7 +54,7 @@ func (c *Blueprint) expandBlueprintImports() error {
 // For each import, it expands the module and merges the result into the CRD entry.
 // After expansion, the imports list is cleared (they have been inlined).
 //
-// Note: Imports are defined at the CRD level (spec.crds[].imports),
+// Note: Imports are defined at the CRD level (spec.kinds[].imports),
 // not inside operatorBox. This allows modules to contribute to multiple
 // aspects of the CRD (resources, status, admission rules) without being
 // tied to the operatorbox configuration.
@@ -101,7 +101,7 @@ func (c *Blueprint) expandModuleImports() error {
 //
 // Relative file paths (./foo, ../foo, foo.yaml) are resolved against k.blueprintDir
 // so the path is stable regardless of which directory inrun simulate / inrun is
-// invoked from. This mirrors how crdFile paths are resolved in crdfile.go.
+// invoked from. This mirrors how schema paths are resolved in crdfile.go.
 func (c *Blueprint) loadAndExpandImport(imp *types.ModuleImport) (*module.ExpandedModule, error) {
 	resolved := imp
 	if c.blueprintDir != "" && registry.IsFilePath(imp.Module) && !filepath.IsAbs(imp.Module) {

@@ -44,7 +44,7 @@ The Blueprint says which ConfigMaps count, what each one owns, and what a valid 
 
 ```yaml
 spec:
-  crds:
+  kinds:
     app:
       apiTypes:
         kind: ConfigMap

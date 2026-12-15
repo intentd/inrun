@@ -1,7 +1,7 @@
 # yaml-language-server: $schema=https://inrun.dev/schema/v1/include/e2e-expect.json
 checks:
   - name: bad health URL rejected by webhook at apply time
-    after: cr-applied
+    after: object-applied
     timeout: 30s
     commands:
       - run: kubectl apply -f ../cr-bad-health.yaml
@@ -10,7 +10,7 @@ checks:
           contains: "denied the request"
 
   - name: denial message names the health check failure
-    after: cr-applied
+    after: object-applied
     timeout: 30s
     commands:
       - run: kubectl apply -f ../cr-bad-health.yaml
@@ -19,7 +19,7 @@ checks:
           contains: "health check failed at admission"
 
   - name: no WebApp persisted for denied CR
-    after: cr-applied
+    after: object-applied
     timeout: 30s
     resources:
       - kind: WebApp

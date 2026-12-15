@@ -20,20 +20,20 @@ gateway:
           token: "${DEV_TOKEN}"
 
 spec:
-  crds:
+  kinds:
     appconfig:
-      crdFile: ./manifests/crd-final.yaml
+      schema: ./manifests/crd-final.yaml
       # The schema and CRs before the migration, the transitional schema the
-      # CRs move under (applied in crdFile's place in dev mode and e2e), and
+      # CRs move under (applied in schema's place in dev mode and e2e), and
       # CRs already written in the new shape.
       migrate:
         from:
-          crdFile: ./manifests/old-crd.yaml
-          crFiles: [./manifests/old-crs.yaml]
+          schema: ./manifests/old-crd.yaml
+          objects: [./manifests/old-crs.yaml]
         transitional:
-          crdFile: ./manifests/crd-transitional.yaml
+          schema: ./manifests/crd-transitional.yaml
         to:
-          crFiles: [./manifests/new-crs.yaml]
+          objects: [./manifests/new-crs.yaml]
       serve:
         enabled: true
         target: my-api-server

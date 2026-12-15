@@ -6,9 +6,9 @@ metadata:
   version: 1.0.0
   description: Valid serve.clusters and target.clusters templates using only Go builtins.
 spec:
-  crds:
+  kinds:
     widget:
-      crdFile: ../crd.yaml
+      schema: ../crd.yaml
       serve:
         enabled: true
         namespace: default

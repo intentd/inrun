@@ -74,7 +74,7 @@ var SchemeAdderFns []func(*runtime.Scheme) error
 //
 // Override auto-detection by setting mode explicitly:
 //
-//	crd:
+//	kinds:
 //	 - name: websites
 //	   mode: dynamic   		# force dynamic even if location is set
 //	   mode: typed          # force typed even if location is empty

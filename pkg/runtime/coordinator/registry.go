@@ -82,7 +82,7 @@ func (r *ResourceBlueprint) Entries() map[string]contract.RegistryEntry {
 }
 
 // GetInformerByName returns the SharedIndexInformer for a CRD by its lowercase
-// name (the spec.crds map key: "pipeline", "database", "website").
+// name (the spec.kinds map key: "pipeline", "database", "website").
 //
 // The registry stores entries keyed by GVK string
 // (e.g. "demo.inrun.dev/v1alpha1, Kind=Pipeline"). This method searches

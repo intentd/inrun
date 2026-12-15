@@ -54,7 +54,7 @@ kubectl rollout status deployment payments -n team-a
 The same rules the gateway applies at admission, checked locally:
 
 ```bash
-inrun gate --cr manifests/no-image.yaml
+inrun gate --object manifests/no-image.yaml
 ```
 
 Refused: `an app needs data.image`. With Inrun installed from its chart, `kubectl apply -f manifests/no-image.yaml` is refused the same way. Without the label it is an ordinary ConfigMap, and nothing checks it.

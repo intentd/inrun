@@ -13,7 +13,7 @@ import (
 // PopulateAPITypesFromCRDFile reads the CRD YAML declared in entry.CRDFile and
 // overwrites entry.APITypes with the values parsed from the file.
 //
-// crdFile is the source of truth — any apiTypes already declared on the entry
+// schema is the source of truth — any apiTypes already declared on the entry
 // are replaced. This is called in the enrichment loop in BuildRuntimeBlueprint,
 // before EnrichCRDEntry, so the entry is fully specified by the time
 // isFullySpecified runs.
@@ -32,14 +32,14 @@ func PopulateAPITypesFromCRDFile(entry *types.CRDEntry, blueprintDir string) err
 
 	h, err := kube.ReadCRDFileHeader(path)
 	if err != nil {
-		return fmt.Errorf("reading crdFile %q: %w", entry.CRDFile, err)
+		return fmt.Errorf("reading schema %q: %w", entry.CRDFile, err)
 	}
 	apiTypes := types.APITypesFromCRDHeader(h)
 
 	// The file's scope wins; a declared namespaced: must agree with it.
 	namespaced, _ := h.Namespaced() // checked by ReadCRDFileHeader
 	if entry.Namespaced != nil && *entry.Namespaced != namespaced {
-		return fmt.Errorf("namespaced: %t does not match crdFile scope %q", *entry.Namespaced, h.Spec.Scope)
+		return fmt.Errorf("namespaced: %t does not match schema scope %q", *entry.Namespaced, h.Spec.Scope)
 	}
 	entry.Namespaced = &namespaced
 
@@ -59,7 +59,7 @@ func PopulateAPITypesFromCRDFile(entry *types.CRDEntry, blueprintDir string) err
 }
 
 // PopulateMigrateTargetFromCRDFile fills migrate.to's apiVersion, kind and
-// plural from migrate.to.crdFile, the same way crdFile fills apiTypes.
+// plural from migrate.to.schema, the same way schema fills apiTypes.
 // Declared values must match the file. Remote URLs are left untouched.
 func PopulateMigrateTargetFromCRDFile(entry *types.CRDEntry, blueprintDir string) error {
 	if entry.Migrate == nil || entry.Migrate.To.CRDFile == "" {
@@ -76,7 +76,7 @@ func PopulateMigrateTargetFromCRDFile(entry *types.CRDEntry, blueprintDir string
 
 	file, err := readAPITypesFromCRDFile(path)
 	if err != nil {
-		return fmt.Errorf("reading migrate.to.crdFile %q: %w", to.CRDFile, err)
+		return fmt.Errorf("reading migrate.to.schema %q: %w", to.CRDFile, err)
 	}
 	apiVersion := file.Group + "/" + file.Version
 	for _, c := range []struct{ field, declared, file string }{
@@ -85,7 +85,7 @@ func PopulateMigrateTargetFromCRDFile(entry *types.CRDEntry, blueprintDir string
 		{"plural", to.Plural, file.Plural},
 	} {
 		if c.declared != "" && c.declared != c.file {
-			return fmt.Errorf("migrate.to.%s %q does not match migrate.to.crdFile (%q)", c.field, c.declared, c.file)
+			return fmt.Errorf("migrate.to.%s %q does not match migrate.to.schema (%q)", c.field, c.declared, c.file)
 		}
 	}
 	to.APIVersion, to.Kind, to.Plural = apiVersion, file.Kind, file.Plural
@@ -93,8 +93,8 @@ func PopulateMigrateTargetFromCRDFile(entry *types.CRDEntry, blueprintDir string
 	return nil
 }
 
-// ResolveMigrateFiles resolves migrate.from's crdFile and crFiles,
-// migrate.transitional's crdFile and migrate.to's crFiles against
+// ResolveMigrateFiles resolves migrate.from's schema and objects,
+// migrate.transitional's schema and migrate.to's objects against
 // blueprintDir. Remote URLs are kept as written.
 func ResolveMigrateFiles(entry *types.CRDEntry, blueprintDir string) {
 	if entry.Migrate == nil {
@@ -124,11 +124,11 @@ func ResolveMigrateFiles(entry *types.CRDEntry, blueprintDir string) {
 }
 
 // PopulateCustomResourcesFromCRDFiles fills apiVersion, kind and
-// metadata.namespaced of every custom: child that names a crdFile, in each
+// metadata.namespaced of every custom: child that names a schema, in each
 // of the entry's onCreate, onReconcile and onDelete blocks (ordered deletion
 // groups included) and those of its serve targets. Declared values must
 // match the file. The path is kept as ResolvedCRDFile for validation and
-// crdFile cleared: the runtime has no access to local files.
+// schema cleared: the runtime has no access to local files.
 func PopulateCustomResourcesFromCRDFiles(entry *types.CRDEntry, blueprintDir string) error {
 	boxes := []*types.OperatorBoxConfig{entry.OperatorBox}
 	if entry.Serve != nil {
@@ -181,7 +181,7 @@ func populateCustomResource(cr *types.CustomResourceTemplateSource, blueprintDir
 	}
 	h, err := kube.ReadCRDFileHeader(path)
 	if err != nil {
-		return fmt.Errorf("reading crdFile %q: %w", cr.CRDFile, err)
+		return fmt.Errorf("reading schema %q: %w", cr.CRDFile, err)
 	}
 	apiVersion := h.Spec.Group + "/" + h.Version()
 	for _, c := range []struct{ field, declared, file string }{
@@ -189,12 +189,12 @@ func populateCustomResource(cr *types.CustomResourceTemplateSource, blueprintDir
 		{"kind", cr.Kind, h.Spec.Names.Kind},
 	} {
 		if c.declared != "" && c.declared != c.file {
-			return fmt.Errorf("%s %q does not match crdFile (%q)", c.field, c.declared, c.file)
+			return fmt.Errorf("%s %q does not match schema (%q)", c.field, c.declared, c.file)
 		}
 	}
 	namespaced := h.Spec.Scope != "Cluster"
 	if n := cr.Metadata.Namespaced; n != nil && *n != namespaced {
-		return fmt.Errorf("metadata.namespaced is %t but crdFile's scope is %s", *n, h.Spec.Scope)
+		return fmt.Errorf("metadata.namespaced is %t but schema's scope is %s", *n, h.Spec.Scope)
 	}
 	cr.APIVersion, cr.Kind = apiVersion, h.Spec.Names.Kind
 	cr.Metadata.Namespaced = &namespaced
@@ -219,8 +219,8 @@ func readAPITypesFromCRDFile(path string) (*types.APITypes, error) {
 	return &a, nil
 }
 
-// ResolveCRDFiles reads the blueprint YAML at path, resolves every crdFile
-// reference to inline apiTypes, removes the crdFile key, and returns the
+// ResolveCRDFiles reads the blueprint YAML at path, resolves every schema
+// reference to inline apiTypes, removes the schema key, and returns the
 // rewritten YAML. The result is safe to embed in a bundle ConfigMap — the
 // Inrun runtime receives concrete apiTypes and never needs to read the file.
 func ResolveCRDFiles(path string) ([]byte, error) {
@@ -238,7 +238,7 @@ func ResolveCRDFiles(path string) ([]byte, error) {
 	if spec == nil {
 		return data, nil
 	}
-	crds, _ := spec["crds"].(map[string]interface{})
+	crds, _ := spec["kinds"].(map[string]interface{})
 	if crds == nil {
 		return data, nil
 	}
@@ -254,7 +254,7 @@ func ResolveCRDFiles(path string) ([]byte, error) {
 		}
 		crds[name] = entry
 
-		crdFile, _ := entry["crdFile"].(string)
+		crdFile, _ := entry["schema"].(string)
 		if crdFile == "" {
 			continue
 		}
@@ -274,7 +274,7 @@ func ResolveCRDFiles(path string) ([]byte, error) {
 
 		// Merge: start from whatever apiTypes the user already declared so that
 		// typed-mode fields (location, object, objectList, alias, apiPath) are
-		// preserved. Overwrite only the structural fields that crdFile is
+		// preserved. Overwrite only the structural fields that schema is
 		// authoritative for (group, version, kind, plural).
 		existing, _ := entry["apiTypes"].(map[string]interface{})
 		if existing == nil {
@@ -285,11 +285,11 @@ func ResolveCRDFiles(path string) ([]byte, error) {
 		existing["kind"] = apiTypes.Kind
 		existing["plural"] = apiTypes.Plural
 		entry["apiTypes"] = existing
-		delete(entry, "crdFile")
+		delete(entry, "schema")
 		crds[name] = entry
 	}
 
-	spec["crds"] = crds
+	spec["kinds"] = crds
 	raw["spec"] = spec
 
 	out, err := yaml.Marshal(raw)
@@ -299,12 +299,12 @@ func ResolveCRDFiles(path string) ([]byte, error) {
 	return out, nil
 }
 
-// resolveMigrateCRDFile inlines migrate.to.crdFile in a raw blueprint entry
-// as apiVersion, kind and plural, and removes the crdFile key.
+// resolveMigrateCRDFile inlines migrate.to.schema in a raw blueprint entry
+// as apiVersion, kind and plural, and removes the schema key.
 func resolveMigrateCRDFile(entry map[string]interface{}, dir string) error {
 	mig, _ := entry["migrate"].(map[string]interface{})
 	to, _ := mig["to"].(map[string]interface{})
-	crdFile, _ := to["crdFile"].(string)
+	crdFile, _ := to["schema"].(string)
 	if crdFile == "" || strings.HasPrefix(crdFile, "http") {
 		return nil
 	}
@@ -314,11 +314,11 @@ func resolveMigrateCRDFile(entry map[string]interface{}, dir string) error {
 	}
 	file, err := readAPITypesFromCRDFile(path)
 	if err != nil {
-		return fmt.Errorf("reading migrate.to.crdFile %q: %w", crdFile, err)
+		return fmt.Errorf("reading migrate.to.schema %q: %w", crdFile, err)
 	}
 	to["apiVersion"] = file.Group + "/" + file.Version
 	to["kind"] = file.Kind
 	to["plural"] = file.Plural
-	delete(to, "crdFile")
+	delete(to, "schema")
 	return nil
 }

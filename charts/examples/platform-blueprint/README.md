@@ -9,7 +9,7 @@ operator. A Stack pulls it in through `sources.helm`.
 | --- | --- | --- |
 | `apiGroup` | `demo.inrun.dev` | API group for every CRD |
 | `apiVersion` | `v1alpha1` | API version for every CRD |
-| `crds` | `database`, `cache` | Map of CRD name to `kind`, `plural`, `namespaced`, `enabled`, `reconcile.workers`, `reconcile.resync`, `description` |
+| `kinds` | `database`, `cache` | Map of entry name to `kind`, `plural`, `namespaced`, `enabled`, `reconcile.workers`, `reconcile.resync`, `description` |
 
 ## Use it from a Stack
 

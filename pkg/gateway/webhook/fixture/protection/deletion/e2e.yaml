@@ -8,8 +8,8 @@ metadata:
 
 spec:
   blueprint: ./blueprint.yaml
-  crd: ./crd-protected.yaml
-  cr: ./cr-app.yaml
+  schema: ./crd-protected.yaml
+  object: ./cr-app.yaml
 
   steps:
     - name: install
@@ -30,7 +30,7 @@ spec:
           name: inrun-deletion-protection
 
     - name: CR created
-      after: cr-applied
+      after: object-applied
       timeout: 60s
       resources:
         - kind: App
@@ -38,7 +38,7 @@ spec:
           namespace: default
 
     - name: App deployment created
-      after: cr-applied
+      after: object-applied
       timeout: 90s
       resources:
         - kind: Deployment
@@ -47,7 +47,7 @@ spec:
           ready: true
 
     - name: Protected CRD deletion blocked by webhook
-      after: cr-applied
+      after: object-applied
       timeout: 30s
       commands:
         - run: kubectl delete crd apps.security.inrun.dev
@@ -56,7 +56,7 @@ spec:
             contains: "denied the request"
 
     - name: Unprotected CRD can be deleted freely
-      after: cr-applied
+      after: object-applied
       timeout: 30s
       commands:
         - run: kubectl delete crd logstreams.security.inrun.dev --ignore-not-found
@@ -68,7 +68,7 @@ spec:
     # restart the gateway. On startup the housekeeper reads enabled: false,
     # calls cleanupValidatingWebhook, and never recreates it.
     - name: Disable deletion protection and restart gateway to unblock cleanup
-      after: cr-applied
+      after: object-applied
       timeout: 120s
       kubectl:
         apply:
@@ -95,7 +95,7 @@ spec:
                       cleanupOnShutdown: true
                       failurePolicy: Fail
                   spec:
-                    crds:
+                    kinds:
                       app:
                         apiTypes:
                           group: security.inrun.dev
@@ -109,7 +109,7 @@ spec:
             namespace: inrun-system
 
     - name: Cleanup verified — CRs and CRDs deleted after webhook removal
-      after: cr-deleted
+      after: object-deleted
       timeout: 60s
       resources:
         - kind: App

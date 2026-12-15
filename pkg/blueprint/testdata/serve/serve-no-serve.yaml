@@ -12,7 +12,7 @@ gateway:
         - name: dev
           token: "${INRUN_DEV_TOKEN}"
 spec:
-  crds:
+  kinds:
     platform:
       apiTypes:
         group: platform.inrun.dev

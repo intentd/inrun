@@ -12,7 +12,7 @@ metadata:
 
 spec:
   blueprint: ../blueprint.yaml
-  crd: ../manifests/crd-appconfig.yaml
+  schema: ../manifests/crd-appconfig.yaml
   steps:
     - name: install
       apply:

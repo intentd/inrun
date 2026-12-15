@@ -1,7 +1,7 @@
 # yaml-language-server: $schema=https://inrun.dev/schema/v1/include/e2e-expect.json
 checks:
   - name: Admission warns on direct kubectl apply (isDirectApply)
-    after: cr-applied
+    after: object-applied
     timeout: 30s
     commands:
       - run: |
@@ -28,7 +28,7 @@ checks:
           contains: "direct apply detected"
 
   - name: isDirectApply warn skipped when serve-target annotation present
-    after: cr-applied
+    after: object-applied
     timeout: 30s
     kubectl:
       apply:

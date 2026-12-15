@@ -24,10 +24,10 @@ functions:
       expression: "2"
 
 spec:
-  crds:
+  kinds:
     deploymentrequest:
-      crdFile: ./crd.yaml
-      crFiles:
+      schema: ./crd.yaml
+      objects:
         - ./cr.yaml
       # ── Mutation ─────────────────────────────────────────────────────────
       # ── Admission ────────────────────────────────────────────────────────

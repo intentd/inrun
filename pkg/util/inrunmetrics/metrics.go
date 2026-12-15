@@ -9,7 +9,7 @@ import (
 // reconcileTotal
 // Counts every reconcile attempt for every CRD.
 // Labeled by:
-//   - crd: CRD name
+//   - kind: CRD name
 //   - result: "success" or "failure"
 //
 // This is the primary volume metric for operator activity.

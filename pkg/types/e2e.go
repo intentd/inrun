@@ -112,15 +112,15 @@ type E2ESpec struct {
 	Blueprint string `yaml:"blueprint,omitempty"`
 	// CRD is the path to the CRD YAML file for this operator.
 	// Applied before the bundle and before Inrun starts.
-	CRD string `yaml:"crd,omitempty"`
+	CRD string `yaml:"schema,omitempty"`
 	// CRDFiles is a list of additional CRD YAML files. Applied in declaration order
 	// after CRD. Use when the operator manages multiple custom resource
-	CRDFiles []string `yaml:"crdFiles,omitempty"`
+	CRDFiles []string `yaml:"schemas,omitempty"`
 	// CR is the path to the CR YAML file to apply during the test.
-	CR string `yaml:"cr,omitempty"`
+	CR string `yaml:"object,omitempty"`
 	// CRFiles is a list of additional CR YAML files. Applied in declaration order
 	// after CR. Use when the test needs multiple CR instances or kinds.
-	CRFiles []string `yaml:"crFiles,omitempty"`
+	CRFiles []string `yaml:"objects,omitempty"`
 
 	// Init uses an example pack — for Inrun's own CI.
 	Init *E2EInit `yaml:"init,omitempty"`
@@ -161,7 +161,7 @@ type E2ESpec struct {
 	Functions KELFunctionRegistry `yaml:"functions,omitempty"`
 
 	// Checks are what proves the test, each after a lifecycle event
-	// (after: cr-applied, cr-deleted, or a step's name).
+	// (after: object-applied, object-deleted, or a step's name).
 	Checks E2EExpectations `yaml:"checks"`
 
 	// OnFailure declares operations to run once for the suite when any
@@ -232,7 +232,7 @@ func (s E2ESpec) RuntimeEnabled() bool {
 	return *s.Runtime.Enabled
 }
 
-// AllCRPaths returns all CR file paths in declaration order (cr then crFiles).
+// AllCRPaths returns all CR file paths in declaration order (cr then objects).
 func (s *E2ESpec) AllCRPaths() []string {
 	var paths []string
 	if s.CR != "" {
@@ -242,7 +242,7 @@ func (s *E2ESpec) AllCRPaths() []string {
 	return paths
 }
 
-// AllCRDPaths returns all CRD file paths in declaration order (crd then crdFiles).
+// AllCRDPaths returns all CRD file paths in declaration order (crd then schemas).
 func (s *E2ESpec) AllCRDPaths() []string {
 	var paths []string
 	if s.CRD != "" {
@@ -293,10 +293,10 @@ const (
 	AfterSetupComplete E2EAfter = "setup-complete"
 
 	// AfterCRApplied runs the expectation after the CR is applied to the cluster.
-	AfterCRApplied E2EAfter = "cr-applied"
+	AfterCRApplied E2EAfter = "object-applied"
 
 	// AfterCRDeleted runs the expectation after the CR is deleted from the cluster.
-	AfterCRDeleted E2EAfter = "cr-deleted"
+	AfterCRDeleted E2EAfter = "object-deleted"
 )
 
 // ValidAfterValues is the set of valid values for E2EExpectation.After.

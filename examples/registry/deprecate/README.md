@@ -12,7 +12,7 @@ lifecycle:
   maturity: deprecated
   deprecation:
     message: "WebService adds nothing deployment-stack doesn't. Use deployment-stack directly."
-    migratedTo: ghcr.io/intentd/registry/patterns/blueprints/deployment-stack:v0.1.0
+    migratedTo: ghcr.io/intentd/registry/patterns/blueprints/deployment-stack:v0.2.0
     timeline:
       from: "2026-10-26"   # warn from this date
       to: "2027-01-31"     # end of life
@@ -24,7 +24,7 @@ lifecycle:
 ⚠  DEPRECATION WARNING
   End of life in 97 days (2027-01-31).
   WebService adds nothing deployment-stack doesn't. Use deployment-stack directly.
-  Migrate to:  ghcr.io/intentd/registry/patterns/blueprints/deployment-stack:v0.1.0
+  Migrate to:  ghcr.io/intentd/registry/patterns/blueprints/deployment-stack:v0.2.0
 ```
 
 ## 2. Publish the deprecation
@@ -49,7 +49,7 @@ inrun webservice:v0.1.0 --refresh   # --refresh to pull the one you just publish
 ✗ ⚠ This blueprint is deprecated and cannot start without explicit acknowledgement.
   End of life in 97 days (2027-01-31).
   WebService adds nothing deployment-stack doesn't. Use deployment-stack directly.
-  Migrate to: ghcr.io/intentd/registry/patterns/blueprints/deployment-stack:v0.1.0
+  Migrate to: ghcr.io/intentd/registry/patterns/blueprints/deployment-stack:v0.2.0
 
   To proceed — in your Stack:
 

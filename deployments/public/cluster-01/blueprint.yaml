@@ -12,7 +12,7 @@ metadata:
     - web
 
 spec:
-  crds:
+  kinds:
     website:
       apiTypes:
         group: demo.inrun.dev

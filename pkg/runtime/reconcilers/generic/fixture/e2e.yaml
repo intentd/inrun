@@ -12,8 +12,8 @@ metadata:
 
 spec:
   blueprint: ./blueprint.yaml
-  crd: ./crd.yaml
-  cr: ./cr-suite.yaml
+  schema: ./crd.yaml
+  object: ./cr-suite.yaml
 
   checks:
     - name: The dev server is running (run with --dev-server)
@@ -28,7 +28,7 @@ spec:
 
     - include: ./include/01-resources.yaml
     - name: CR with zero replicas rejected by admission
-      after: cr-applied
+      after: object-applied
       timeout: 30s
       commands:
         - run: kubectl apply -f cr-rejected.yaml

@@ -11,9 +11,9 @@ functions:
       description: Resolves cluster name from request context.
       expression: '{{ if eq .intent.env "prod" }}prod{{ else }}staging{{ end }}'
 spec:
-  crds:
+  kinds:
     widget:
-      crdFile: ../crd.yaml
+      schema: ../crd.yaml
       serve:
         enabled: true
         namespace: default

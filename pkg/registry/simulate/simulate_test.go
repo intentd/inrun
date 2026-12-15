@@ -71,14 +71,14 @@ metadata:
   description: "harness test for operator: unique via ExistingInstances"
 
 spec:
-  crds:
+  kinds:
     website:
       apiTypes:
         group: testground.inrun.dev
         version: v1alpha1
         kind: Website
         plural: websites
-      crdFile: ./crd.yaml
+      schema: ./crd.yaml
 
       admission:
         validation:

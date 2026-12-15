@@ -21,7 +21,7 @@ Public patterns need no login. If this fails with `denied` or `unauthorized`, an
 ## 2. Look before you pull
 
 ```bash
-inrun inspect deployment-stack:v0.1.0
+inrun inspect deployment-stack:v0.2.0
 ```
 
 ```text
@@ -38,7 +38,7 @@ inrun inspect deployment-stack:v0.1.0
 Read any file without pulling, for example the sample CR:
 
 ```bash
-inrun inspect deployment-stack:v0.1.0 --view cr.yaml
+inrun inspect deployment-stack:v0.2.0 --view cr.yaml
 ```
 
 ```yaml
@@ -58,7 +58,7 @@ spec:
 ## 3. Run it
 
 ```bash
-inrun deployment-stack:v0.1.0 --apply-cr
+inrun deployment-stack:v0.2.0 --apply-object
 ```
 
 This pulls the pattern, applies its CRD and that sample CR, and starts the runtime. 
@@ -94,10 +94,10 @@ To change how the pattern runs here without touching it, import it in a [Stack](
 ```yaml
 imports:
   registry:
-    - url: oci://ghcr.io/intentd/registry/patterns/blueprints/deployment-stack:v0.1.0
+    - url: oci://ghcr.io/intentd/registry/patterns/blueprints/deployment-stack:v0.2.0
 
 spec:
-  crds:
+  kinds:
     application:
       operatorBox:
         reconcile:

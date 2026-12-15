@@ -23,7 +23,7 @@ security:
     failurePolicy: Fail
 
 spec:
-  crds:
+  kinds:
     app:
       apiTypes:
         group: security.inrun.dev

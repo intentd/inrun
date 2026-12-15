@@ -8,6 +8,6 @@ metadata:
 lifecycle:
   maturity: experimental
 spec:
-  crds:
+  kinds:
     widget:
-      crdFile: ../crd.yaml
+      schema: ../crd.yaml

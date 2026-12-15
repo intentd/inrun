@@ -44,8 +44,8 @@ func isE2EPureAggregatorFile(path string) bool {
 		Imports []interface{} `yaml:"imports"`
 		Spec    struct {
 			Blueprint string   `yaml:"blueprint"`
-			CR        string   `yaml:"cr"`
-			CRFiles   []string `yaml:"crFiles"`
+			CR        string   `yaml:"object"`
+			CRFiles   []string `yaml:"objects"`
 		} `yaml:"spec"`
 	}
 	if err := yaml.Unmarshal(data, &doc); err != nil {

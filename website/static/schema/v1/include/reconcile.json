@@ -1239,15 +1239,6 @@
             "null"
           ]
         },
-        "crdFile": {
-          "description": "CRDFile — the child kind's CRD manifest, relative to the Blueprint. At\nload it fills apiVersion, kind and metadata.namespaced (declared values\nmust match), and inrun validate checks spec against the CRD's schema.",
-          "type": [
-            "string",
-            "number",
-            "boolean",
-            "null"
-          ]
-        },
         "forEach": {
           "anyOf": [
             {
@@ -1307,6 +1298,15 @@
         "reconcile": {
           "description": "Reconcile: true — also apply this declaration as drift correction on every\nreconcile. Equivalent to declaring the same entry under both onCreate and\nonReconcile. When false (default), only runs on onCreate (idempotent create).",
           "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "schema": {
+          "description": "CRDFile — the child kind's CRD manifest, relative to the Blueprint. At\nload it fills apiVersion, kind and metadata.namespaced (declared values\nmust match), and inrun validate checks spec against the CRD's schema.",
+          "type": [
+            "string",
+            "number",
             "boolean",
             "null"
           ]

@@ -192,7 +192,7 @@ security:
 
 {{ end -}}
 spec:
-  crds:
+  kinds:
     my-resource:
       apiTypes:
         group: TODO

@@ -6,9 +6,9 @@ metadata:
   version: 1.0.0
   description: Valid gateway.clusters — bearer token with insecure:true, no caRef required.
 spec:
-  crds:
+  kinds:
     widget:
-      crdFile: ../crd.yaml
+      schema: ../crd.yaml
 gateway:
   enabled: true
   clusters:

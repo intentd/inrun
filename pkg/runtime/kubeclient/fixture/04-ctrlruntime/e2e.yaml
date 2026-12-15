@@ -12,12 +12,12 @@ metadata:
 
 spec:
   blueprint: ./blueprint.yaml
-  crd: ./crd-webapp.yaml
-  cr: ./cr-webapp.yaml
+  schema: ./crd-webapp.yaml
+  object: ./cr-webapp.yaml
 
   checks:
     - name: Deployment created and ready
-      after: cr-applied
+      after: object-applied
       timeout: 90s
       resources:
         - kind: Deployment
@@ -26,7 +26,7 @@ spec:
           ready: true
 
     - name: WebApp status phase Running
-      after: cr-applied
+      after: object-applied
       timeout: 30s
       kubectl:
         get:
@@ -38,7 +38,7 @@ spec:
               equals: Running
 
     - name: Deployment removed on delete
-      after: cr-deleted
+      after: object-deleted
       timeout: 30s
       resources:
         - kind: Deployment

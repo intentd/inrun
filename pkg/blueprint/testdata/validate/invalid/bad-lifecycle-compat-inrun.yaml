@@ -9,6 +9,6 @@ lifecycle:
   compatibility:
     inrun: "not-a-range"
 spec:
-  crds:
+  kinds:
     widget:
-      crdFile: ../crd.yaml
+      schema: ../crd.yaml

@@ -32,9 +32,9 @@ func (c *Blueprint) SetGroupVersionKind() error {
 
 		if crd.GroupVersionKind.Empty() {
 			if crd.CRDFile != "" {
-				return fmt.Errorf("CRD '%s': could not determine group/version/kind from crdFile %q", name, crd.CRDFile)
+				return fmt.Errorf("CRD '%s': could not determine group/version/kind from schema %q", name, crd.CRDFile)
 			}
-			return fmt.Errorf("CRD '%s': missing required fields: apiTypes.group, apiTypes.version, apiTypes.kind (or declare crdFile: to read these from the CRD YAML)", name)
+			return fmt.Errorf("CRD '%s': missing required fields: apiTypes.group, apiTypes.version, apiTypes.kind (or declare schema: to read these from the CRD YAML)", name)
 		}
 		if crd.GroupVersion.Empty() {
 			return fmt.Errorf("CRD '%s': missing required fields: apiTypes.group, apiTypes.version", name)

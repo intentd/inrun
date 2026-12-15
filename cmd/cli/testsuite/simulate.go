@@ -59,7 +59,7 @@ should produce so the run is repeatable and verifiable:
 
   inrun simulate                              # simulate.yaml auto-detected
   inrun simulate -f simulate.yaml             # explicit — assert mode when expect: is set
-  inrun simulate -f blueprint.yaml --cr cr.yaml # direct flags; op-print only
+  inrun simulate -f blueprint.yaml --object cr.yaml # direct flags; op-print only
   inrun simulate ./...                        # discovers all simulate.yaml files recursively`,
 	RunE: func(cmd *cobra.Command, args []string) error {
 		file, _ := cmd.Flags().GetString("file")
@@ -105,7 +105,7 @@ should produce so the run is repeatable and verifiable:
 		}
 
 		simOpts := CliSimulateOptions{}
-		simOpts.CRDName, _ = cmd.Flags().GetString("crd")
+		simOpts.CRDName, _ = cmd.Flags().GetString("kind")
 		simOpts.MaxCycles, _ = cmd.Flags().GetInt("cycles")
 		simOpts.Target, _ = cmd.Flags().GetString("target")
 		simOpts.SkipExternal, _ = cmd.Flags().GetBool("skip-external")
@@ -151,7 +151,7 @@ should produce so the run is repeatable and verifiable:
 		}
 
 		// Only a Simulate file is validated as one: a Blueprint (the -f
-		// blueprint.yaml --cr form) would fail for lacking spec.blueprint.
+		// blueprint.yaml --object form) would fail for lacking spec.blueprint.
 		if simulate.IsSimulateDoc(file) {
 			if err := validate.ValidateSimulateFileQuiet(file); err != nil {
 				return err
@@ -159,12 +159,12 @@ should produce so the run is repeatable and verifiable:
 			return report(RunSimulateFromSpec(cmd.Context(), file, simOpts))
 		}
 
-		crFile, _ := cmd.Flags().GetString("cr")
+		crFile, _ := cmd.Flags().GetString("object")
 		if crFile == "" {
 			crFile = cmdutil.FindFile(cmdutil.FileCr)
 		}
 		if crFile == "" {
-			return fmt.Errorf("--cr is required")
+			return fmt.Errorf("--object is required")
 		}
 
 		return report(RunSimulate(cmd.Context(), file, crFile, simOpts))
@@ -210,7 +210,7 @@ func RunSimulate(ctx context.Context, blueprintFile, crFile string, simOpts CliS
 		return nil, fmt.Errorf("reading CR: no valid documents found in %s", crFile)
 	}
 
-	// If --crd is given, simulate that CRD only. Otherwise simulate all.
+	// If --kind is given, simulate that CRD only. Otherwise simulate all.
 	var targets []string
 	if simOpts.CRDName != "" {
 		targets = []string{simOpts.CRDName}
@@ -500,15 +500,15 @@ func init() {
 	simulateCmd.AddCommand(simulateInitCmd)
 
 	simulateInitCmd.Flags().StringP("file", "f", "", "Path to blueprint.yaml or stack.yaml")
-	simulateInitCmd.Flags().String("cr", "", "Path to the CR YAML file")
+	simulateInitCmd.Flags().String("object", "", "Path to the object YAML file")
 	simulateInitCmd.Flags().Bool("force", false, "Overwrite existing simulate.yaml")
 	simulateInitCmd.Flags().Bool("dry-run", false, "Print the generated simulate.yaml to stdout instead of writing the file")
 	simulateInitCmd.Flags().Bool("suite", false, "Aggregate all simulate.yaml leaf files found under the given dir (default: .)")
 	simulateInitCmd.Flags().StringSlice("skip", []string{}, "Comma-separated path patterns to exclude from suite discovery")
 
 	simulateCmd.Flags().StringP("file", "f", "", "Path to blueprint.yaml")
-	simulateCmd.Flags().String("cr", "", "Path to the CR YAML file to simulate")
-	simulateCmd.Flags().String("crd", "", "CRD name to simulate (default: all CRDs in Blueprint)")
+	simulateCmd.Flags().String("object", "", "Path to the object YAML file to simulate")
+	simulateCmd.Flags().String("kind", "", "Entry of spec.kinds to simulate (default: all)")
 	simulateCmd.Flags().Int("cycles", 10, "Maximum number of reconcile cycles")
 	simulateCmd.Flags().StringP("target", "t", "", "Target that provides the operatorbox for simulate")
 	simulateCmd.Flags().StringSlice("skip", []string{}, "Comma-separated path patterns to skip during ./... discovery (e.g. vendor,testdata)")

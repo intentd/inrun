@@ -78,7 +78,7 @@ func readCRDs(paths []string) crdFacts {
 // structural schema for gvk's version.
 func (c crdFacts) missing(gvk schema.GroupVersionKind) string {
 	if _, ok := c.Scopes[gvk.GroupKind()]; !ok {
-		return fmt.Sprintf("no CRD file for %s — schema defaults and scope not applied; set crdFile in the Blueprint or spec.crd", gvk.Kind)
+		return fmt.Sprintf("no CRD file for %s — schema defaults and scope not applied; set schema in the Blueprint or spec.schema", gvk.Kind)
 	}
 	if _, ok := c.Defaults[gvk]; !ok {
 		return fmt.Sprintf("the CRD file for %s has no structural schema for %s — schema defaults not applied", gvk.Kind, gvk.Version)

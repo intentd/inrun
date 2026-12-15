@@ -6,9 +6,9 @@ metadata:
   version: 0.1.0
   description: Valid retryBackoff full form on queue and external.
 spec:
-  crds:
+  kinds:
     widget:
-      crdFile: ../crd.yaml
+      schema: ../crd.yaml
       operatorBox:
         reconcile:
           resync: 10m

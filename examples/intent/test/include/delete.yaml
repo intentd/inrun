@@ -5,7 +5,7 @@ checks:
   # while the runtime is still running to clear its finalizer. The DELETE is
   # its own step: a retry would find the CR already going and get 404.
   - name: Deleted through the gateway
-    after: cr-deleted
+    after: object-deleted
     timeout: 60s
     kubectl:
       port-forward:
@@ -20,7 +20,7 @@ checks:
 
   # The Website goes once its finalizing reconcile is done.
   - name: Website and its Deployment are gone
-    after: cr-deleted
+    after: object-deleted
     timeout: 60s
     resources:
       - kind: Website

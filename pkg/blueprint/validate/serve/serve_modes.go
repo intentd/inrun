@@ -48,7 +48,7 @@ Enable at least one mode:
     modes:
       target: true   # callers submit fields with a target
       # or
-      cr: true       # callers submit full Kubernetes CRs
+      object: true       # callers submit full Kubernetes CRs
 ──────────────────────────────────────────────`, failureMark(), crd)
 }
 

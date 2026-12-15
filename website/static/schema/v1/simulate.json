@@ -547,7 +547,7 @@
           ],
           "description": "ops that must NOT appear"
         },
-        "crds": {
+        "kinds": {
           "additionalProperties": {
             "$ref": "#/$defs/SimulateExpect"
           },
@@ -923,52 +923,6 @@
             "null"
           ]
         },
-        "cr": {
-          "description": "CR — the CR to reconcile, a file relative to this one.",
-          "type": [
-            "string",
-            "number",
-            "boolean",
-            "null"
-          ]
-        },
-        "crFiles": {
-          "description": "CRFiles — several CR files, reconciled together.",
-          "items": {
-            "type": [
-              "string",
-              "number",
-              "boolean"
-            ]
-          },
-          "type": [
-            "array",
-            "null"
-          ]
-        },
-        "crd": {
-          "description": "CRD — a CRD manifest for --envtest to install. Default: the Blueprint's\ncrdFile entries.",
-          "type": [
-            "string",
-            "number",
-            "boolean",
-            "null"
-          ]
-        },
-        "crdFiles": {
-          "description": "CRDFiles — several CRD manifests for --envtest.",
-          "items": {
-            "type": [
-              "string",
-              "number",
-              "boolean"
-            ]
-          },
-          "type": [
-            "array",
-            "null"
-          ]
-        },
         "cycles": {
           "description": "default 10 when unset",
           "type": [
@@ -999,11 +953,34 @@
           "description": "Functions declares user-defined functions available in when:/or: expressions.\nSame syntax as a Blueprint functions block — same FuncMap registration, same functions."
         },
         "intent": {
-          "description": "Intent is a serve intent file (JSON or YAML) to build the CR from, the\nway the gateway and inrun serve play do. Used instead of cr/crFiles.",
+          "description": "Intent is a serve intent file (JSON or YAML) to build the CR from, the\nway the gateway and inrun serve play do. Used instead of cr/objects.",
           "type": [
             "string",
             "number",
             "boolean",
+            "null"
+          ]
+        },
+        "object": {
+          "description": "CR — the CR to reconcile, a file relative to this one.",
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "null"
+          ]
+        },
+        "objects": {
+          "description": "CRFiles — several CR files, reconciled together.",
+          "items": {
+            "type": [
+              "string",
+              "number",
+              "boolean"
+            ]
+          },
+          "type": [
+            "array",
             "null"
           ]
         },
@@ -1017,6 +994,29 @@
             }
           ],
           "description": "Prepare — manifests applied before the CR, after the Blueprint's own\nprepare: what the test needs in the cluster, such as the CR's\nNamespace. Paths relative to this file, as a list or prepare.apply;\nsimulate applies them only, so helm and wait are rejected."
+        },
+        "schema": {
+          "description": "CRD — a CRD manifest for --envtest to install. Default: the Blueprint's\nschema entries.",
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "null"
+          ]
+        },
+        "schemas": {
+          "description": "CRDFiles — several CRD manifests for --envtest.",
+          "items": {
+            "type": [
+              "string",
+              "number",
+              "boolean"
+            ]
+          },
+          "type": [
+            "array",
+            "null"
+          ]
         },
         "skipExternal": {
           "description": "SkipExternal — answer external calls with an empty 200 instead of\nmaking them.",

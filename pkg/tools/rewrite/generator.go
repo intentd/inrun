@@ -104,7 +104,7 @@ metadata:
     - typed
 
 spec:
-  crds:
+  kinds:
     %s:
       apiTypes:
         group: TODO  # TODO(inrun rewrite): set your CRD group (e.g. apps.myorg.io)
@@ -196,7 +196,7 @@ metadata:
 
 spec:
   blueprint: ../blueprint.yaml
-  cr: ../manifests/cr.yaml
+  object: ../manifests/cr.yaml
   cycles: 3
 
   expect:
@@ -223,8 +223,8 @@ metadata:
 
 spec:
   blueprint: ../blueprint.yaml
-  crd: ../manifests/crd.yaml
-  cr: ../manifests/cr.yaml
+  schema: ../manifests/crd.yaml
+  object: ../manifests/cr.yaml
 
   cluster:
     provider: kind
@@ -233,7 +233,7 @@ spec:
 
   checks:
     - name: CR created
-      after: cr-applied
+      after: object-applied
       timeout: 30s
       resources:
         - kind: TODO  # TODO(inrun rewrite): set your CRD kind
@@ -241,14 +241,14 @@ spec:
           namespace: default
 
     - name: Status written
-      after: cr-applied
+      after: object-applied
       timeout: 60s
       commands:
         - run: kubectl get TODO my-cr -o jsonpath='{.status.phase}'  # TODO(inrun rewrite): adjust
           contains: Running
 
     - name: Resources created
-      after: cr-applied
+      after: object-applied
       timeout: 90s
       resources:
         - kind: TODO  # TODO(inrun rewrite): e.g. Deployment
@@ -257,7 +257,7 @@ spec:
           ready: true
 
     - name: Cleanup verified
-      after: cr-deleted
+      after: object-deleted
       timeout: 30s
       resources:
         - kind: TODO  # TODO(inrun rewrite): your managed resource

@@ -40,8 +40,8 @@ func TestDeclarationFor_Field(t *testing.T) {
 	assert.Equal(t, declaration.LevelField, d.Level())
 	assert.Equal(t, "/bp/website-old.yaml", d.From.Schema)
 	assert.Equal(t, []string{"/bp/old.yaml"}, d.From.Objects)
-	assert.Equal(t, "/bp/website-crd.yaml", d.To.Schema, "the CRD's crdFile is the new schema")
-	assert.Equal(t, []string{"/bp/new.yaml"}, d.To.Objects, "to.crFiles do not make it kind level")
+	assert.Equal(t, "/bp/website-crd.yaml", d.To.Schema, "the CRD's schema is the new schema")
+	assert.Equal(t, []string{"/bp/new.yaml"}, d.To.Objects, "to.objects do not make it kind level")
 	assert.Equal(t, "/bp/website-transitional.yaml", d.Transitional.Schema)
 	assert.Equal(t, declaration.Field{From: "replicas", To: "scaling.min"}, d.Spec["replicas"])
 	assert.Equal(t, []string{"schedule.minute"}, d.Spec["schedule"].Destinations("schedule"))
@@ -62,7 +62,7 @@ func TestDeclarationFor_Kind(t *testing.T) {
 	}
 	d := declarationFor(crd)
 	assert.Equal(t, declaration.LevelKind, d.Level())
-	assert.Equal(t, "/bp/app-crd.yaml", d.From.Schema, "the CRD's crdFile is the source")
+	assert.Equal(t, "/bp/app-crd.yaml", d.From.Schema, "the CRD's schema is the source")
 	assert.Equal(t, []string{"/bp/apps.yaml"}, d.From.Objects)
 	assert.Equal(t, "/bp/new-crd.yaml", d.To.Schema)
 	assert.Equal(t, []string{"/bp/existing.yaml"}, d.To.Objects)
@@ -75,7 +75,7 @@ func TestAppliedCRDFile(t *testing.T) {
 	crd := &types.CRDEntry{CRDFile: "crd.yaml"}
 	assert.Equal(t, "crd.yaml", crd.AppliedCRDFile())
 	crd.Migrate = &types.CRMigrate{Transitional: &types.CRMigrateTransitional{CRDFile: "transitional.yaml"}}
-	assert.Equal(t, "transitional.yaml", crd.AppliedCRDFile(), "a declared transitional CRD is applied in crdFile's place")
+	assert.Equal(t, "transitional.yaml", crd.AppliedCRDFile(), "a declared transitional CRD is applied in schema's place")
 }
 
 const relocation = "../../examples/migration/field/relocation"
@@ -103,7 +103,7 @@ func relocationWithout(t *testing.T) string {
 	}
 	data, err := fileio.ReadLocal(filepath.Join(relocation, "blueprint.yaml"))
 	require.NoError(t, err)
-	declared := "        transitional:\n          crdFile: ./manifests/crd-transitional.yaml\n"
+	declared := "        transitional:\n          schema: ./manifests/crd-transitional.yaml\n"
 	require.Contains(t, string(data), declared)
 	path := filepath.Join(dir, "blueprint.yaml")
 	require.NoError(t, os.WriteFile(path, []byte(strings.Replace(string(data), declared, "", 1)), 0o600))

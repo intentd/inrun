@@ -7,16 +7,16 @@ metadata:
 
 spec:
   blueprint: ../../blueprint.yaml
-  crd: ../../crd.yaml
+  schema: ../../crd.yaml
   prepare:
     - ../../setup.yaml
-  cr: ../../crs/clusterpolicy-basic.yaml
+  object: ../../crs/clusterpolicy-basic.yaml
   cycles: 3
 
   expect:
     steady: true
     noErrors: true
-    crds:
+    kinds:
       clusterPolicy:
         ops:
           - cycle: 1

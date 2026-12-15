@@ -8,6 +8,6 @@ metadata:
 lifecycle:
   maturity: deprecated
 spec:
-  crds:
+  kinds:
     widget:
-      crdFile: ../crd.yaml
+      schema: ../crd.yaml

@@ -14,13 +14,13 @@ import (
 // ── Merge rules ───────────────────────────────────────────────────────────────
 //
 // Blueprint  (kind: Blueprint)
-//   Declares CRDs directly in spec.crds.
+//   Declares CRDs directly in spec.kinds.
 //   Must NOT declare imports — imports are a Stack concern.
 //   Error if imports block is present.
 //
 // Stack (kind: Stack)
 //   Composes Blueprints from multiple imports (files, registry, helm).
-//   May declare inline spec.crds as overrides — merged last, win on conflict.
+//   May declare inline spec.kinds as overrides — merged last, win on conflict.
 //   Imports are resolved recursively. Each import must be a Blueprint.
 //   A Stack cannot import another Stack.
 //
@@ -90,7 +90,7 @@ func (m *Merger) loadBlueprint(path string, doc *types.BlueprintFile) (map[strin
 		blueprintNamespace = "default"
 	}
 
-	// blueprintDir is used to resolve relative crdFile and crFiles paths.
+	// blueprintDir is used to resolve relative schema and objects paths.
 	// We resolve them here — while we still have the blueprint file's path —
 	// so they become absolute before being merged into the top-level map.
 	// This allows inrun/validate -f /any/path/blueprint.yaml to work from
@@ -111,12 +111,12 @@ func (m *Merger) loadBlueprint(path string, doc *types.BlueprintFile) (map[strin
 
 	for name, crd := range doc.Spec.CRDs {
 		if name == "" {
-			return nil, fmt.Errorf("%q spec.crds: CRD with empty key", path)
+			return nil, fmt.Errorf("%q spec.kinds: CRD with empty key", path)
 		}
 		// Duplicate within the same file is impossible — map keys are unique.
 		crd.Name = name
 
-		// Resolve crdFile and crFiles to absolute paths relative to this blueprint.
+		// Resolve schema and objects to absolute paths relative to this blueprint.
 		if crd.CRDFile != "" && !filepath.IsAbs(crd.CRDFile) && !strings.HasPrefix(crd.CRDFile, "http") {
 			crd.CRDFile = filepath.Join(blueprintDir, crd.CRDFile)
 		}
@@ -382,18 +382,18 @@ func (m *Merger) loadStack(path string, doc *types.BlueprintFile) (map[string]ty
 		}
 	}
 
-	// ── Step 4: inline spec.crds — override any source CRD with same name ────
+	// ── Step 4: inline spec.kinds — override any source CRD with same name ────
 	inlineKey := "inline:" + path
 	for name, crd := range doc.Spec.CRDs {
 		if name == "" {
-			return nil, fmt.Errorf("%q spec.crds: CRD with empty key", path)
+			return nil, fmt.Errorf("%q spec.kinds: CRD with empty key", path)
 		}
 
 		// Duplicate within the same inline block is impossible (map keys).
 		// But if same inline key was already recorded, it's a bug.
 		if existing, ok := localSeen[name]; ok && existing == inlineKey {
 			return nil, fmt.Errorf(
-				"%q spec.crds: duplicate CRD %q — each CRD name must be unique",
+				"%q spec.kinds: duplicate CRD %q — each CRD name must be unique",
 				path, name,
 			)
 		}
@@ -412,7 +412,7 @@ func (m *Merger) loadStack(path string, doc *types.BlueprintFile) (map[string]ty
 			logger.Debug().
 				Str("crd", name).
 				Str("source", inlineKey).
-				Msg("merger: new CRD from inline spec.crds")
+				Msg("merger: new CRD from inline spec.kinds")
 		}
 
 		localSeen[name] = inlineKey

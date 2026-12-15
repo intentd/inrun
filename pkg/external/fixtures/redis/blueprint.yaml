@@ -8,10 +8,10 @@ metadata:
     spec.redisURL. PING asserts connectivity; DBSIZE shows key count.
 
 spec:
-  crds:
+  kinds:
     webapp:
-      crdFile: ./crd.yaml
-      crFiles:
+      schema: ./crd.yaml
+      objects:
         - ./cr.yaml
       operatorBox:
         reconcile:

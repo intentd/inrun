@@ -10,6 +10,6 @@ lifecycle:
     patterns:
       - name: some-deprecated-import
 spec:
-  crds:
+  kinds:
     widget:
-      crdFile: ../crd.yaml
+      schema: ../crd.yaml

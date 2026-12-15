@@ -2,7 +2,7 @@
 # Children: what the reconciler returns is applied, and drift is corrected
 checks:
   - name: Deployment created and ready
-    after: cr-applied
+    after: object-applied
     timeout: 120s
     resources:
       - kind: Deployment
@@ -23,7 +23,7 @@ checks:
           equals: nginx:1.25
 
   - name: Service created
-    after: cr-applied
+    after: object-applied
     timeout: 60s
     resources:
       - kind: Service
@@ -38,7 +38,7 @@ checks:
           equals: "8080"
 
   - name: Drift correction — Deployment restored after manual edit
-    after: cr-applied
+    after: object-applied
     timeout: 60s
     kubectl:
       patch:

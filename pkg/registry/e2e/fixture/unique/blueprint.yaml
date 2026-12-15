@@ -21,9 +21,9 @@ security:
     failurePolicy: Ignore
 
 spec:
-  crds:
+  kinds:
     website:
-      crdFile: ./crd.yaml
+      schema: ./crd.yaml
       admission:
         validation:
           rules:

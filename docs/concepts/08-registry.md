@@ -62,13 +62,13 @@ inrun patterns --blueprints --tag database
 ```
 
 ```bash
-inrun inspect postgres:v0.1.0
+inrun inspect postgres:v0.2.0
 ```
 
 `inspect` reads the annotations without downloading the pattern: what it is, whether its gates passed, and whether it is deprecated. `--versions` lists recent versions with their simulate and e2e results, and `--view blueprint.yaml,simulate.yaml` prints files before you pull.
 
 ```bash
-inrun pull postgres:v0.1.0
+inrun pull postgres:v0.2.0
 ```
 
 Pulled patterns are cached in `~/.inrun/registry`; `-o` extracts one into a directory, `--refresh` bypasses the cache, and `inrun pull -f stack.yaml` pulls every registry import a file declares.
@@ -77,13 +77,15 @@ A Blueprint imports a Module into an entry's reconciler:
 
 ```yaml
 spec:
-  crds:
+  kinds:
     database:
       operatorBox:
         reconcile:
           imports:
-            - module: oci://ghcr.io/intentd/registry/patterns/modules/postgres:v0.1.0
+            - module: oci://ghcr.io/intentd/registry/patterns/modules/postgres:v0.2.0
               with:
+                name: "{{ .metadata.name }}"
+                namespace: "{{ .metadata.namespace }}"
                 image: "{{ .spec.postgresImage }}"
 ```
 

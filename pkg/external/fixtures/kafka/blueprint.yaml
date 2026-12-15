@@ -8,10 +8,10 @@ metadata:
     Reads topic metadata (@events) to assert connectivity and partition count.
 
 spec:
-  crds:
+  kinds:
     webapp:
-      crdFile: ./crd.yaml
-      crFiles:
+      schema: ./crd.yaml
+      objects:
         - ./cr.yaml
       operatorBox:
         reconcile:

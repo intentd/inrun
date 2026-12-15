@@ -7,10 +7,10 @@ metadata:
   description: Probe operator used in envtest simulate tests.
 
 spec:
-  crds:
+  kinds:
     probe:
-      crdFile: ./crd.yaml
-      crFiles:
+      schema: ./crd.yaml
+      objects:
         - ./cr.yaml
       operatorBox:
         runtime:

@@ -100,7 +100,7 @@ kind: Blueprint
 metadata:
   name: test
 spec:
-  crds:
+  kinds:
     old:
       apiTypes:
         group: old.io
@@ -109,7 +109,7 @@ spec:
         plural: oldconfigs
       migrate:
         to:
-          crdFile: new.yaml
+          schema: new.yaml
 `)
 
 	out, err := blueprint.ResolveCRDFiles(bp)
@@ -122,7 +122,7 @@ spec:
 				Migrate struct {
 					To map[string]interface{} `yaml:"to"`
 				} `yaml:"migrate"`
-			} `yaml:"crds"`
+			} `yaml:"kinds"`
 		} `yaml:"spec"`
 	}
 	if err := yaml.Unmarshal(out, &doc); err != nil {
@@ -132,7 +132,7 @@ spec:
 	if to["apiVersion"] != "next.io/v2" || to["kind"] != "NewConfig" || to["plural"] != "newconfigs" {
 		t.Errorf("migrate.to = %v", to)
 	}
-	if _, ok := to["crdFile"]; ok {
-		t.Error("crdFile must be removed")
+	if _, ok := to["schema"]; ok {
+		t.Error("schema must be removed")
 	}
 }

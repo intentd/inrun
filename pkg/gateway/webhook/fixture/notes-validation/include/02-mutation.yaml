@@ -1,7 +1,7 @@
 # yaml-language-server: $schema=https://inrun.dev/schema/v1/include/e2e-expect.json
 checks:
   - name: business-hours gate denies at webhook outside window
-    after: cr-applied
+    after: object-applied
     timeout: 30s
     when:
       - field: "{{ inBusinessHours }}"
@@ -13,7 +13,7 @@ checks:
           contains: "business hours"
 
   - name: mutation defaults spec.replicas via webhook before admission
-    after: cr-applied
+    after: object-applied
     timeout: 30s
     when:
       - field: "{{ inBusinessHours }}"
@@ -30,7 +30,7 @@ checks:
             equals: "2"
 
   - name: valid CR accepted during business hours
-    after: cr-applied
+    after: object-applied
     timeout: 60s
     when:
       - field: "{{ inBusinessHours }}"

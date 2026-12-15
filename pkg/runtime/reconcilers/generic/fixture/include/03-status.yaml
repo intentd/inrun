@@ -1,7 +1,7 @@
 # yaml-language-server: $schema=https://inrun.dev/schema/v1/include/e2e-expect.json
 checks:
   - name: Status fields populated
-    after: cr-applied
+    after: object-applied
     timeout: 60s
     kubectl:
       get:

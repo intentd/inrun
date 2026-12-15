@@ -48,7 +48,7 @@ func ResolveBlueprintPaths(cliPaths []string) ([]string, error) {
 	cfgPaths := Cfg.Blueprint().Paths()
 
 	// 1. CLI-provided paths — convert to absolute so all downstream relative
-	// path resolutions (crdFile, crFiles, setup, Stack imports) use the
+	// path resolutions (schema, objects, setup, Stack imports) use the
 	// file's directory as the base, not the current working directory.
 	if len(cliPaths) > 0 {
 		abs := make([]string, len(cliPaths))

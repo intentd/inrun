@@ -7,9 +7,9 @@ metadata:
   version: 0.1.0
   description: Tests that an unknown resources.preset name is rejected.
 spec:
-  crds:
+  kinds:
     widget:
-      crdFile: ../crd.yaml
+      schema: ../crd.yaml
       operatorBox:
         reconcile:
           onCreate:

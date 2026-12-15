@@ -15,10 +15,10 @@ metadata:
     from a source namespace into every target namespace declared in the CR.
 
 spec:
-  crds:
+  kinds:
     secret-distribution:
-      crdFile: ./manifests/crd.yaml
-      crFiles:
+      schema: ./manifests/crd.yaml
+      objects:
         - ./manifests/cr.yaml
       prepare:
         apply:

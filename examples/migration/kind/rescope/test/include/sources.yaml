@@ -30,7 +30,7 @@ checks:
     timeout: 30s
     commands:
       - run: inrun validate -f ../../blueprint.yaml
-        contains: "2 CRDs valid (0 built-in, 2 custom)"
+        contains: "2 kinds valid (0 built-in, 2 custom)"
 
   - name: Validation warns that namespaced sources can collide
     timeout: 30s

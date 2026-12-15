@@ -11,7 +11,7 @@ metadata:
     reconcile loop. See pkg/template/resources/fixture/README.md for the checklist.
 
 spec:
-  crds:
+  kinds:
     resource-probe:
       apiTypes:
         group: resources.inrun.dev

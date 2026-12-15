@@ -27,10 +27,10 @@ functions:
         {{ end }}
 
 spec:
-  crds:
+  kinds:
     bucket:
-      crdFile: ./manifests/crd.yaml
-      crFiles:
+      schema: ./manifests/crd.yaml
+      objects:
         - ./manifests/cr.yaml
       operatorBox:
         reconcile:

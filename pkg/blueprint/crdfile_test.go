@@ -40,9 +40,9 @@ kind: Blueprint
 metadata:
   name: test
 spec:
-  crds:
+  kinds:
     widget:
-      crdFile: ./crd.yaml
+      schema: ./crd.yaml
       apiTypes:
         group: example.io
         version: v1alpha1
@@ -72,16 +72,16 @@ spec:
 	}
 
 	spec := out["spec"].(map[string]interface{})
-	crds := spec["crds"].(map[string]interface{})
+	crds := spec["kinds"].(map[string]interface{})
 	widget := crds["widget"].(map[string]interface{})
 	apiTypes, ok := widget["apiTypes"].(map[string]interface{})
 	if !ok {
 		t.Fatal("apiTypes missing from resolved blueprint")
 	}
 
-	// crdFile should be removed
-	if _, has := widget["crdFile"]; has {
-		t.Error("crdFile was not removed after resolution")
+	// schema should be removed
+	if _, has := widget["schema"]; has {
+		t.Error("schema was not removed after resolution")
 	}
 
 	// Structural fields come from the CRD YAML
@@ -109,7 +109,7 @@ spec:
 	}
 }
 
-// TestResolveCRDFiles_NoCRDFile passes through a blueprint with no crdFile unchanged.
+// TestResolveCRDFiles_NoCRDFile passes through a blueprint with no schema unchanged.
 func TestResolveCRDFiles_NoCRDFile(t *testing.T) {
 	dir := t.TempDir()
 
@@ -118,7 +118,7 @@ kind: Blueprint
 metadata:
   name: test
 spec:
-  crds:
+  kinds:
     widget:
       apiTypes:
         group: example.io
@@ -146,7 +146,7 @@ spec:
 	}
 
 	spec := out["spec"].(map[string]interface{})
-	crds := spec["crds"].(map[string]interface{})
+	crds := spec["kinds"].(map[string]interface{})
 	widget := crds["widget"].(map[string]interface{})
 	apiTypes := widget["apiTypes"].(map[string]interface{})
 

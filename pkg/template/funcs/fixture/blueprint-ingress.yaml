@@ -12,10 +12,10 @@ metadata:
     Reuses the NoteProbe CRD.
 
 spec:
-  crds:
+  kinds:
     ingress-probe:
-      crdFile: ./crd.yaml
-      crFiles:
+      schema: ./crd.yaml
+      objects:
         - ./cr.yaml
       enrich:
         - ingress

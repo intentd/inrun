@@ -10,8 +10,8 @@ metadata:
 
 spec:
   blueprint: ./blueprint-staging-only.yaml
-  cr: ../cr.yaml
-  crd: ../crd.yaml
+  object: ../cr.yaml
+  schema: ../crd.yaml
   cycles: 3
 
   expect:

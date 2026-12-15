@@ -142,7 +142,7 @@ type StatusFieldSpecs []StatusFieldSpec
 //
 
 // StatusConfig declares the declarative status behavior for a CRD.
-// Declared under spec.crds[].reconciler.status in the Blueprint.
+// Declared under spec.kinds[].reconciler.status in the Blueprint.
 type StatusConfig struct {
 	// Include is a path (relative to the blueprint file) to a YAML file whose
 	// top-level value is a list of StatusFieldSpec entries under a "fields:" key.

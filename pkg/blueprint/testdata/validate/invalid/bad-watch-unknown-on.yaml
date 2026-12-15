@@ -8,9 +8,9 @@ metadata:
   description: >
     watch entry declares an unrecognised on: value.
 spec:
-  crds:
+  kinds:
     widget:
-      crdFile: ../crd.yaml
+      schema: ../crd.yaml
       operatorBox:
         observe:
           watch:

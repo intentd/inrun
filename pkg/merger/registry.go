@@ -118,7 +118,7 @@ func (m *Merger) loadRegistrySource(src types.RegistrySource) (map[string]types.
 				cleanURL, version, doc.Kind,
 			)
 		}
-		// The real path, not the display label: relative crdFile, crFiles and
+		// The real path, not the display label: relative schema, objects and
 		// module paths resolve against the pattern's directory.
 		entries, err := m.loadBlueprint(sourceFile, doc)
 		if err != nil {

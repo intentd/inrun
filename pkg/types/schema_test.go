@@ -119,10 +119,10 @@ func TestExamplesMatchSchemas(t *testing.T) {
 
 // shorthandDocs use the shorthand forms of the multi-shape types.
 var shorthandDocs = []struct{ kind, json string }{
-	{"Blueprint", `{"apiVersion": "inrun.dev/v1", "kind": "Blueprint", "spec": {"crds": {"app": {
+	{"Blueprint", `{"apiVersion": "inrun.dev/v1", "kind": "Blueprint", "spec": {"kinds": {"app": {
 		"enrich": ["pods", {"events": {"when": [{"field": "spec.debug", "equals": "true"}]}}],
 		"dependsOn": ["database"]}}}}`},
-	{"Blueprint", `{"apiVersion": "inrun.dev/v1", "kind": "Blueprint", "spec": {"crds": {"app": {
+	{"Blueprint", `{"apiVersion": "inrun.dev/v1", "kind": "Blueprint", "spec": {"kinds": {"app": {
 		"dependsOn": {"database": "healthy", "cache": {"condition": "started"}}}}}}`},
 }
 
@@ -134,7 +134,7 @@ func TestShorthandsLoad(t *testing.T) {
 		if err := json.Unmarshal([]byte(d.json), &doc); err != nil {
 			t.Fatal(err)
 		}
-		crds := doc["spec"].(map[string]any)["crds"].(map[string]any)
+		crds := doc["spec"].(map[string]any)["kinds"].(map[string]any)
 		raw, _ := yaml.Marshal(crds["app"])
 		var entry types.CRDEntry
 		if err := yaml.Unmarshal(raw, &entry); err != nil {

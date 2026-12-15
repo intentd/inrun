@@ -32,17 +32,17 @@ kind: E2E
 metadata:
   name: plain
 spec:
-  cr: cr.yaml
+  object: cr.yaml
   checks:
     - name: setup
       commands:
         - run: "true"
     - name: applied
-      after: cr-applied
+      after: object-applied
       commands:
         - run: "true"
     - name: deleted
-      after: cr-deleted
+      after: object-deleted
       commands:
         - run: "true"
 `)
@@ -59,10 +59,10 @@ spec:
 	for _, st := range s.Steps {
 		names = append(names, st.Name)
 	}
-	if len(names) != 2 || names[0] != "cr" || names[1] != "cr-deleted" {
-		t.Fatalf("steps = %v, want [cr cr-deleted]", names)
+	if len(names) != 2 || names[0] != "object" || names[1] != "object-deleted" {
+		t.Fatalf("steps = %v, want [cr object-deleted]", names)
 	}
-	want := map[string]jig.After{"setup": jig.AfterStart, "applied": "cr", "deleted": "cr-deleted"}
+	want := map[string]jig.After{"setup": jig.AfterStart, "applied": "object", "deleted": "object-deleted"}
 	for _, x := range s.Checks {
 		if x.After != want[x.Name] {
 			t.Errorf("%s: after = %q, want %q", x.Name, x.After, want[x.Name])
@@ -113,7 +113,7 @@ func TestMap_NoDevServerWithoutBlueprint(t *testing.T) {
 }
 
 // Expectations keep the file's order: one without after: written after a
-// cr-applied one runs with the CR applied, as http-auth's wrong-token checks
+// object-applied one runs with the CR applied, as http-auth's wrong-token checks
 // do, not back before it.
 func TestMap_AfterMovesForwardOnly(t *testing.T) {
 	dir := t.TempDir()
@@ -123,12 +123,12 @@ kind: E2E
 metadata:
   name: order
 spec:
-  cr: cr.yaml
+  object: cr.yaml
   checks:
     - name: before
       commands: [{run: "true"}]
     - name: applied
-      after: cr-applied
+      after: object-applied
       commands: [{run: "true"}]
     - name: still applied
       commands: [{run: "true"}]
@@ -136,7 +136,7 @@ spec:
       after: setup-complete
       commands: [{run: "true"}]
     - name: deleted
-      after: cr-deleted
+      after: object-deleted
       commands: [{run: "true"}]
     - name: after deleted
       commands: [{run: "true"}]
@@ -150,8 +150,8 @@ spec:
 		t.Fatal(err)
 	}
 	want := map[string]jig.After{
-		"before": jig.AfterStart, "applied": "cr", "still applied": "cr",
-		"setup again": "cr", "deleted": "cr-deleted", "after deleted": "cr-deleted",
+		"before": jig.AfterStart, "applied": "object", "still applied": "object",
+		"setup again": "object", "deleted": "object-deleted", "after deleted": "object-deleted",
 	}
 	for _, x := range s.Checks {
 		if x.After != want[x.Name] {

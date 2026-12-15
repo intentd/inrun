@@ -1,7 +1,7 @@
 # yaml-language-server: $schema=https://inrun.dev/schema/v1/include/e2e-expect.json
 checks:
   - name: bad image rejected by webhook at apply time
-    after: cr-applied
+    after: object-applied
     timeout: 30s
     commands:
       - run: kubectl apply -f ../cr-bad-image.yaml
@@ -10,7 +10,7 @@ checks:
           contains: "denied the request"
 
   - name: webhook denial message contains allowedRegistry note value
-    after: cr-applied
+    after: object-applied
     timeout: 30s
     commands:
       - run: kubectl apply -f ../cr-bad-image.yaml

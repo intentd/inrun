@@ -172,7 +172,7 @@ func playRunSimulate(ctx context.Context, blueprintFile string, obj *unstructure
 }
 
 // runSimulateWithCR runs simulate using the spec file for blueprint/cycles/expect
-// but substitutes crFile (the play-built CR) instead of spec.cr.
+// but substitutes crFile (the play-built CR) instead of spec.object.
 // The expect: block is fully evaluated — this is assert mode, not op-print mode.
 func runSimulateWithCR(ctx context.Context, specPath, crFile string, simOpts testsuite.CliSimulateOptions) error {
 	if abs, err := filepath.Abs(specPath); err == nil {

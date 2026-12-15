@@ -226,7 +226,7 @@ func Engine(kc client.Interface, funcs types.KELFunctionRegistry) (*kome.Engine,
 
 // migrationFor is the KOME migration a CRD declares, and its progress label.
 // Validation allows at most one level per CRD.
-// name is the CRD's name in the Blueprint (its spec.crds key).
+// name is the CRD's name in the Blueprint (its spec.kinds key).
 func migrationFor(name string, crd *types.CRDEntry) (kome.Migration, string) {
 	gvk := crd.GVK()
 	sel := engine.Selection{}

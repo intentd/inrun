@@ -17,7 +17,7 @@ functions:
     - name: img
       expression: "{{ .spec.image }}:latest"
 spec:
-  crds:
+  kinds:
     widget:
       apiTypes:
         kind: Widget
@@ -125,7 +125,7 @@ functions:
     - name: host
       expression: "{{ .metadata.name }}.src1.local"
 spec:
-  crds:
+  kinds:
     alpha:
       apiTypes:
         kind: Alpha
@@ -140,7 +140,7 @@ functions:
     - name: host
       expression: "{{ .metadata.name }}.src2.local"
 spec:
-  crds:
+  kinds:
     beta:
       apiTypes:
         kind: Beta
@@ -165,7 +165,7 @@ spec:
 func TestStack_SpecImports_Rejected(t *testing.T) {
 	dir := t.TempDir()
 
-	// Stack has both spec.crds (passes the empty-stack guard) and spec.imports.
+	// Stack has both spec.kinds (passes the empty-stack guard) and spec.imports.
 	stack := `apiVersion: inrun.dev/v1
 kind: Stack
 metadata:
@@ -173,7 +173,7 @@ metadata:
 spec:
   imports:
     - module: ./some-module.yaml
-  crds:
+  kinds:
     widget:
       apiTypes:
         kind: Widget
@@ -208,7 +208,7 @@ metadata:
 functions:
   include: functions.yaml
 spec:
-  crds:
+  kinds:
     ` + name + `:
       apiTypes:
         kind: ` + kind + `

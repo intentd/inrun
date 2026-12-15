@@ -77,7 +77,7 @@ type CRDEntry struct {
 	//
 	// During inrun validate, the file is read and its group/kind are checked
 	// against apiTypes to catch mismatches before deployment.
-	CRDFile string `yaml:"crdFile,omitempty" json:"crdFile,omitempty"`
+	CRDFile string `yaml:"schema,omitempty" json:"schema,omitempty"`
 
 	// Absolute path of the CRD file that was read, if any
 	ResolvedCRDFile string `yaml:"-" json:"-"`
@@ -85,7 +85,7 @@ type CRDEntry struct {
 	// CRFiles is an ordered list of CR YAML files to apply before the runtime
 	// starts. Applied in declaration order after the CRD is registered.
 	// Same path resolution as CRDFile. Dev mode only.
-	CRFiles []string `yaml:"crFiles,omitempty" json:"crFiles,omitempty"`
+	CRFiles []string `yaml:"objects,omitempty" json:"objects,omitempty"`
 
 	// Prepare declares prerequisite resources to apply before Inrun starts.
 	// Shorthand: a plain list of strings applies each file

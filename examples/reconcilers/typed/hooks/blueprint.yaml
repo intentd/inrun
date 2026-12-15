@@ -10,10 +10,10 @@ metadata:
     inrun generate registry, and the pkg/resources packages used from Go.
 
 spec:
-  crds:
+  kinds:
     database:
-      crdFile: ./manifests/crd.yaml
-      crFiles:
+      schema: ./manifests/crd.yaml
+      objects:
         - ./manifests/cr.yaml
       apiTypes:
         object: Database

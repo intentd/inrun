@@ -10,10 +10,10 @@ metadata:
     and promSeriesCount.
 
 spec:
-  crds:
+  kinds:
     webapp:
-      crdFile: ./crd.yaml
-      crFiles:
+      schema: ./crd.yaml
+      objects:
         - ./cr.yaml
       operatorBox:
         reconcile:

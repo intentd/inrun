@@ -9,7 +9,7 @@ package gate
 // process to start, but operators still need to validate admission rules before
 // deploying. This command fills that gap:
 //
-//	inrun gate -f blueprint.yaml --cr cr.yaml
+//	inrun gate -f blueprint.yaml --object cr.yaml
 //
 // It evaluates validation.rules and previews mutation.rules in-process, using
 // the same EvaluateConditions + EvaluateValidationRule logic as the webhook and
@@ -88,17 +88,17 @@ Limitations:
 Both are noted in the output.
 
 Example:
-  inrun gate -f blueprint.yaml --cr cr.yaml`
+  inrun gate -f blueprint.yaml --object cr.yaml`
 
 	gatewayCmd.AddCommand(gateRunCmd)
-	gatewayCmd.Flags().String("cr", "", "CR file to evaluate (default: cr.yaml)")
+	gatewayCmd.Flags().String("object", "", "Object file to evaluate (default: cr.yaml)")
 	gateRunCmd.Flags().StringSliceP("file", "f", nil, "Path(s) to blueprint.yaml (repeatable)")
 	gateRunCmd.Flags().Bool("migrate", false, "Run schema migration before starting the gateway")
 	cmdutil.ShadowGlobalCommandFlags(gateRunCmd)
 }
 
 func gateEvalRunE(cmd *cobra.Command, args []string) error {
-	crFile, _ := cmd.Flags().GetString("cr")
+	crFile, _ := cmd.Flags().GetString("object")
 	if crFile == "" {
 		crFile = cmdutil.FindFile(cmdutil.FileCr)
 	}
@@ -134,7 +134,7 @@ func gateEvalRunE(cmd *cobra.Command, args []string) error {
 
 	fmt.Println()
 	fmt.Printf("%s  inrun gate\n", cmdutil.Bold("▶"))
-	fmt.Printf("  %s %s\n", cmdutil.Gray("cr:     "), cmdutil.Cyan(crFile))
+	fmt.Printf("  %s %s\n", cmdutil.Gray("object:     "), cmdutil.Cyan(crFile))
 	fmt.Printf("  %s %s\n", cmdutil.Gray("blueprint:"), cmdutil.Cyan(strings.Join(paths, ", ")))
 	fmt.Println()
 

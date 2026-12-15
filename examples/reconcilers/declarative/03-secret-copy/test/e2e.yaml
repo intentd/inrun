@@ -12,8 +12,8 @@ metadata:
 
 spec:
   blueprint: ../blueprint.yaml
-  crd: ../manifests/crd.yaml
-  cr: ../manifests/cr.yaml
+  schema: ../manifests/crd.yaml
+  object: ../manifests/cr.yaml
 
   steps:
     - name: install
@@ -27,14 +27,14 @@ spec:
 
   checks:
     - name: CR created
-      after: cr-applied
+      after: object-applied
       timeout: 60s
       resources:
         - kind: SecretDistribution
           name: db-creds
 
     - name: Secret distributed to team-alpha
-      after: cr-applied
+      after: object-applied
       timeout: 60s
       resources:
         - kind: Secret
@@ -42,7 +42,7 @@ spec:
           namespace: team-alpha
 
     - name: Secret distributed to team-beta
-      after: cr-applied
+      after: object-applied
       timeout: 60s
       resources:
         - kind: Secret
@@ -50,7 +50,7 @@ spec:
           namespace: team-beta
 
     - name: Cleanup verified
-      after: cr-deleted
+      after: object-deleted
       timeout: 30s
       resources:
         - kind: SecretDistribution

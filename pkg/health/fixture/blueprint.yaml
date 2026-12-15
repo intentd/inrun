@@ -11,7 +11,7 @@ metadata:
     and /startup on the leader pod via port-forward.
 
 spec:
-  crds:
+  kinds:
     health-probe:
       apiTypes:
         group: health.inrun.dev

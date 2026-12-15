@@ -69,7 +69,7 @@ func TestOverride_RefusesWhatTheSchemaDoesNotKnow(t *testing.T) {
 	}{
 		{Set{Path: "migrate.lifecycle.prunee", Value: "true"}, "prunee"},
 		{Set{Path: "migrate.lifecycle.prune", Value: "[unclosed"}, "not valid YAML"},
-		{Set{Path: "migrate.to.crdFile.deeper", Value: "true"}, "not a map"},
+		{Set{Path: "migrate.to.schema.deeper", Value: "true"}, "not a map"},
 	} {
 		m := mergedRename(t)
 		err := m.Override("appconfig", []Set{tc.set})

@@ -8,7 +8,7 @@ import (
 // validateCrossDecl validates all cross: declarations in a blueprint.
 // Rules:
 //   - No self referencing
-//   - crd: and labels: blocks cannot be both declared in the same cross declaration
+//   - kind: and labels: blocks cannot be both declared in the same cross declaration
 //   - Every crd without source block (same blueprint) must exist in the blueprint
 //   - All "as:" fields must be unique across the entire blueprint (not just per-CRD)
 //   - When label is used, 'as' is required for cross reference. Nothing to default to

@@ -62,7 +62,7 @@ func GenerateBlueprint(cmd *cobra.Command) (*MergerOut, error) {
 
 	// Absolutize so merger.FirstEntryDir() is always absolute. Without this,
 	// relative paths cause a double-join when PopulateAPITypesFromCRDFile
-	// prepends blueprintDir to a crdFile that was already joined once during load.
+	// prepends blueprintDir to a schema that was already joined once during load.
 	for i, p := range expanded {
 		if abs, err := filepath.Abs(p); err == nil {
 			expanded[i] = abs
@@ -77,8 +77,8 @@ func GenerateBlueprint(cmd *cobra.Command) (*MergerOut, error) {
 	var bp blueprint.Blueprint
 	bp.Spec = m.ToSpec()
 
-	// Fill apiTypes from crdFile, as the pipeline does, so generators see a
-	// fully specified CRD. The merger has already made crdFile absolute.
+	// Fill apiTypes from schema, as the pipeline does, so generators see a
+	// fully specified CRD. The merger has already made schema absolute.
 	crdMap := bp.Spec.CRDs
 	if err := resolveCRDFiles(crdMap); err != nil {
 		return nil, err
@@ -103,8 +103,8 @@ func GenerateBlueprint(cmd *cobra.Command) (*MergerOut, error) {
 	}, nil
 }
 
-// resolveCRDFiles fills each entry's apiTypes from its crdFile, and migrate.to
-// from migrate.to.crdFile, then clears both so nothing downstream depends on
+// resolveCRDFiles fills each entry's apiTypes from its schema, and migrate.to
+// from migrate.to.schema, then clears both so nothing downstream depends on
 // a local path.
 func resolveCRDFiles(crds map[string]types.CRDEntry) error {
 	for name, crd := range crds {

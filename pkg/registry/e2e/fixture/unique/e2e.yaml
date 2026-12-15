@@ -12,12 +12,12 @@ metadata:
 
 spec:
   blueprint: ./blueprint.yaml
-  crd: ./crd.yaml
-  cr: ./cr.yaml
+  schema: ./crd.yaml
+  object: ./cr.yaml
 
   checks:
     - name: First Website accepted and reaches Ready
-      after: cr-applied
+      after: object-applied
       timeout: 60s
       kubectl:
         get:
@@ -29,7 +29,7 @@ spec:
               equals: Ready
 
     - name: Duplicate domain rejected by admission webhook at apply time
-      after: cr-applied
+      after: object-applied
       timeout: 30s
       kubectl:
         apply:
@@ -39,7 +39,7 @@ spec:
               contains: "denied the request"
 
     - name: Rejection message names the actual rule
-      after: cr-applied
+      after: object-applied
       timeout: 30s
       kubectl:
         apply:
@@ -49,7 +49,7 @@ spec:
               contains: "spec.domain must be unique across all Website instances"
 
     - name: Rejected duplicate was never created
-      after: cr-applied
+      after: object-applied
       timeout: 30s
       resources:
         - kind: Website

@@ -9,12 +9,12 @@
 // YAML:
 //
 //	spec:
-//	  crds:
+//	  kinds:
 //	    application:
 //	      operatorBox:
 //	        observe:
 //	          cross:
-//	            - crd: database             # target CRD name (lowercase, matches spec.crds key)
+//	            - kind: database             # target CRD name (lowercase, matches spec.kinds key)
 //	              selector:
 //	                name: "{{ .metadata.name }}"       # find by name
 //	                namespace: "{{ .metadata.namespace }}"
@@ -43,14 +43,14 @@ package types
 
 // ── Cross declaration type ────────────────────────────────────────────────────
 // The cross: YAML block should use explicit fields rather than overloading
-// the crd: string with "key=value" syntax.
+// the kind: string with "key=value" syntax.
 //
 // YAML:
 //
 //   operatorBox:
 //     observe:
 //       cross:
-//         - crd: managed-database          # name-based
+//         - kind: managed-database          # name-based
 //           selector:
 //             name: "{{ .metadata.name }}-db"
 //           as: db
@@ -68,9 +68,9 @@ package types
 // CrossCRDDeclaration declares one cross-CRD observation.
 // Declared in the operatorBox config under cross: for a CRD.
 type CrossCRDDeclaration struct {
-	// CRD is the target CRD name (lowercase, matches the map key in spec.crds).
-	//   crd: database
-	CRD string `yaml:"crd" json:"crd"`
+	// CRD is the target CRD name (lowercase, matches the map key in spec.kinds).
+	//   kind: database
+	CRD string `yaml:"kind" json:"kind"`
 
 	// LabelSelector keys the blueprint registry by CRD-entry labelSelector for label-based informer lookup.
 	LabelSelector Labels `yaml:"labelSelector,omitempty" json:"labelSelector,omitempty"`

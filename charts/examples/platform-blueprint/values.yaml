@@ -7,9 +7,9 @@ apiGroup: demo.inrun.dev
 # apiVersion — the API version for all CRDs in this chart.
 apiVersion: v1alpha1
 
-# crds — map of CRD definitions to include in the rendered Blueprint.
-# Each key is the CRD name and produces one CRDEntry in the output.
-crds:
+# kinds — map of entries to include in the rendered Blueprint.
+# Each key is the entry name and produces one entry in spec.kinds.
+kinds:
   database:
     enabled: true
     kind: Database

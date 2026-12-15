@@ -33,7 +33,7 @@ security:
     enabled: true
     strictMode: %s
 spec:
-  crds:
+  kinds:
     app:
       apiTypes:
         group: test.inrun.dev

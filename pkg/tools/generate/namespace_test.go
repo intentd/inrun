@@ -14,7 +14,7 @@ const testNamespace = "test-namespace"
 // no imports, no CRDs. Used to satisfy ConfigMap / RenderBundle without
 // requiring a real merge+expand pipeline.
 func minimalExpandedBlueprint() []byte {
-	return []byte("apiVersion: inrun.dev/v1\nkind: Blueprint\nmetadata:\n  name: test\nspec:\n  crds: {}\n")
+	return []byte("apiVersion: inrun.dev/v1\nkind: Blueprint\nmetadata:\n  name: test\nspec:\n  kinds: {}\n")
 }
 
 // countOccurrences returns how many times sub appears in s.

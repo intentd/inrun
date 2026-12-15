@@ -13,8 +13,8 @@ metadata:
 
 spec:
   blueprint: ./blueprint.yaml
-  crd: ./crd.yaml
-  cr: ./e2e-cr.yaml
+  schema: ./crd.yaml
+  object: ./e2e-cr.yaml
 
   valuesFiles:
     - ./values.yaml
@@ -36,7 +36,7 @@ spec:
           ready: true
 
     - name: Deployment created and ready
-      after: cr-applied
+      after: object-applied
       timeout: 90s
       resources:
         - kind: Deployment
@@ -45,7 +45,7 @@ spec:
           ready: true
 
     - name: Feature flag annotation set (business hours)
-      after: cr-applied
+      after: object-applied
       timeout: 30s
       when:
         - field: '{{ inBusinessHours }}'
@@ -61,7 +61,7 @@ spec:
               equals: "true"
 
     - name: Feature flag annotation false (outside hours)
-      after: cr-applied
+      after: object-applied
       timeout: 30s
       or:
         - field: '{{ inBusinessHours }}'
@@ -77,7 +77,7 @@ spec:
               equals: "false"
 
     - name: Deployment removed on delete
-      after: cr-deleted
+      after: object-deleted
       timeout: 30s
       resources:
         - kind: Deployment

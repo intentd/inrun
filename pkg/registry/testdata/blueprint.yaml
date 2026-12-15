@@ -11,7 +11,7 @@ lifecycle:
     message: "Upgrade to v0.2.0"
 
 spec:
-  crds:
+  kinds:
     probe:
       operatorBox:
         reconcile:

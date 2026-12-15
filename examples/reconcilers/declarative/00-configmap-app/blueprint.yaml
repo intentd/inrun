@@ -22,7 +22,7 @@ security:
       enabled: true
 
 spec:
-  crds:
+  kinds:
     app:
       # A built-in kind: the kind is enough, Inrun knows its group and version.
       apiTypes:
@@ -30,7 +30,7 @@ spec:
       # Which ConfigMaps are apps. Only these are reconciled and admitted.
       labelSelector:
         acme.dev/app: "true"
-      crFiles:
+      objects:
         - ./manifests/cr.yaml
       prepare:
         apply:

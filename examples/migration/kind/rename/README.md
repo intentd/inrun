@@ -20,12 +20,12 @@ Anything that still names `spec.*` directly — blueprint templates and conditio
 
 ```yaml
 spec:
-  crds:
+  kinds:
     appconfig:
-      crdFile: ./manifests/crd-appconfig.yaml
+      schema: ./manifests/crd-appconfig.yaml
       migrate:
         to:
-          crdFile: ./manifests/crd-newconfig.yaml # fills apiVersion, kind, plural
+          schema: ./manifests/crd-newconfig.yaml # fills apiVersion, kind, plural
           metadata:
             labels:
               migrated-from: appconfig            # added on every destination
@@ -37,7 +37,7 @@ spec:
         # lifecycle:
         #   prune: true
     newconfig:
-      crdFile: ./manifests/crd-newconfig.yaml
+      schema: ./manifests/crd-newconfig.yaml
       serve: { target: my-new-api-server, include: ./serve/appconfig.yaml, ... }
 ```
 
@@ -49,7 +49,7 @@ Status is not carried in this example. The destination's reconciler writes it. R
 
 ## Checked at validate time
 
-With both `crdFile` declarations present, `inrun validate` checks the move before anything touches the cluster.
+With both `schema` declarations present, `inrun validate` checks the move before anything touches the cluster.
 
 - **The destination schema holds every source field.** Drop `scaling` from `crd-newconfig.yaml` and validation fails:
 

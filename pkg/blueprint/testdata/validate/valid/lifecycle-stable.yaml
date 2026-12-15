@@ -11,6 +11,6 @@ lifecycle:
     kubernetes: ">=1.28"
     inrun: ">=0.7.0"
 spec:
-  crds:
+  kinds:
     widget:
-      crdFile: ../crd.yaml
+      schema: ../crd.yaml

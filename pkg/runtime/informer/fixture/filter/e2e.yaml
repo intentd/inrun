@@ -12,13 +12,13 @@ metadata:
 
 spec:
   blueprint: ./blueprint.yaml
-  crd: ./crd.yaml
-  cr: ./cr-active.yaml
+  schema: ./crd.yaml
+  object: ./cr-active.yaml
 
   checks:
     # Active CR — filter passes, reconciler runs, ConfigMap created.
     - name: Active CR reconciled — ConfigMap created, health healthy
-      after: cr-applied
+      after: object-applied
       timeout: 60s
       kubectl:
         get:
@@ -36,7 +36,7 @@ spec:
     # Inactive CR — filter fires, reconciler never runs.
     # Health stays healthy — no gated state, coordinator never involved.
     - name: Inactive CR accepted but not reconciled — no ConfigMap, health healthy
-      after: cr-applied
+      after: object-applied
       timeout: 30s
       wait: 5s
       kubectl:
@@ -57,7 +57,7 @@ spec:
 
     # Cleanup
     - name: Cleanup verified
-      after: cr-deleted
+      after: object-deleted
       timeout: 30s
       kubectl:
         delete:

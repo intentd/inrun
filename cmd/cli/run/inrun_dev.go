@@ -27,7 +27,7 @@ func runDev(cmd *cobra.Command, args []string) error {
 	devServerPort, _ := cmd.Flags().GetInt("dev-server-port")
 	useStack, _ := cmd.Flags().GetBool("use-stack")
 	refresh, _ := cmd.Flags().GetBool("refresh")
-	applyCR, _ := cmd.Flags().GetBool("apply-cr")
+	applyCR, _ := cmd.Flags().GetBool("apply-object")
 
 	// Handle dev mode cluster creation
 	if err := ensureClusterReady(dev); err != nil {
@@ -69,7 +69,7 @@ func runDev(cmd *cobra.Command, args []string) error {
 		Int("enabled", m.EnabledCount()).
 		Msg("blueprints merged")
 
-	// Apply declared crdFile, crFiles and setup paths before handing off to the runtime.
+	// Apply declared schema, objects and setup paths before handing off to the runtime.
 	if len(paths) > 0 {
 		applyPreRuntimeResources(cmd.Context(), paths[0], m)
 		if applyCR {
@@ -117,6 +117,6 @@ func init() {
 	root.Flags().Int("dev-server-port", devserver.Port, "Port for the mock dev server")
 	root.Flags().Bool("use-stack", false, "Run the pattern's stack.yaml instead of its blueprint.yaml")
 	root.Flags().Bool("refresh", false, "Pull the pattern again even if it is cached")
-	root.Flags().Bool("apply-cr", false, "Apply the pattern's example CRD and CR before starting")
+	root.Flags().Bool("apply-object", false, "Apply the pattern's example schema and object before starting")
 	root.Flags().Bool("migrate", false, "Run schema migration before the gateway starts")
 }

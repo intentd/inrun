@@ -98,7 +98,7 @@ func (e *leaderElection) SetRetryPeriod(v time.Duration) {
 }
 
 // BlueprintKind returns the kind string for a Blueprint document.
-// Blueprints declare CRDs in spec.crds. No sources block.
+// Blueprints declare CRDs in spec.kinds. No sources block.
 func BlueprintKind() string {
 	return kindBlueprint
 }

@@ -4,7 +4,7 @@ package security
 // for logical consistency and prints user‑friendly warnings.
 //
 // Warns when:
-//   - protectCRD = false but protectCRs = true for a custom resource (non‑built‑in).
+//   - protectSchema = false but protectObjects = true for a custom resource (non‑built‑in).
 //     This combination is not useful because if the CRD type definition is not protected,
 //     it can be deleted, which would remove all instances anyway – making instance
 //     protection meaningless.
@@ -13,7 +13,7 @@ package security
 // because they are not CRDs and do not have a `customresourcedefinitions` object to protect.
 //
 // These warnings are non‑fatal – the Blueprint remains valid, but the runtime behaviour
-// will ignore protectCRs in such cases (effectively treating it as false).
+// will ignore protectObjects in such cases (effectively treating it as false).
 func (c *checker) validateDeletionProtection() error {
 	for name, crd := range c.Blueprint.EnabledCRDs() {
 		if !crd.HasDeletionProtectionOverride() {
@@ -27,10 +27,10 @@ func (c *checker) validateDeletionProtection() error {
 		protectCRD := crd.ShouldProtectCRD()
 		protectCRs := crd.ShouldProtectCRs()
 
-		// protectCRD=false + protectCRs=true is not a useful combination
+		// protectSchema=false + protectObjects=true is not a useful combination
 		if !protectCRD && protectCRs {
-			warning := "protectCRs=true is ineffective once the CRD is deleted.\n" +
-				"Consider setting protectCRD=true if you intend to protect instances permanently."
+			warning := "protectObjects=true is ineffective once the CRD is deleted.\n" +
+				"Consider setting protectSchema=true if you intend to protect instances permanently."
 
 			crd.Warnings.AddWarning(warning)
 			c.Blueprint.EnabledCRDs()[name] = crd

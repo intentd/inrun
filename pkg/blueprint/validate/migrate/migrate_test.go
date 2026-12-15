@@ -568,7 +568,7 @@ func scopeChecker(t *testing.T, srcNamespaced *bool, srcScope, dstScope, toNames
 	t.Helper()
 	entry := types.CRDEntry{
 		Namespaced: srcNamespaced,
-		// Parse has already filled these from migrate.to.crdFile.
+		// Parse has already filled these from migrate.to.schema.
 		Migrate: &types.CRMigrate{To: types.CRMigrateTarget{
 			APIVersion:      "test.migrate/v1",
 			Kind:            "Dest",
@@ -597,7 +597,7 @@ func TestValidateCRMigrate_Scope_ClusterToNamespacedWithNamespace(t *testing.T) 
 }
 
 func TestValidateCRMigrate_Scope_SourceFileWinsOverDefault(t *testing.T) {
-	// namespaced: is unset (default true), but the source crdFile says Cluster.
+	// namespaced: is unset (default true), but the source schema says Cluster.
 	c := scopeChecker(t, nil, "Cluster", "Namespaced", "")
 	err := c.validateMigrate()
 	require.Error(t, err)

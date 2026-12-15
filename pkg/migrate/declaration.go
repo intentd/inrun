@@ -11,8 +11,8 @@ import (
 
 // Declaration is the KOME file bp's migrations amount to,
 // with the schema and CR files they declare: migrate.from,
-// migrate.transitional and migrate.to (crdFile, crFiles). The side that is
-// the CRD itself defaults to its crdFile: to at field level, from at kind
+// migrate.transitional and migrate.to (schema, objects). The side that is
+// the CRD itself defaults to its schema: to at field level, from at kind
 // level. Paths are the resolved ones, so the file has no directory. Only CRDs
 // of kind (when set) are kept.
 func Declaration(bp *blueprint.Blueprint, kind string) (*declaration.File, error) {
@@ -34,11 +34,11 @@ func Declaration(bp *blueprint.Blueprint, kind string) (*declaration.File, error
 }
 
 // Transitional returns the transitional schema of bp's CRD name's field
-// migration, generated in memory by KOME from its declaration: crdFile with
+// migration, generated in memory by KOME from its declaration: schema with
 // the old path of every move still declared, so CRs keep their values while
 // they move, and those of the migrations it needs (a value moved twice). ok is false when the CRD has no field migration, declares its
 // migrate.transitional (applied from its file), or lacks migrate.from's
-// crdFile or its own.
+// schema or its own.
 func Transitional(bp *blueprint.Blueprint, name string) (schema []byte, ok bool, err error) {
 	entry, found := bp.CRDEntry(name)
 	if !found || !entry.HasServeFieldMigrate() || entry.HasMigrate() {

@@ -10,9 +10,9 @@ metadata:
     incompatible: field migrations evolve the CRD in place, CR migration
     replaces it.
 spec:
-  crds:
+  kinds:
     appconfig:
-      crdFile: ../crd.yaml
+      schema: ../crd.yaml
       serve:
         enabled: true
         namespace: default

@@ -7,17 +7,17 @@ metadata:
 
 spec:
   blueprint: ../blueprint.yaml
-  crdFiles:
+  schemas:
     - fakecrd.yaml
     - ../crd.yaml
   prepare:
     - ../setup.yaml
-  cr: ../cr-default.yaml
+  object: ../cr-default.yaml
   cycles: 3
 
   expect:
     steady: true
-    crds:
+    kinds:
       platFm:
         ops:
           - cycle: 1

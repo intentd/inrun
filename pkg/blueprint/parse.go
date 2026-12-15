@@ -25,7 +25,7 @@ func ParseFile(path string) (*Blueprint, error) {
 }
 
 // ParseBytes loads and enriches a Blueprint from raw YAML bytes.
-// dir is used as the base directory for resolving relative paths (e.g. crdFile).
+// dir is used as the base directory for resolving relative paths (e.g. schema).
 // Pass "." when no specific directory context is available.
 func ParseBytes(data []byte, dir string) (*Blueprint, error) {
 	if dir == "" {

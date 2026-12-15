@@ -12,10 +12,10 @@ metadata:
     The binary is identical across environments and schedules.
 
 spec:
-  crds:
+  kinds:
     blockchainnode:
-      crdFile: ./crd-node.yaml
-      crFiles:
+      schema: ./crd-node.yaml
+      objects:
         - ./cr-node.yaml
 
       apiTypes:

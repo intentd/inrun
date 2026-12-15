@@ -74,7 +74,7 @@ type CustomResourceTemplateSource struct {
 	// CRDFile — the child kind's CRD manifest, relative to the Blueprint. At
 	// load it fills apiVersion, kind and metadata.namespaced (declared values
 	// must match), and inrun validate checks spec against the CRD's schema.
-	CRDFile string `json:"crdFile,omitempty" yaml:"crdFile,omitempty"`
+	CRDFile string `json:"schema,omitempty" yaml:"schema,omitempty"`
 
 	// ResolvedCRDFile is the absolute path read at load.
 	ResolvedCRDFile string `json:"-" yaml:"-"`

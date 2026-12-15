@@ -8,17 +8,17 @@ The catch is names. `team-a/payments` and `team-c/payments` are two CRs while na
 
 ```yaml
 spec:
-  crds:
+  kinds:
     appconfig:
-      crdFile: ./manifests/crd-appconfig.yaml
+      schema: ./manifests/crd-appconfig.yaml
       migrate:
         to:
-          crdFile: ./manifests/crd-appconfig-cluster.yaml
+          schema: ./manifests/crd-appconfig-cluster.yaml
           copyStatus: true
         # lifecycle:
         #   prune: true
     platform-appconfig:
-      crdFile: ./manifests/crd-appconfig-cluster.yaml
+      schema: ./manifests/crd-appconfig-cluster.yaml
 ```
 
 `copyStatus: true` copies each source's status onto its destination. The destination CRD has a status subresource, so status is written through `/status`. Without `copyStatus` the destination starts with no status and its reconciler writes one. Either way the snapshot keeps the source's status, and rollback restores it.
@@ -44,7 +44,7 @@ team-d      ledger     myapp/ledger:1.0.0     4             info       0s
 
 ### 2. Validate
 
-The scope of each CRD comes from its crdFile:
+The scope of each CRD comes from its schema:
 
 ```bash
 inrun validate
@@ -206,10 +206,10 @@ A cluster-scoped source has no namespace to carry, so moving it to a namespaced 
 
 ```yaml
     platform-appconfig:
-      crdFile: ./manifests/crd-appconfig-cluster.yaml
+      schema: ./manifests/crd-appconfig-cluster.yaml
       migrate:
         to:
-          crdFile: ./manifests/crd-appconfig.yaml
+          schema: ./manifests/crd-appconfig.yaml
           namespace: platform
 ```
 

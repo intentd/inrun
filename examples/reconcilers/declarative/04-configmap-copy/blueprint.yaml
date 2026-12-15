@@ -12,10 +12,10 @@ metadata:
     finds and removes them by the owner-uid label when the CR is deleted.
 
 spec:
-  crds:
+  kinds:
     configmap-distribution:
-      crdFile: ./manifests/crd.yaml
-      crFiles:
+      schema: ./manifests/crd.yaml
+      objects:
         - ./manifests/cr.yaml
       prepare:
         apply:
