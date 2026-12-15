@@ -7,7 +7,7 @@ require (
 	github.com/go-logr/zerologr v1.2.3
 	github.com/go-playground/validator/v10 v10.30.2
 	github.com/intentd/jig v0.2.1
-	github.com/intentd/kel v0.2.1
+	github.com/intentd/kel v0.2.2
 	github.com/intentd/kome v0.2.0
 	github.com/intentd/kubewright v0.1.5
 	github.com/intentd/tools v0.0.0-20261215143046-0c7b0759c00f

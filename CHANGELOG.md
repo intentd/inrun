@@ -4,7 +4,7 @@ Inrun follows [Semantic Versioning](https://semver.org/). Until `v1.0`, minor ve
 
 ## v0.2.1
 
-Inrun runs on jig v0.2.1 and tools 0c7b075.
+Inrun runs on jig v0.2.1 , kel v0.2.2 and tools 0c7b075.
 
 ### Added
 
@@ -18,6 +18,7 @@ Inrun runs on jig v0.2.1 and tools 0c7b075.
 
 - `protectSchema` is `protectCRD` again, and only for custom kinds: it guards deleting the CRD object, which a built-in kind doesn't have.
 - `inrun validate` checks every field with a fixed set of values, and refuses a value outside it, naming its path. Some were unchecked before, such as a validation rule's `action`, a queue's `type` and every `failurePolicy`.
+- The runtime's role on a kind it reconciles is what it does to that kind: get, list, watch, update and patch. It gets `delete` only when the kind can be cleaned up (`runtime.cleanup`, or a hooks, constructor or remote reconciler), never `create`, and the `/status` rule only when it writes status (not for built-in kinds or `ignoreStatusPatch`).
 
 ### Fixed
 
