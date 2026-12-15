@@ -2,6 +2,27 @@
 
 Inrun follows [Semantic Versioning](https://semver.org/). Until `v1.0`, minor versions may contain breaking changes.
 
+## v0.2.1
+
+Inrun runs on jig v0.2.1 and tools 0c7b075.
+
+### Added
+
+- `operatorBox.reconcile.enabled: false` declares a kind for the gateway alone: admission, serve, migrate and deletion protection, with no informer, queue or worker. `gateway.standalone: true` turns reconcile off for every kind. `inrun validate` refuses the fields that need reconcile on such a kind, and prints `reconcile: off` with the reason.
+- Deletion protection covers every kind in `spec.kinds`, built-in or custom. Each built-in kind gets its own webhook, narrowed to its namespaces and `labelSelector`.
+- The schema lists the allowed values of every field with a fixed set, so editors complete and check them.
+- E2E files get jig v0.2.1: `kubectl.delete` takes `exitCode`, the output assertions and `dryRun`, and Helm `values` take templates and CEL.
+
+### Changed
+
+- `protectSchema` is `protectCRD` again, and only for custom kinds: it guards deleting the CRD object, which a built-in kind doesn't have.
+- `inrun validate` checks every field with a fixed set of values, and refuses a value outside it, naming its path. Some were unchecked before, such as a validation rule's `action`, a queue's `type` and every `failurePolicy`.
+
+### Fixed
+
+- Deletion protection skipped the core kinds (Secret, Namespace, Service, ConfigMap).
+- `security.deletionProtection.failurePolicy` was ignored: the webhook always used `Fail`.
+
 ## v0.2.0
 
 Inrun runs on jig v0.2.0, KOME v0.2.0, KEL v0.2.1 and tools 8be95ae.
