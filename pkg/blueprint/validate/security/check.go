@@ -1,4 +1,4 @@
-// Package security checks security: deletion protection.
+// Package security checks security: failure policies and deletion protection.
 package security
 
 import (

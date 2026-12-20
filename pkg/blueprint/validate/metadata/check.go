@@ -14,6 +14,5 @@ func Check(bp *blueprint.Blueprint, cfg *config.Config) error {
 	c := &checker{check.New(bp, cfg)}
 	return check.First(
 		c.validateLifecycle,
-		c.validatePolicy,
 	)
 }

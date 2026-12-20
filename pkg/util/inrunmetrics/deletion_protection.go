@@ -27,8 +27,9 @@ var deletionProtectionBlocked = promauto.NewCounterVec(
 )
 
 // RecordDeletionProtectionBlocked increments the blocked deletion counter.
-// resource is the CRD full name (e.g. "pipelines.platform.io") or
-// "inrun-deployment" when the Inrun deployment itself was protected.
+// resource is the full name (plural.group, or plural for the core group) of
+// the CRD or object refused (e.g. "pipelines.platform.io", "secrets"), or
+// "inrun-<resource>" for one of Inrun's own objects (e.g. "inrun-deployments").
 func RecordDeletionProtectionBlocked(resource string) {
 	deletionProtectionBlocked.WithLabelValues(resource).Inc()
 }

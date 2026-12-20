@@ -11,7 +11,7 @@ import (
 //
 //	{"requeue": {"after": "60s", "reason": "…"}, "requeueAfter": "60s",
 //	 "cleanup": {"after": "15s", "reason": "…"}, "status": {…}, "resources": […],
-//	 "labels": {…}, "annotations": {…}}
+//	 "labels": {…}, "annotations": {…}, "self": {…}}
 
 type resultJSON struct {
 	Requeue      *Requeue                 `json:"requeue,omitempty"`
@@ -21,6 +21,7 @@ type resultJSON struct {
 	Resources    []map[string]interface{} `json:"resources,omitempty"`
 	Labels       map[string]string        `json:"labels,omitempty"`
 	Annotations  map[string]string        `json:"annotations,omitempty"`
+	Self         map[string]interface{}   `json:"self,omitempty"`
 }
 
 type delayJSON struct {
@@ -37,6 +38,7 @@ func (r Result) MarshalJSON() ([]byte, error) {
 		Resources:   r.Resources,
 		Labels:      r.Labels,
 		Annotations: r.Annotations,
+		Self:        r.Self,
 	}
 	if r.RequeueAfter > 0 {
 		out.RequeueAfter = r.RequeueAfter.String()
@@ -50,7 +52,7 @@ func (r *Result) UnmarshalJSON(b []byte) error {
 	if err := json.Unmarshal(b, &in); err != nil {
 		return err
 	}
-	out := Result{Requeue: in.Requeue, Cleanup: in.Cleanup, Status: in.Status, Resources: in.Resources, Labels: in.Labels, Annotations: in.Annotations}
+	out := Result{Requeue: in.Requeue, Cleanup: in.Cleanup, Status: in.Status, Resources: in.Resources, Labels: in.Labels, Annotations: in.Annotations, Self: in.Self}
 	if in.RequeueAfter != "" {
 		d, err := parseDelay("requeueAfter", in.RequeueAfter)
 		if err != nil {

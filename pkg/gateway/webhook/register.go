@@ -26,8 +26,9 @@ func (ws *Server) register() {
 	}
 
 	if gvrs := bp.DeletionProtectionGVRs(); bp.DeletionProtectionActive() && len(gvrs) > 0 {
+		policy := bp.DeletionProtectionFailurePolicy()
 		ws.registerWithCA(registration.DeletionProtectionConfigName, func(ctx context.Context, caBundle []byte) error {
-			return registration.RegisterDeletionProtectionWebhook(ctx, ws.client, gvrs, caBundle, ws.hookReg)
+			return registration.RegisterDeletionProtectionWebhook(ctx, ws.client, gvrs, caBundle, ws.hookReg, policy)
 		})
 	}
 

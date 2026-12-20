@@ -77,10 +77,8 @@ rules:
   - get
   - list
   - watch
-  - create
   - update
   - patch
-  - delete
 - apiGroups:
   - demo.inrun.dev
   resources:
@@ -166,6 +164,14 @@ rules:
   - update
   - patch
   - delete
+- apiGroups:
+  - coordination.k8s.io
+  resources:
+  - leases
+  verbs:
+  - get
+  - create
+  - update
 
 ---
 apiVersion: rbac.authorization.k8s.io/v1

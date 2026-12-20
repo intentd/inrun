@@ -1491,10 +1491,15 @@
         },
         "protocol": {
           "description": "Protocol selects which Inrun-native endpoint to call.\nOne of: \"info\", \"metrics\", \"health\", \"events\".\nDefault: \"info\".",
+          "enum": [
+            "cr",
+            "events",
+            "health",
+            "info",
+            "metrics"
+          ],
           "type": [
             "string",
-            "number",
-            "boolean",
             "null"
           ]
         }
@@ -1611,15 +1616,15 @@
       "additionalProperties": false,
       "description": "DeletionProtectionOverride controls per‑CRD behaviour when the global security.deletionProtection.enabled is true.",
       "properties": {
-        "protectObjects": {
-          "description": "ProtectCRs determines whether instances of this CRD are protected\nfrom deletion (via the inrun.dev/deletion-protection label).\nDefault true.",
+        "protectCRD": {
+          "description": "ProtectCRD determines whether the CRD definition itself (the type)\nis protected from deletion. Default true.",
           "type": [
             "boolean",
             "null"
           ]
         },
-        "protectSchema": {
-          "description": "ProtectCRD determines whether the CRD definition itself (the type)\nis protected from deletion. Default true.",
+        "protectObjects": {
+          "description": "ProtectCRs determines whether instances of this CRD are protected\nfrom deletion (via the inrun.dev/deletion-protection label).\nDefault true.",
           "type": [
             "boolean",
             "null"
@@ -1987,11 +1992,12 @@
         "on": {
           "description": "On declares which reconcile outcomes trigger this event.\nValid values: always, success, failure. Defaults to always when empty.",
           "items": {
-            "type": [
-              "string",
-              "number",
-              "boolean"
-            ]
+            "enum": [
+              "always",
+              "success",
+              "failure"
+            ],
+            "type": "string"
           },
           "type": [
             "array",
@@ -2020,10 +2026,12 @@
         },
         "type": {
           "description": "Type is the Kubernetes event type. Must be EmitEventTypeNormal or EmitEventTypeWarning.",
+          "enum": [
+            "Normal",
+            "Warning"
+          ],
           "type": [
             "string",
-            "number",
-            "boolean",
             "null"
           ]
         },
@@ -2106,11 +2114,12 @@
         "on": {
           "description": "On declares which event types trigger the enqueue.\nValid values: ObserveEventCreate, ObserveEventUpdate, ObserveEventDelete.\nWhen empty all three event types are watched.",
           "items": {
-            "type": [
-              "string",
-              "number",
-              "boolean"
-            ]
+            "enum": [
+              "create",
+              "update",
+              "delete"
+            ],
+            "type": "string"
           },
           "type": [
             "array",
@@ -2347,10 +2356,16 @@
         },
         "protocol": {
           "description": "Protocol identifies the wire protocol. Default (Empty(): HTTP.\n  protocol: prometheus\n  protocol: redis\n  protocol: postgres",
+          "enum": [
+            "http",
+            "prometheus",
+            "redis",
+            "postgres",
+            "mongo",
+            "kafka"
+          ],
           "type": [
             "string",
-            "number",
-            "boolean",
             "null"
           ]
         },
@@ -2436,10 +2451,13 @@
         },
         "type": {
           "description": "Type — authentication scheme.\nSupported values: \"bearer\", \"github\", \"basic\"",
+          "enum": [
+            "bearer",
+            "github",
+            "basic"
+          ],
           "type": [
             "string",
-            "number",
-            "boolean",
             "null"
           ]
         },
@@ -2555,10 +2573,12 @@
         },
         "failPolicy": {
           "description": "FailPolicy controls what the gate does when it cannot evaluate its conditions —\nfor example when an external: call fails or times out.\nDefaults to open when omitted.",
+          "enum": [
+            "open",
+            "closed"
+          ],
           "type": [
             "string",
-            "number",
-            "boolean",
             "null"
           ]
         },
@@ -3049,6 +3069,13 @@
           },
           "type": [
             "array",
+            "null"
+          ]
+        },
+        "self": {
+          "description": "Self sets fields on the reconciled object itself, written as a partial\nobject and applied with server-side apply on every reconcile. Only in\nonReconcile. Values are templates, resolved to their native type, so\n\"{{ ... }}\" giving 0 sets the number 0. A field dropped later is\nreleased, and removed when no other manager sets it. apiVersion, kind,\nmetadata and status are not allowed. The block's when/or gate it with\nthe rest of the block.\n\n\tonReconcile:\n\t  self:\n\t    spec:\n\t      replicas: '{{ if weekend }}0{{ else }}2{{ end }}'",
+          "type": [
+            "object",
             "null"
           ]
         },
@@ -5121,10 +5148,12 @@
         },
         "type": {
           "description": "QType — chooses the type of workqueue to be used.\nValid values are \"delayed\", \"ratelimited\"\n\n\tqueue:\n\t  type: \"delayed\"\n\nDefault is ratelimited",
+          "enum": [
+            "delayed",
+            "ratelimited"
+          ],
           "type": [
             "string",
-            "number",
-            "boolean",
             "null"
           ]
         }
@@ -5227,6 +5256,13 @@
         },
         "default": {
           "description": "Default: true → generic.Reconciler (default when omitted).\nfalse → custom reconciler via Constructor.",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "enabled": {
+          "description": "Enabled set to false turns reconciling this kind off: the runtime doesn't\nwatch it, so its objects get no labels, finalizers or status from Inrun.\nAdmission, serve, migrate and deletion protection still apply. Nothing\nthat needs the runtime may be declared beside it. Default: true, or\nfalse under gateway.standalone: true, which runs no runtime.",
           "type": [
             "boolean",
             "null"
@@ -5456,10 +5492,12 @@
         },
         "protocol": {
           "description": "Protocol is the wire protocol. Default http; grpc reserved.",
+          "enum": [
+            "http",
+            "grpc"
+          ],
           "type": [
             "string",
-            "number",
-            "boolean",
             "null"
           ]
         },
@@ -7875,11 +7913,12 @@
         "on": {
           "description": "On declares which event types trigger the enqueue.\nValid values: ObserveEventCreate, ObserveEventUpdate, ObserveEventDelete.\nWhen empty all three event types are watched.",
           "items": {
-            "type": [
-              "string",
-              "number",
-              "boolean"
-            ]
+            "enum": [
+              "create",
+              "update",
+              "delete"
+            ],
+            "type": "string"
           },
           "type": [
             "array",

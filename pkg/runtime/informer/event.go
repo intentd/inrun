@@ -89,6 +89,10 @@ func (f *Factory) handleUpdate(
 			return
 		}
 		// Same RV — resync. Allow through.
+	} else if onlyRuntimeAnnotations(oldObj, newObj) {
+		// The runtime's own health or metrics annotation, on a kind whose
+		// generation moves with its annotations. Skip.
+		return
 	}
 
 	sentinels := f.ComputeSentinels(gvkStr, oldObj, newObj)

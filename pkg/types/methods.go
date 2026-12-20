@@ -487,6 +487,15 @@ func (c *CRDEntry) IsEnabled() bool {
 	return *c.Enabled
 }
 
+// IsReconciled reports whether the runtime reconciles this kind: true unless
+// operatorBox.reconcile.enabled is false.
+func (c *CRDEntry) IsReconciled() bool {
+	if c.OperatorBox == nil || c.OperatorBox.Reconcile == nil || c.OperatorBox.Reconcile.Enabled == nil {
+		return true
+	}
+	return *c.OperatorBox.Reconcile.Enabled
+}
+
 // IsNamespaced reports whether this CRD is namespaced. Defaults to true unless
 // explicitly overridden or determined by enrichment.
 func (c *CRDEntry) IsNamespaced() bool {

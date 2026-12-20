@@ -54,23 +54,6 @@ func TestValidateEmit_ValidWarning(t *testing.T) {
 	assert.NoError(t, e.validateEmit())
 }
 
-func TestValidateEmit_InvalidType(t *testing.T) {
-	e := blueprintWithEmit("myapp", &types.EmitConfig{
-		Events: map[string]*types.EmitEventEntry{
-			"BadEvent": {
-				Type:    "Critical",
-				Reason:  "Oops",
-				Message: "something went wrong",
-			},
-		},
-	})
-	err := e.validateEmit()
-	require.Error(t, err)
-	assert.Contains(t, err.Error(), "type")
-	assert.Contains(t, err.Error(), "Critical")
-	assert.Contains(t, err.Error(), types.EmitEventTypesJoined())
-}
-
 func TestValidateEmit_EmptyType(t *testing.T) {
 	e := blueprintWithEmit("myapp", &types.EmitConfig{
 		Events: map[string]*types.EmitEventEntry{

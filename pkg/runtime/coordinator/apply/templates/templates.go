@@ -9,6 +9,7 @@ package templates
 
 import (
 	"context"
+	"fmt"
 	"time"
 
 	"github.com/intentd/inrun/domain"
@@ -215,4 +216,22 @@ func (w Writer) namespaceGuard() func(ctx context.Context, obj domain.Object, ns
 	return func(ctx context.Context, obj domain.Object, ns string) bool {
 		return prepare.CheckNamespace(ctx, obj, ns, restricted, allowed, kind).Allowed
 	}
+}
+
+// Self resolves onReconcile's self block against resolver: the fields the
+// reconcile sets on the object itself. It returns nil when there is none or
+// the block's when/or do not pass.
+func Self(resolver *template.Resolver, box types.OperatorBoxConfig) (map[string]any, error) {
+	t := box.EffectiveOnReconcile()
+	if t == nil || len(t.Self) == 0 {
+		return nil, nil
+	}
+	if !types.EvaluateConditions(resolver.Data(), t.When, t.Or, resolver.Evaluator()) {
+		return nil, nil
+	}
+	self, err := resolver.ResolveNested(t.Self)
+	if err != nil {
+		return nil, fmt.Errorf("onReconcile.self.%w", err)
+	}
+	return self, nil
 }

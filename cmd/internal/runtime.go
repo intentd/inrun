@@ -55,7 +55,7 @@ func RunRuntime(cfg *config.Config, m *merger.Merger, ctx context.Context, onBlu
 			logger.Info().
 				Str("leader", leader).
 				Str("namespace", cfg.Cluster().Namespace()).
-				Int("crds", len(rt.Blueprint.Enabled())).
+				Int("crds", len(rt.Blueprint.Reconciled())).
 				Bool("webhooks", rt.Blueprint.HasMutationRules() || rt.Blueprint.HasValidationRules() ||
 					rt.Blueprint.IsDeletionProtectionEnabled() || rt.Blueprint.IsNamespaceProtectionEnabled()).
 				Msg("leading: reconciling")

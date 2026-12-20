@@ -7,7 +7,7 @@ replace github.com/intentd/inrun => ../../../..
 require (
 	github.com/intentd/inrun v0.0.0
 	github.com/intentd/kubewright v0.1.5
-	github.com/intentd/tools v0.0.0-20261214201231-8be95aeaa26f
+	github.com/intentd/tools v0.0.0-20261215143046-0c7b0759c00f
 	k8s.io/apimachinery v0.37.1
 )
 
@@ -75,8 +75,8 @@ require (
 	github.com/hashicorp/go-multierror v1.1.1 // indirect
 	github.com/huandu/xstrings v1.5.0 // indirect
 	github.com/inconshreveable/mousetrap v1.1.0 // indirect
-	github.com/intentd/jig v0.2.0 // indirect
-	github.com/intentd/kel v0.2.1 // indirect
+	github.com/intentd/jig v0.2.1 // indirect
+	github.com/intentd/kel v0.2.2 // indirect
 	github.com/intentd/kel/cel v0.2.0 // indirect
 	github.com/intentd/kome v0.2.0 // indirect
 	github.com/invopop/jsonschema v0.14.0 // indirect

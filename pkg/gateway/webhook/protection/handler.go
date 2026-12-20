@@ -21,6 +21,9 @@ type Handler struct {
 	crdGVRKeys map[string]string
 	// namespaceRules maps a CRD's full name to its namespace rules.
 	namespaceRules map[string]*NamespaceRules
+	// strictMode is the Blueprint's strict mode: whether the strict-mode
+	// webhook refuses removing the deletion-protection label.
+	strictMode bool
 
 	// Per-CRD stats keyed by kube.GVRKey.
 	deletionStats  *health.StatsMap[health.DeletionProtectionStats]
@@ -53,6 +56,7 @@ func New(bp *blueprint.Blueprint) *Handler {
 
 	if bp.IsDeletionProtectionEnabled() {
 		h.protectedCRDs = bp.DeletionProtectedCRDNames()
+		h.strictMode = bp.IsStrictModeEnabled()
 	}
 
 	if bp.IsNamespaceProtectionEnabled() {

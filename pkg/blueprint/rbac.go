@@ -216,11 +216,7 @@ func (c *Blueprint) RuntimeRBACRules() []rbacv1.PolicyRule {
 	// Base RBAC (always required)
 	// ───────────────────────────────────────────────
 	rules = append(rules,
-		rbacv1.PolicyRule{
-			APIGroups: []string{"coordination.k8s.io"},
-			Resources: []string{"leases"},
-			Verbs:     []string{"get", "create", "update"},
-		},
+		leaseRule(),
 		rbacv1.PolicyRule{
 			APIGroups: []string{""},
 			Resources: []string{"events"},
@@ -252,34 +248,23 @@ func (c *Blueprint) RuntimeRBACRules() []rbacv1.PolicyRule {
 	}
 
 	// ───────────────────────────────────────────────
-	// CRD RBAC (main + status, no CA bundle patch)
+	// CRD RBAC (main + status, no CA bundle patch), for the kinds the runtime
+	// reconciles: it doesn't watch the others.
 	// ───────────────────────────────────────────────
-	for _, crd := range c.Enabled() {
+	for _, crd := range c.Reconciled() {
 		if crd.APITypes.Group == "" || crd.APITypes.Plural == "" {
 			if !crd.IsBuiltInType() {
 				continue
 			}
 		}
 
-		// Main resource
-		rules = append(rules, rbacv1.PolicyRule{
-			APIGroups: []string{crd.APITypes.Group},
-			Resources: []string{crd.APITypes.Plural},
-			Verbs:     defaultVerbs,
-		})
-
-		// Status subresource
-		rules = append(rules, rbacv1.PolicyRule{
-			APIGroups: []string{crd.APITypes.Group},
-			Resources: []string{crd.APITypes.Plural + "/status"},
-			Verbs:     []string{"get", "update", "patch"},
-		})
+		rules = append(rules, reconciledKindRules(&crd)...)
 	}
 
 	// ───────────────────────────────────────────────
 	// Typed‑mode RBAC (hooks or constructor)
 	// ───────────────────────────────────────────────
-	for _, crd := range c.Enabled() {
+	for _, crd := range c.Reconciled() {
 
 		// Resources hooks, constructor and remote reconcilers may create,
 		// including per-target declarations.
@@ -354,12 +339,13 @@ func (c *Blueprint) GatewayRBACRules() []rbacv1.PolicyRule {
 			})
 		}
 
-		// Needs permission to create and manage secret
+		// Needs permission to create and manage secret, under the TLS Lease
+		// so replicas create it one at a time.
 		rules = append(rules, rbacv1.PolicyRule{
 			APIGroups: []string{""},
 			Resources: []string{"secrets"},
 			Verbs:     defaultVerbs,
-		})
+		}, leaseRule())
 	}
 
 	// ───────────────────────────────────────────────
@@ -413,11 +399,7 @@ func (c *Blueprint) GatewayRBACRules() []rbacv1.PolicyRule {
 			Resources:     []string{"secrets"},
 			ResourceNames: names,
 			Verbs:         []string{"get", "update"},
-		}, rbacv1.PolicyRule{
-			APIGroups: []string{"coordination.k8s.io"},
-			Resources: []string{"leases"},
-			Verbs:     []string{"get", "create", "update"},
-		})
+		}, leaseRule())
 	}
 
 	// ───────────────────────────────────────────────
@@ -454,11 +436,7 @@ func (c *Blueprint) GatewayRBACRules() []rbacv1.PolicyRule {
 	// ───────────────────────────────────────────────
 	for _, crd := range c.Enabled() {
 		if crd.HasAnyMigrate() {
-			rules = append(rules, rbacv1.PolicyRule{
-				APIGroups: []string{"coordination.k8s.io"},
-				Resources: []string{"leases"},
-				Verbs:     []string{"get", "create", "update"},
-			})
+			rules = append(rules, leaseRule())
 			break
 		}
 	}
@@ -605,13 +583,14 @@ func (c *Blueprint) ResolveGVK(mr domain.ManagedResource) (schema.GroupVersionKi
 	return children.ResolveGVK(mr)
 }
 
-// EnabledCRDsRBACRules returns the RBAC rules attributed to each enabled CRD.
-// The map key is the CRD name. Excludes system-level rules (leases, events,
-// secrets, namespaces, webhook configurations) — use RuntimeRBACRules /
+// ReconciledKindsRBACRules returns the runtime's RBAC rules attributed to each
+// reconciled kind; a kind the runtime doesn't reconcile has none. The map key
+// is the kind's name. Excludes system-level rules (leases, events, secrets,
+// namespaces, webhook configurations) — use RuntimeRBACRules /
 // GatewayRBACRules for those.
-func (c *Blueprint) EnabledCRDsRBACRules() map[string][]rbacv1.PolicyRule {
+func (c *Blueprint) ReconciledKindsRBACRules() map[string][]rbacv1.PolicyRule {
 	result := make(map[string][]rbacv1.PolicyRule, c.Len())
-	for name, crd := range c.Enabled() {
+	for name, crd := range c.Reconciled() {
 		result[name] = c.RBACRulesForCRD(crd)
 	}
 	return result
@@ -625,18 +604,7 @@ func (c *Blueprint) RBACRulesForCRD(crd types.CRDEntry) []rbacv1.PolicyRule {
 
 	if crd.APITypes.Group != "" || crd.IsBuiltInType() {
 		if crd.APITypes.Plural != "" {
-			rules = append(rules,
-				rbacv1.PolicyRule{
-					APIGroups: []string{crd.APITypes.Group},
-					Resources: []string{crd.APITypes.Plural},
-					Verbs:     defaultVerbs,
-				},
-				rbacv1.PolicyRule{
-					APIGroups: []string{crd.APITypes.Group},
-					Resources: []string{crd.APITypes.Plural + "/status"},
-					Verbs:     []string{"get", "update", "patch"},
-				},
-			)
+			rules = append(rules, reconciledKindRules(&crd)...)
 		}
 		if crd.EffectiveConversion() != nil && crd.ShouldManageCRD() {
 			rules = append(rules, rbacv1.PolicyRule{
@@ -689,13 +657,13 @@ func (c *Blueprint) RBACRulesForCRD(crd types.CRDEntry) []rbacv1.PolicyRule {
 }
 
 // customResourceRBACRules collects RBAC rules for all third-party CRDs declared
-// in onCreate/onReconcile custom: blocks across every enabled CRD.
+// in onCreate/onReconcile custom: blocks across every reconciled kind.
 // Built-in Kubernetes kinds are already covered by the builtInRegistry loop;
 // this handles everything else (cert-manager, ArgoCD, Crossplane, etc.).
 func (c *Blueprint) customResourceRBACRules() []rbacv1.PolicyRule {
 	var rules []rbacv1.PolicyRule
 	seen := make(map[string]bool)
-	for _, crd := range c.Enabled() {
+	for _, crd := range c.Reconciled() {
 		for _, rule := range customRBACRulesForCRD(crd) {
 			key := strings.Join(rule.APIGroups, ",") + "/" + strings.Join(rule.Resources, ",")
 			if !seen[key] {
@@ -744,26 +712,68 @@ func customRBACRulesForCRD(crd types.CRDEntry) []rbacv1.PolicyRule {
 	return rules
 }
 
-// customResourceDeletionProtectionRBACRules returns gateway RBAC rules granting
-// GET on every custom child resource that the deletion-protection webhook
-// intercepts. Mirrors customRBACRulesForCRD but uses get-only verbs — the
-// gateway reads each object to check its protection label before allowing the DELETE.
-func (c *Blueprint) customResourceDeletionProtectionRBACRules() []rbacv1.PolicyRule {
-	seen := make(map[string]bool)
-	var rules []rbacv1.PolicyRule
-	for _, crd := range c.Enabled() {
-		for _, rule := range customRBACRulesForCRD(crd) {
-			key := strings.Join(rule.APIGroups, ",") + "/" + strings.Join(rule.Resources, ",")
-			if seen[key] {
-				continue
-			}
-			seen[key] = true
-			rules = append(rules, rbacv1.PolicyRule{
-				APIGroups: rule.APIGroups,
-				Resources: rule.Resources,
-				Verbs:     []string{"get"},
-			})
-		}
+// leaseRule lets a process take, renew and release coordination Leases: the
+// runtime's leader election and the gateway's one-at-a-time startup work.
+func leaseRule() rbacv1.PolicyRule {
+	return rbacv1.PolicyRule{
+		APIGroups: []string{"coordination.k8s.io"},
+		Resources: []string{"leases"},
+		Verbs:     []string{"get", "create", "update"},
+	}
+}
+
+// reconciledKindRules is what the runtime may do to the objects of a kind
+// it reconciles, and to their status when it writes it: not for a built-in
+// kind, whose controller owns the status, nor when ignoreStatusPatch is set.
+func reconciledKindRules(crd *types.CRDEntry) []rbacv1.PolicyRule {
+	rules := []rbacv1.PolicyRule{{
+		APIGroups: []string{crd.APITypes.Group},
+		Resources: []string{crd.APITypes.Plural},
+		Verbs:     reconciledVerbs(crd),
+	}}
+	if !crd.IsBuiltInType() && !crd.SkipStatusSubresource() {
+		rules = append(rules, rbacv1.PolicyRule{
+			APIGroups: []string{crd.APITypes.Group},
+			Resources: []string{crd.APITypes.Plural + "/status"},
+			Verbs:     []string{"get", "update", "patch"},
+		})
 	}
 	return rules
+}
+
+// reconciledVerbs is what the runtime does to the objects of a kind it
+// reconciles: it watches them, and updates and patches them (finalizers,
+// labels, annotations, self). It deletes one only for cleanup: declared in
+// runtime.cleanup, or returned by a hooks, constructor or remote reconciler,
+// whose Result can ask for it. It never creates them: the gateway does,
+// under its own role, and a reconciler returning the kind lists it in
+// managedResources.
+func reconciledVerbs(crd *types.CRDEntry) []string {
+	verbs := concatVerbs(readVerbs, []string{"update", "patch"})
+	if mayCleanUp(crd) {
+		verbs = append(verbs, "delete")
+	}
+	return verbs
+}
+
+// mayCleanUp reports whether the runtime may delete an object of crd: a
+// cleanup block on the kind or a serve target, or a reconciler other than
+// the declarative one anywhere on the kind.
+func mayCleanUp(crd *types.CRDEntry) bool {
+	if crd.ReconcilerKind() != types.KindDeclarative || crd.Box().Runtime.HasCleanup() {
+		return true
+	}
+	for _, kind := range crd.TargetReconcilerKinds() {
+		if kind != types.KindDeclarative {
+			return true
+		}
+	}
+	if crd.HasServeTargetEntries() {
+		for _, cfg := range crd.Serve.Target.Entries {
+			if cfg.OperatorBox != nil && cfg.Box().Runtime.HasCleanup() {
+				return true
+			}
+		}
+	}
+	return false
 }

@@ -17,10 +17,16 @@ import (
 // what they report, and the runtime only ever sees defaulted entries:
 //
 //   - mode: typed when apiTypes.location is set, dynamic otherwise
-//   - runtime.ignoreStatusPatch / ignoreObservedGeneration for built-in kinds
-//     that have no status subresource or observedGeneration
+//   - runtime.ignoreStatusPatch for every built-in kind: its status belongs
+//     to Kubernetes' own controller, which would overwrite Inrun's conditions
+//     (and Inrun's observedGeneration would be wrong for it)
+//   - runtime.ignoreObservedGeneration for built-in kinds without one
 //   - an autoscale.preset expanded into the full autoscale spec
 //   - queue.behaviour.onThreshold.drop: always on at the threshold
+//
+// A kind that isn't reconciled gets only its mode: the rest are the runtime's,
+// and validate refuses them on such a kind, so a Blueprint serialized after
+// this (a bundle's) still validates.
 func applyDefaults(bp *blueprint.Blueprint) error {
 	for name, crd := range bp.EnabledCRDs() {
 		if crd.Mode == "" {
@@ -30,14 +36,19 @@ func applyDefaults(bp *blueprint.Blueprint) error {
 				crd.Mode = types.CRDModeDynamic
 			}
 		}
+		if !crd.IsReconciled() {
+			bp.EnabledCRDs()[name] = crd
+			continue
+		}
 
 		// Look up by Kind directly; unknown kinds return the zero value.
 		meta := children.BuiltInMeta(crd.APITypes.Kind)
-		if meta.SkipStatusSubresource || meta.SkipObservedGeneration {
+		skipStatus := crd.IsBuiltInType() || meta.SkipStatusSubresource
+		if skipStatus || meta.SkipObservedGeneration {
 			if crd.Box().Runtime == nil {
 				crd.Box().Runtime = &types.RuntimeConfig{}
 			}
-			if meta.SkipStatusSubresource {
+			if skipStatus {
 				crd.Box().Runtime.IgnoreStatusPatch = true
 			}
 			if meta.SkipObservedGeneration {

@@ -5,6 +5,8 @@ declares (its CRDs, and built-in kinds filtered by their `labelSelector`) and
 the children they write, queues each change for its entry's worker pool, runs the reconcile pass below, and applies the Result. One
 replica leads (leader election); the rest wait to take over. It serves
 `/blueprint` on its health port, which the [console](05-console.md) reads.
+A kind with `operatorBox.reconcile.enabled: false` isn't watched: it is
+declared for the [gateway](04-gateway.md#without-reconcile) alone.
 
 What follows happens on every reconcile, whatever the reconciler.
 

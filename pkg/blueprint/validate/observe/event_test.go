@@ -205,20 +205,6 @@ func TestValidateEventEntries_OnValid(t *testing.T) {
 	assert.NoError(t, e.validateEventEntries())
 }
 
-func TestValidateEventEntries_OnInvalid(t *testing.T) {
-	e := blueprintWithObserve("myapp", &types.Observe{
-		Events: map[string]*types.EventEntry{
-			"dbReady": {
-				Reason: "DatabaseReady",
-				On:     []string{"create", "modify"},
-			},
-		},
-	})
-	err := e.validateEventEntries()
-	require.Error(t, err)
-	assert.Contains(t, err.Error(), "unknown on: value(s) [modify]")
-}
-
 func TestValidateEventEntries_OnAllValid(t *testing.T) {
 	e := blueprintWithObserve("myapp", &types.Observe{
 		Events: map[string]*types.EventEntry{

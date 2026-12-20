@@ -1071,10 +1071,15 @@
         },
         "protocol": {
           "description": "Protocol selects which Inrun-native endpoint to call.\nOne of: \"info\", \"metrics\", \"health\", \"events\".\nDefault: \"info\".",
+          "enum": [
+            "cr",
+            "events",
+            "health",
+            "info",
+            "metrics"
+          ],
           "type": [
             "string",
-            "number",
-            "boolean",
             "null"
           ]
         }
@@ -1664,10 +1669,16 @@
         },
         "protocol": {
           "description": "Protocol identifies the wire protocol. Default (Empty(): HTTP.\n  protocol: prometheus\n  protocol: redis\n  protocol: postgres",
+          "enum": [
+            "http",
+            "prometheus",
+            "redis",
+            "postgres",
+            "mongo",
+            "kafka"
+          ],
           "type": [
             "string",
-            "number",
-            "boolean",
             "null"
           ]
         },
@@ -2159,6 +2170,13 @@
           },
           "type": [
             "array",
+            "null"
+          ]
+        },
+        "self": {
+          "description": "Self sets fields on the reconciled object itself, written as a partial\nobject and applied with server-side apply on every reconcile. Only in\nonReconcile. Values are templates, resolved to their native type, so\n\"{{ ... }}\" giving 0 sets the number 0. A field dropped later is\nreleased, and removed when no other manager sets it. apiVersion, kind,\nmetadata and status are not allowed. The block's when/or gate it with\nthe rest of the block.\n\n\tonReconcile:\n\t  self:\n\t    spec:\n\t      replicas: '{{ if weekend }}0{{ else }}2{{ end }}'",
+          "type": [
+            "object",
             "null"
           ]
         },
@@ -3401,6 +3419,13 @@
             "null"
           ]
         },
+        "self": {
+          "description": "Self sets fields on the reconciled object itself, written as a partial\nobject and applied with server-side apply on every reconcile. Only in\nonReconcile. Values are templates, resolved to their native type, so\n\"{{ ... }}\" giving 0 sets the number 0. A field dropped later is\nreleased, and removed when no other manager sets it. apiVersion, kind,\nmetadata and status are not allowed. The block's when/or gate it with\nthe rest of the block.\n\n\tonReconcile:\n\t  self:\n\t    spec:\n\t      replicas: '{{ if weekend }}0{{ else }}2{{ end }}'",
+          "type": [
+            "object",
+            "null"
+          ]
+        },
         "serviceAccounts": {
           "description": "ServiceAccounts declared by this block.",
           "items": {
@@ -3472,7 +3497,7 @@
           "description": "External declares HTTP calls made before mutation rules are applied.\nResults are available in rule field:, default:, and override: expressions.\nAt admission time: all entries fire.\nAt reconcile time: only entries with fires.reconcile != false fire."
         },
         "include": {
-          "description": "Include is a path (relative to the blueprint file) to a YAML file whose\ntop-level value is a list of MutationRule entries. Expanded at load\ntime — included rules come first, inline rules append after.",
+          "description": "Include is a path (relative to the blueprint file) to a YAML file with a\n\"rules:\" list of MutationRule entries. Expanded at load time — included\nrules come first, inline rules append after.",
           "type": [
             "string",
             "number",
@@ -4751,10 +4776,12 @@
         },
         "type": {
           "description": "QType — chooses the type of workqueue to be used.\nValid values are \"delayed\", \"ratelimited\"\n\n\tqueue:\n\t  type: \"delayed\"\n\nDefault is ratelimited",
+          "enum": [
+            "delayed",
+            "ratelimited"
+          ],
           "type": [
             "string",
-            "number",
-            "boolean",
             "null"
           ]
         }
@@ -6393,7 +6420,7 @@
           ]
         },
         "expression": {
-          "description": "Expression is a Go template string evaluated by the Resolver.\nBuilt-in functions and other user-defined functions (same Blueprint or imported) are\navailable inside the expression. The result is always a string.",
+          "description": "Expression is a Go template, or a ${ } CEL expression, evaluated by the\nResolver. Built-in functions and other user-defined functions (same\nBlueprint or imported) are available inside it. A template's result is\na bool when it renders \"true\" or \"false\", and a string otherwise, so\n{{ if myCheck }} tests it directly; a CEL expression's keeps its type.",
           "type": [
             "string",
             "number",
@@ -6442,7 +6469,7 @@
           "description": "External declares HTTP calls made before validation rules are evaluated.\nResults are available in rule field:, equals:, and message: expressions.\nAt admission time: all entries fire.\nAt reconcile time: only entries with fires.reconcile != false fire."
         },
         "include": {
-          "description": "Include is a path (relative to the blueprint file) to a YAML file whose\ntop-level value is a list of ValidationRule entries. Expanded at load\ntime — included rules come first, inline rules append after.",
+          "description": "Include is a path (relative to the blueprint file) to a YAML file with a\n\"rules:\" list of ValidationRule entries. Expanded at load time — included\nrules come first, inline rules append after.",
           "type": [
             "string",
             "number",
@@ -6470,10 +6497,12 @@
       "properties": {
         "action": {
           "description": "Action — what happens when this rule fails.\ndeny (default): block at admission, halt at reconcile.\nwarn: warning at admission, advisory at reconcile.",
+          "enum": [
+            "deny",
+            "warn"
+          ],
           "type": [
             "string",
-            "number",
-            "boolean",
             "null"
           ]
         },

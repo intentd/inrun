@@ -87,6 +87,38 @@ gate on Deployments can't block Inrun's upgrade. Every other object of the
 kind is left alone. `inrun validate` shows what each built-in entry owns, and
 `inrun gate` runs the rules against an object locally.
 
+## Without reconcile
+
+A kind can be declared for the gateway alone: its admission rules, its serve
+surface, its migration and its deletion protection, with nothing reconciled.
+Set `operatorBox.reconcile.enabled: false` on it:
+
+```yaml
+spec:
+  kinds:
+    secret:
+      apiTypes:
+        kind: Secret
+      operatorBox:
+        reconcile:
+          enabled: false
+        runtime:
+          allowedNamespaces: [team-a]
+      admission:
+        validation:
+          include: secret-rules.yaml
+```
+
+The runtime doesn't watch the kind, so its objects get no labels, finalizers or
+status from Inrun. What needs reconcile can't be declared on it (`observe`,
+`preReconcile`, `emit`, the reconciler and its tuning, finalizers, `enrich`,
+`dependsOn`, …), and no other kind can read it through `observe.cross` or wait
+for it through `dependsOn`: `inrun validate` names the field and refuses it.
+
+`gateway.standalone: true` installs the gateway with no runtime, and turns
+reconcile off for every kind. A kind that sets `reconcile.enabled: true` there
+is refused.
+
 ## Try it
 
 ```bash

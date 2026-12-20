@@ -31,11 +31,6 @@ func ValidateCalls(crdName, location string, calls []types.ExternalCallSpec) err
 
 // ValidateCall checks a single ExternalCallSpec for semantic correctness.
 func ValidateCall(location string, call types.ExternalCallSpec) error {
-	// protocol must be a known value
-	if err := validateProtocol(location, call.Protocol); err != nil {
-		return err
-	}
-
 	// url is always required
 	if call.URL == "" {
 		return fmt.Errorf("%s: url is required", location)
@@ -110,17 +105,6 @@ func ValidateCall(location string, call types.ExternalCallSpec) error {
 	}
 
 	return nil
-}
-
-func validateProtocol(location string, p types.ExternalProtocol) error {
-	switch p {
-	case "", types.ProtocolHTTP, types.ProtocolPrometheus,
-		types.ProtocolRedis, types.ProtocolPostgres,
-		types.ProtocolMongo, types.ProtocolKafka:
-		// types.ProtocolGRPC, types.ProtocolNATS, types.ProtocolMQTT — reserved for future support
-		return nil
-	}
-	return fmt.Errorf("%s: unknown protocol %q — valid values: http, prometheus, redis, postgres, mongo, kafka", location, p)
 }
 
 // ValidateCallSpec checks the fields every HTTP call has, for external calls

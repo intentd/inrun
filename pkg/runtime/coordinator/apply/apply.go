@@ -1,6 +1,7 @@
 // Package apply performs the writes a reconciler's Result asks for: its
-// resources, and the labels and annotations on the CR. The coordinator and
-// inrun simulate both call it, so every reconciler's writes take one path.
+// resources, and its labels, annotations and fields on the object itself.
+// The coordinator and inrun simulate both call it, so every reconciler's
+// writes take one path.
 package apply
 
 import (
@@ -31,7 +32,8 @@ type resource struct {
 }
 
 // Result applies a Result's resources, prunes children it no longer returns
-// when prune is enabled, then applies its labels and annotations on owner.
+// when prune is enabled, then applies what it sets on owner itself: labels,
+// annotations and Self.
 // It returns the children it pruned.
 func Result(
 	ctx context.Context,
@@ -49,7 +51,7 @@ func Result(
 	if err != nil {
 		return pruned, err
 	}
-	return pruned, Metadata(ctx, kube, owner, r.Labels, r.Annotations)
+	return pruned, Self(ctx, kube, owner, r)
 }
 
 // Resources expands, checks and applies the resources a Result returns.

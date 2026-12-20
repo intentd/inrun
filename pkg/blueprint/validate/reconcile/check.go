@@ -13,6 +13,7 @@ type checker struct{ check.Checker }
 func Check(bp *blueprint.Blueprint, cfg *config.Config) error {
 	c := &checker{check.New(bp, cfg)}
 	return check.First(
+		c.validateReconcileDisabled,
 		c.validateReconciler,
 		c.validateRegistrations,
 		c.validateExternalCalls,
@@ -24,6 +25,7 @@ func Check(bp *blueprint.Blueprint, cfg *config.Config) error {
 		c.validateHPAReference,
 		c.validateService,
 		c.validateCustomResources,
+		c.validateSelf,
 		c.validateSecurityPresets,
 		c.validateSecurityCapabilities,
 		c.validatePortProtocols,

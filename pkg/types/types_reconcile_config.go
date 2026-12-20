@@ -19,15 +19,6 @@ func ValidRemoteReconcileProtocols() []string {
 	return []string{string(RemoteReconcileProtocolHTTP), string(RemoteReconcileProtocolGRPC)}
 }
 
-// IsValidRemoteReconcileProtocol reports whether s is a known RemoteReconcileProtocol.
-func IsValidRemoteReconcileProtocol(s string) bool {
-	switch RemoteReconcileProtocol(s) {
-	case RemoteReconcileProtocolHTTP, RemoteReconcileProtocolGRPC:
-		return true
-	}
-	return false
-}
-
 // RemoteReconcilerDeclaration declares a remote HTTP reconciler.
 // The coordinator POSTs the request body (key, apiVersion, kind, target, object, args,
 // children) to Endpoint; the response is a RemoteReconcileResult.
@@ -185,6 +176,13 @@ func (p *RemoteRequestConfig) ChildrenEnabled() bool {
 // and declare constructor: to bring a typed Go reconciler. Workers, resync, queue, and
 // requeue tune execution regardless of which reconciler runs.
 type ReconcileConfig struct {
+	// Enabled set to false turns reconciling this kind off: the runtime doesn't
+	// watch it, so its objects get no labels, finalizers or status from Inrun.
+	// Admission, serve, migrate and deletion protection still apply. Nothing
+	// that needs the runtime may be declared beside it. Default: true, or
+	// false under gateway.standalone: true, which runs no runtime.
+	Enabled *bool `yaml:"enabled,omitempty" json:"enabled,omitempty"`
+
 	// --- Implementation identity ---
 
 	// Default: true → generic.Reconciler (default when omitted).

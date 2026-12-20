@@ -8,11 +8,16 @@ import (
 	"context"
 	"fmt"
 	"os"
+	"time"
+
+	"k8s.io/client-go/kubernetes"
 
 	"github.com/intentd/inrun/pkg/blueprint"
 	"github.com/intentd/inrun/pkg/config"
 	"github.com/intentd/inrun/pkg/gateway/certmanager"
+	"github.com/intentd/inrun/pkg/types"
 	"github.com/intentd/inrun/pkg/util/inrunmeta"
+	kubeutil "github.com/intentd/tools/kube"
 	"github.com/intentd/tools/kubeclient"
 	"github.com/intentd/tools/logger"
 )
@@ -39,7 +44,7 @@ func ensureTLS(ctx context.Context, cfg *config.Config, bp *blueprint.Blueprint,
 
 	logger.Info().Msg("security: generating TLS certificates")
 	mgr := certmanager.New(kube.Clientset())
-	bundle, err := mgr.EnsureCertificate(ctx, certmanager.CertificateSpec{
+	bundle, err := ensureCertificateExclusively(ctx, kube.Clientset(), cfg.Cluster().Namespace(), kubeutil.LeaseIdentity(), mgr, certmanager.CertificateSpec{
 		ServiceName: bp.GatewayServiceName(),
 		Namespace:   cfg.Cluster().Namespace(),
 		SecretName:  certmanager.DefaultTLSSecretName,
@@ -64,6 +69,27 @@ func ensureTLS(ctx context.Context, cfg *config.Config, bp *blueprint.Blueprint,
 		Str("secret", certmanager.DefaultTLSSecretName).
 		Msg("security: TLS certificates generated and stored")
 	return &webhookTLS{certFile: certFile, keyFile: keyFile, mgr: mgr, bundle: bundle}, nil
+}
+
+// ensureCertificateExclusively runs mgr.EnsureCertificate while holding the
+// gateway's TLS Lease, so replicas starting together take turns: the first
+// creates the Secret, the others find it and use the same certificate. id
+// names this replica on the Lease (its pod name).
+func ensureCertificateExclusively(ctx context.Context, cs kubernetes.Interface, namespace, id string, mgr certmanager.Manager, spec certmanager.CertificateSpec) (*certmanager.TLSBundle, error) {
+	var bundle *certmanager.TLSBundle
+	err := kubeutil.RunExclusively(ctx, cs, kubeutil.LeaseOptions{
+		Name:          types.GatewayTLSLeaseName,
+		Namespace:     namespace,
+		Identity:      id,
+		LeaseDuration: 30 * time.Second, // a replica that dies holding it hands over within this
+		RenewDeadline: 20 * time.Second,
+		RetryPeriod:   2 * time.Second,
+	}, func(ctx context.Context) error {
+		var err error
+		bundle, err = mgr.EnsureCertificate(ctx, spec)
+		return err
+	})
+	return bundle, err
 }
 
 // writeTemp writes data to a new temporary file and returns its path.

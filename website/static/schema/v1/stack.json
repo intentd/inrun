@@ -680,10 +680,14 @@
         },
         "maturity": {
           "description": "Maturity — alpha, beta, stable or deprecated.",
+          "enum": [
+            "alpha",
+            "beta",
+            "stable",
+            "deprecated"
+          ],
           "type": [
             "string",
-            "number",
-            "boolean",
             "null"
           ]
         }
@@ -696,10 +700,13 @@
       "properties": {
         "minMaturity": {
           "description": "MinMaturity sets the minimum lifecycle maturity allowed for imported patterns.\nImports below this floor are errors at inrun validate time rather than warnings.\nValid values: alpha, beta, stable (deprecated imports are always errors without accept).",
+          "enum": [
+            "alpha",
+            "beta",
+            "stable"
+          ],
           "type": [
             "string",
-            "number",
-            "boolean",
             "null"
           ]
         }
@@ -843,7 +850,7 @@
               "type": "null"
             }
           ],
-          "description": "DeletionProtection controls whether Inrun registers a webhook that\nblocks deletion of its managed CRDs, deployment, service, etc.\n\nWhen enabled (default when block is present):\n  - Registers /deletion-protection endpoint on the HTTPS server\n  - Creates ValidatingWebhookConfiguration \"inrun-deletion-protection\"\n  - Entry 1: broad rule for CRDs; handler filters by DeletionProtectedCRDNames()\n  - Entry 2: ObjectSelector-gated rule for deployment, service, etc\n\nTo decommission an operator with deletion protection:\n  1. Set enabled: false\n  2. Redeploy Inrun (webhook removed on startup)\n  3. Delete resources normally\n\nnil pointer: not enabled (not declared in YAML)."
+          "description": "DeletionProtection controls whether Inrun registers webhooks that block\ndeleting the Blueprint's CRDs, the labelled objects of its kinds, and\nInrun's own objects.\n\nWhen enabled (default when block is present):\n  - Registers /deletion-protection endpoint on the HTTPS server\n  - Creates ValidatingWebhookConfiguration \"inrun-deletion-protection\"\n  - protect.crds.inrun.dev: every CRD; the handler narrows to the Blueprint's\n  - protect.resources.inrun.dev: Inrun's own objects, by Inrun's labels\n  - protect.objects.inrun.dev and one per built-in kind: objects of the\n    kinds in spec.kinds carrying the deletion-protection label, a\n    built-in kind's narrowed to its namespaces and labelSelector\n\nTo decommission an operator with deletion protection:\n  1. Set enabled: false\n  2. Redeploy Inrun (webhook removed on startup)\n  3. Delete resources normally\n\nnil pointer: not enabled (not declared in YAML)."
         },
         "namespaceProtection": {
           "anyOf": [
@@ -1218,10 +1225,12 @@
         },
         "mode": {
           "description": "Mode — see CRDMode for full documentation.\nAuto-detected when omitted based on whether apiTypes.location is set.",
+          "enum": [
+            "typed",
+            "dynamic"
+          ],
           "type": [
             "string",
-            "number",
-            "boolean",
             "null"
           ]
         },
@@ -2976,10 +2985,15 @@
         },
         "protocol": {
           "description": "Protocol selects which Inrun-native endpoint to call.\nOne of: \"info\", \"metrics\", \"health\", \"events\".\nDefault: \"info\".",
+          "enum": [
+            "cr",
+            "events",
+            "health",
+            "info",
+            "metrics"
+          ],
           "type": [
             "string",
-            "number",
-            "boolean",
             "null"
           ]
         }
@@ -3111,11 +3125,13 @@
           ]
         },
         "failurePolicy": {
-          "description": "FailurePolicy controls what the API server does when Inrun is unreachable.\n\"Fail\" — reject the DELETE (recommended for protection; this is the default).\n\"Ignore\" — allow the DELETE through when Inrun cannot be reached.\nDefault: \"Fail\".",
+          "description": "FailurePolicy controls what the API server does when Inrun is unreachable,\nfor every deletion-protection webhook.\n\"Fail\" — reject the DELETE (recommended for protection; this is the default).\n\"Ignore\" — allow the DELETE through when Inrun cannot be reached.\nDefault: DELETION_PROTECTION_POLICY env / \"Fail\".",
+          "enum": [
+            "Fail",
+            "Ignore"
+          ],
           "type": [
             "string",
-            "number",
-            "boolean",
             "null"
           ]
         },
@@ -3133,15 +3149,15 @@
       "additionalProperties": false,
       "description": "DeletionProtectionOverride controls per‑CRD behaviour when the global security.deletionProtection.enabled is true.",
       "properties": {
-        "protectObjects": {
-          "description": "ProtectCRs determines whether instances of this CRD are protected\nfrom deletion (via the inrun.dev/deletion-protection label).\nDefault true.",
+        "protectCRD": {
+          "description": "ProtectCRD determines whether the CRD definition itself (the type)\nis protected from deletion. Default true.",
           "type": [
             "boolean",
             "null"
           ]
         },
-        "protectSchema": {
-          "description": "ProtectCRD determines whether the CRD definition itself (the type)\nis protected from deletion. Default true.",
+        "protectObjects": {
+          "description": "ProtectCRs determines whether instances of this CRD are protected\nfrom deletion (via the inrun.dev/deletion-protection label).\nDefault true.",
           "type": [
             "boolean",
             "null"
@@ -3534,11 +3550,12 @@
         "on": {
           "description": "On declares which reconcile outcomes trigger this event.\nValid values: always, success, failure. Defaults to always when empty.",
           "items": {
-            "type": [
-              "string",
-              "number",
-              "boolean"
-            ]
+            "enum": [
+              "always",
+              "success",
+              "failure"
+            ],
+            "type": "string"
           },
           "type": [
             "array",
@@ -3567,10 +3584,12 @@
         },
         "type": {
           "description": "Type is the Kubernetes event type. Must be EmitEventTypeNormal or EmitEventTypeWarning.",
+          "enum": [
+            "Normal",
+            "Warning"
+          ],
           "type": [
             "string",
-            "number",
-            "boolean",
             "null"
           ]
         },
@@ -3725,11 +3744,12 @@
         "on": {
           "description": "On declares which event types trigger the enqueue.\nValid values: ObserveEventCreate, ObserveEventUpdate, ObserveEventDelete.\nWhen empty all three event types are watched.",
           "items": {
-            "type": [
-              "string",
-              "number",
-              "boolean"
-            ]
+            "enum": [
+              "create",
+              "update",
+              "delete"
+            ],
+            "type": "string"
           },
           "type": [
             "array",
@@ -3966,10 +3986,16 @@
         },
         "protocol": {
           "description": "Protocol identifies the wire protocol. Default (Empty(): HTTP.\n  protocol: prometheus\n  protocol: redis\n  protocol: postgres",
+          "enum": [
+            "http",
+            "prometheus",
+            "redis",
+            "postgres",
+            "mongo",
+            "kafka"
+          ],
           "type": [
             "string",
-            "number",
-            "boolean",
             "null"
           ]
         },
@@ -4095,10 +4121,13 @@
         },
         "type": {
           "description": "Type — authentication scheme.\nSupported values: \"bearer\", \"github\", \"basic\"",
+          "enum": [
+            "bearer",
+            "github",
+            "basic"
+          ],
           "type": [
             "string",
-            "number",
-            "boolean",
             "null"
           ]
         },
@@ -4214,10 +4243,12 @@
         },
         "failPolicy": {
           "description": "FailPolicy controls what the gate does when it cannot evaluate its conditions —\nfor example when an external: call fails or times out.\nDefaults to open when omitted.",
+          "enum": [
+            "open",
+            "closed"
+          ],
           "type": [
             "string",
-            "number",
-            "boolean",
             "null"
           ]
         },
@@ -4402,7 +4433,7 @@
           ]
         },
         "standalone": {
-          "description": "Standalone declares that this Blueprint is deployed as a gateway-only installation\nwith no companion runtime operator. When true:\n  - gatewayEndpoint validation is skipped (the gateway is self-contained)\n  - spec: may be empty (no CRDs required)\nDefault: false.",
+          "description": "Standalone declares that this Blueprint is deployed as a gateway-only installation\nwith no companion runtime operator. When true:\n  - gatewayEndpoint validation is skipped (the gateway is self-contained)\n  - spec: may be empty (no CRDs required)\n  - no kind is reconciled: each kind's operatorBox.reconcile.enabled is\n    false, and declaring it true, or anything that needs reconcile, is\n    refused\nDefault: false.",
           "type": [
             "boolean",
             "null"
@@ -5054,6 +5085,13 @@
           },
           "type": [
             "array",
+            "null"
+          ]
+        },
+        "self": {
+          "description": "Self sets fields on the reconciled object itself, written as a partial\nobject and applied with server-side apply on every reconcile. Only in\nonReconcile. Values are templates, resolved to their native type, so\n\"{{ ... }}\" giving 0 sets the number 0. A field dropped later is\nreleased, and removed when no other manager sets it. apiVersion, kind,\nmetadata and status are not allowed. The block's when/or gate it with\nthe rest of the block.\n\n\tonReconcile:\n\t  self:\n\t    spec:\n\t      replicas: '{{ if weekend }}0{{ else }}2{{ end }}'",
+          "type": [
+            "object",
             "null"
           ]
         },
@@ -5998,7 +6036,7 @@
           "description": "External declares HTTP calls made before mutation rules are applied.\nResults are available in rule field:, default:, and override: expressions.\nAt admission time: all entries fire.\nAt reconcile time: only entries with fires.reconcile != false fire."
         },
         "include": {
-          "description": "Include is a path (relative to the blueprint file) to a YAML file whose\ntop-level value is a list of MutationRule entries. Expanded at load\ntime — included rules come first, inline rules append after.",
+          "description": "Include is a path (relative to the blueprint file) to a YAML file with a\n\"rules:\" list of MutationRule entries. Expanded at load time — included\nrules come first, inline rules append after.",
           "type": [
             "string",
             "number",
@@ -6128,10 +6166,12 @@
         },
         "failurePolicy": {
           "description": "FailurePolicy controls what the API server does when Inrun is unreachable.\n\"Fail\"   — reject the CREATE/UPDATE (recommended; this is the default).\n\"Ignore\" — allow the request through when Inrun cannot be reached.\nDefault: \"Fail\".",
+          "enum": [
+            "Fail",
+            "Ignore"
+          ],
           "type": [
             "string",
-            "number",
-            "boolean",
             "null"
           ]
         },
@@ -7722,10 +7762,12 @@
         },
         "type": {
           "description": "QType — chooses the type of workqueue to be used.\nValid values are \"delayed\", \"ratelimited\"\n\n\tqueue:\n\t  type: \"delayed\"\n\nDefault is ratelimited",
+          "enum": [
+            "delayed",
+            "ratelimited"
+          ],
           "type": [
             "string",
-            "number",
-            "boolean",
             "null"
           ]
         }
@@ -7828,6 +7870,13 @@
         },
         "default": {
           "description": "Default: true → generic.Reconciler (default when omitted).\nfalse → custom reconciler via Constructor.",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "enabled": {
+          "description": "Enabled set to false turns reconciling this kind off: the runtime doesn't\nwatch it, so its objects get no labels, finalizers or status from Inrun.\nAdmission, serve, migrate and deletion protection still apply. Nothing\nthat needs the runtime may be declared beside it. Default: true, or\nfalse under gateway.standalone: true, which runs no runtime.",
           "type": [
             "boolean",
             "null"
@@ -8218,10 +8267,12 @@
         },
         "protocol": {
           "description": "Protocol is the wire protocol. Default http; grpc reserved.",
+          "enum": [
+            "http",
+            "grpc"
+          ],
           "type": [
             "string",
-            "number",
-            "boolean",
             "null"
           ]
         },
@@ -10978,7 +11029,7 @@
           ]
         },
         "expression": {
-          "description": "Expression is a Go template string evaluated by the Resolver.\nBuilt-in functions and other user-defined functions (same Blueprint or imported) are\navailable inside the expression. The result is always a string.",
+          "description": "Expression is a Go template, or a ${ } CEL expression, evaluated by the\nResolver. Built-in functions and other user-defined functions (same\nBlueprint or imported) are available inside it. A template's result is\na bool when it renders \"true\" or \"false\", and a string otherwise, so\n{{ if myCheck }} tests it directly; a CEL expression's keeps its type.",
           "type": [
             "string",
             "number",
@@ -11027,7 +11078,7 @@
           "description": "External declares HTTP calls made before validation rules are evaluated.\nResults are available in rule field:, equals:, and message: expressions.\nAt admission time: all entries fire.\nAt reconcile time: only entries with fires.reconcile != false fire."
         },
         "include": {
-          "description": "Include is a path (relative to the blueprint file) to a YAML file whose\ntop-level value is a list of ValidationRule entries. Expanded at load\ntime — included rules come first, inline rules append after.",
+          "description": "Include is a path (relative to the blueprint file) to a YAML file with a\n\"rules:\" list of ValidationRule entries. Expanded at load time — included\nrules come first, inline rules append after.",
           "type": [
             "string",
             "number",
@@ -11055,10 +11106,12 @@
       "properties": {
         "action": {
           "description": "Action — what happens when this rule fails.\ndeny (default): block at admission, halt at reconcile.\nwarn: warning at admission, advisory at reconcile.",
+          "enum": [
+            "deny",
+            "warn"
+          ],
           "type": [
             "string",
-            "number",
-            "boolean",
             "null"
           ]
         },
@@ -11528,11 +11581,12 @@
         "on": {
           "description": "On declares which event types trigger the enqueue.\nValid values: ObserveEventCreate, ObserveEventUpdate, ObserveEventDelete.\nWhen empty all three event types are watched.",
           "items": {
-            "type": [
-              "string",
-              "number",
-              "boolean"
-            ]
+            "enum": [
+              "create",
+              "update",
+              "delete"
+            ],
+            "type": "string"
           },
           "type": [
             "array",
@@ -11624,11 +11678,13 @@
           ]
         },
         "failurePolicy": {
-          "description": "FailurePolicy controls what the API server does when Inrun is unreachable\nfor admission calls. \"Fail\" or \"Ignore\".\nDefault: WEBHOOKS_FAILURE_POLICY env / \"Ignore\".",
+          "description": "FailurePolicy controls what the API server does when Inrun is unreachable\nfor admission calls. \"Fail\" or \"Ignore\".\nDefault: WEBHOOK_FAILURE_POLICY env / \"Ignore\".",
+          "enum": [
+            "Fail",
+            "Ignore"
+          ],
           "type": [
             "string",
-            "number",
-            "boolean",
             "null"
           ]
         }

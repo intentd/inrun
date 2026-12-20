@@ -38,6 +38,10 @@ func (b Backend) String() string {
 // start-up.
 func (s *Simulator) Execute(backend Backend) (*Result, error) {
 	start := time.Now()
+	// Simulate runs reconcile passes; a kind the runtime doesn't reconcile has none.
+	if entry, ok := s.opts.Blueprint.CRDEntry(s.opts.CRDName); ok && !entry.IsReconciled() {
+		return nil, fmt.Errorf("kind %q isn't reconciled (operatorBox.reconcile.enabled: false), so there is nothing to simulate", s.opts.CRDName)
+	}
 	var (
 		r   *Result
 		err error

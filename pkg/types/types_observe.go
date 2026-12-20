@@ -92,29 +92,6 @@ func ValidObserveEvents() []string {
 	}
 }
 
-// IsValidObserveEvent reports whether s is a known observe event type.
-func IsValidObserveEvent(s string) bool {
-	switch ObserveEvent(s) {
-	case ObserveEventCreate, ObserveEventUpdate, ObserveEventDelete:
-		return true
-	}
-	return false
-}
-
-// IsAllValid reports if a slice of observe event strings are valid
-func IsAllValid(events []string) (bool, []string) {
-	var unknown []string
-	for _, event := range events {
-		if !IsValidObserveEvent(event) {
-			unknown = append(unknown, event)
-		}
-	}
-	if len(unknown) > 0 {
-		return false, unknown
-	}
-	return true, nil
-}
-
 // ── WatchEntry ────────────────────────────────────────────────────────────────
 
 // WatchEntry declares a secondary Kubernetes resource Inrun should watch.
@@ -234,18 +211,6 @@ func (kf *WatchKeyFrom) Key() string {
 		return kf.Namespace + "/" + kf.Name
 	}
 	return kf.Name
-}
-
-// InvalidOnValues returns any On values that are not valid ObserveEvent constants.
-// Returns nil when all values are valid.
-func (o *Observe) InvalidOnValues(on []string) []string {
-	var invalid []string
-	for _, e := range on {
-		if !IsValidObserveEvent(e) {
-			invalid = append(invalid, e)
-		}
-	}
-	return invalid
 }
 
 // ToManagedResource converts the entry to a ManagedResource suitable for

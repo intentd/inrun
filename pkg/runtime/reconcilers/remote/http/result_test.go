@@ -42,6 +42,11 @@ func TestToResult(t *testing.T) {
 				Annotations: map[string]string{"example.com/owner": "team-a"},
 			},
 		},
+		{
+			name: "self",
+			body: `{"self":{"spec":{"replicas":0}}}`,
+			want: domain.Result{Self: map[string]interface{}{"spec": map[string]interface{}{"replicas": float64(0)}}},
+		},
 		{name: "requeueAfter shorthand", body: `{"requeueAfter":"30s"}`, want: domain.Result{RequeueAfter: 30 * time.Second}},
 		{name: "cleanup now", body: `{"cleanup":{}}`, want: domain.Result{Cleanup: &domain.Cleanup{}}},
 		{name: "error", body: `{"result":"error","error":"boom"}`, wantErr: "boom"},

@@ -31,7 +31,7 @@
           ]
         },
         "expression": {
-          "description": "Expression is a Go template string evaluated by the Resolver.\nBuilt-in functions and other user-defined functions (same Blueprint or imported) are\navailable inside the expression. The result is always a string.",
+          "description": "Expression is a Go template, or a ${ } CEL expression, evaluated by the\nResolver. Built-in functions and other user-defined functions (same\nBlueprint or imported) are available inside it. A template's result is\na bool when it renders \"true\" or \"false\", and a string otherwise, so\n{{ if myCheck }} tests it directly; a CEL expression's keeps its type.",
           "type": [
             "string",
             "number",

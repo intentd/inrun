@@ -21,6 +21,11 @@ import (
 //  2. deletion-protection    — present iff global protection + CRD protectObjects
 //  3. strict-mode-exempt     — present iff the CRD has opted out of strictMode
 //
+// 2 and 3 are for custom kinds only. A built-in kind's objects belong to
+// whoever made them (a chart, Argo CD, Terraform), and so does their
+// deletion-protection label: Inrun neither adds it to an object its owner
+// left unprotected nor removes it from one its owner protected.
+//
 // Two-phase protection removal: transitioning protected→unprotected forces the
 // strict-mode-exempt label ON for one extra cycle so the strict-mode webhook
 // permits the deletion-protection label removal. On the next reconcile the
@@ -35,7 +40,7 @@ func applyLabels(ctx context.Context, in Input, obj domain.Object, resolver *tem
 
 	mgr.EnsureManagedLabel(obj)
 
-	if in.Blueprint.IsDeletionProtectionEnabled() {
+	if in.Blueprint.IsDeletionProtectionEnabled() && !in.CRD.IsBuiltInType() {
 		// ForCleanup overrides protection so the two-phase label removal runs
 		// before the coordinator issues the Delete call on this same cycle.
 		shouldHaveProtection := !in.ForCleanup && in.Blueprint.IsDeletionProtectionEnabled() && in.CRD.ShouldProtectCRs()

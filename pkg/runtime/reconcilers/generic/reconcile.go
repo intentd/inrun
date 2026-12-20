@@ -112,6 +112,14 @@ func (r *Reconciler[PTR]) reconcileImpl(ctx context.Context, req domain.Request,
 		return domain.Result{}, err
 	}
 
+	// onReconcile.self, from the resolver the templates extended. A hook's
+	// Result.Self wins for the top-level keys it sets.
+	self, err := templates.Self(resolver, box)
+	if err != nil {
+		return domain.Result{}, err
+	}
+	result.Self = mergeSelf(self, result.Self)
+
 	// Status is resolved from the request's resolver after this returns: hand
 	// back the one the templates extended, so emit.status sees their calls'
 	// .external.<name> results.
@@ -154,4 +162,15 @@ func (r *Reconciler[PTR]) handleDeletion(ctx context.Context, req domain.Request
 	}
 
 	return domain.Result{}, nil
+}
+
+// mergeSelf lays over's top-level keys onto base.
+func mergeSelf(base, over map[string]any) map[string]any {
+	if len(base) == 0 {
+		return over
+	}
+	for k, v := range over {
+		base[k] = v
+	}
+	return base
 }

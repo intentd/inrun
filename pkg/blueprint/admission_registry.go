@@ -69,6 +69,10 @@ type GVREntry struct {
 	// Scope narrows a built-in kind's webhook to the objects the Blueprint
 	// declares; nil for custom kinds, whose objects are all the Blueprint's.
 	Scope *AdmissionScope
+
+	// Internal marks one of Inrun's own control-plane kinds in the
+	// deletion-protection list: its webhook selects Inrun's own objects only.
+	Internal bool
 }
 
 // AdmissionScope is the part of a built-in kind the Blueprint owns: objects

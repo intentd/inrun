@@ -13,6 +13,7 @@ import (
 	"github.com/intentd/tools/logger"
 	"k8s.io/apimachinery/pkg/runtime/schema"
 	"k8s.io/apimachinery/pkg/util/validation"
+	"k8s.io/utils/ptr"
 )
 
 // SetGroupVersionKind resolves GroupVersionKind, GroupVersionResource, and
@@ -101,6 +102,26 @@ func (c *Blueprint) SetDefaults(cfg *config.Config) error {
 		if crd.APITypes.APIPath == "" {
 			logger.Debug().Msgf("API path for Kind=%s is empty. Setting to '/apis'", crd.APITypes.Kind)
 			crd.APITypes.APIPath = "/apis"
+		}
+
+		// A standalone gateway runs no runtime, so no kind is reconciled: a kind
+		// that doesn't say so is turned off, and one that asks for reconcile is
+		// refused.
+		if c.IsStandaloneGateway() && crd.IsReconciled() {
+			if crd.Box().Reconcile != nil && crd.Box().Reconcile.Enabled != nil {
+				return fmt.Errorf("%s kind %q: operatorBox.reconcile.enabled: true needs a runtime, and gateway.standalone: true runs none", failureMark(), name)
+			}
+			if crd.Box().Reconcile == nil {
+				crd.Box().Reconcile = &types.ReconcileConfig{}
+			}
+			crd.Box().Reconcile.Enabled = ptr.To(false)
+		}
+
+		// A kind the runtime doesn't reconcile gets no reconcile defaults and no
+		// finalizers: nothing would run them, and validate refuses declaring them.
+		if !crd.IsReconciled() {
+			c.enabledCRDs[name] = crd
+			continue
 		}
 
 		boxFinalizers := crd.Box().EffectiveFinalizers()

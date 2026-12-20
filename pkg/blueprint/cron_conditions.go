@@ -9,7 +9,7 @@ import (
 // CronConditionWarnings returns warnings for any cron: condition declared without duration:.
 func (c *Blueprint) CronConditionWarnings() []string {
 	var warnings []string
-	for crdName, crd := range c.EnabledCRDs() {
+	for crdName, crd := range c.Reconciled() {
 		box := crd.OperatorBox
 		for _, ht := range []*types.HookTemplates{box.EffectiveOnCreate(), box.EffectiveOnReconcile(), box.EffectiveOnDelete()} {
 			if ht == nil {

@@ -61,10 +61,6 @@ func (c *checker) validateGateFailPolicies(crdName string) error {
 		if g == nil {
 			continue
 		}
-		if g.FailPolicy != "" && !types.IsValidFailPolicy((g.FailPolicy).String()) {
-			return fmt.Errorf("%s crd %q: %s.failPolicy %q is not valid. Valid values: %s",
-				failureMark(), crdName, gi.location, g.FailPolicy, types.FailPolicyJoined())
-		}
 		if len(g.ExternalCalls()) > 0 && g.FailPolicy == "" {
 			crd.Warnings.AddWarning(fmt.Sprintf(
 				"%s has external: calls but no failPolicy declared. "+
@@ -116,12 +112,6 @@ func validateCRDWatchEntries(crdName string, crd types.CRDEntry) error {
 		}
 		if w.Kind == "" {
 			return fmt.Errorf("%s crd %q: watch[%d]: kind must not be empty", failureMark(), crdName, i)
-		}
-
-		if invalid := crd.Box().Observe.InvalidOnValues(w.On); len(invalid) > 0 {
-			return fmt.Errorf("%s crd %q: watch[%d] %s/%s: unknown on: value(s) [%s] — valid values: %s",
-				failureMark(), crdName, i, w.APIVersion, w.Kind,
-				strings.Join(invalid, ", "), strings.Join(types.ValidObserveEvents(), ", "))
 		}
 
 		idx := fmt.Sprintf("watch[%d]", i)

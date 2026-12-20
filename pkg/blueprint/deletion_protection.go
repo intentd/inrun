@@ -2,16 +2,19 @@
 //
 // Deletion protection — webhook rules and protected CRD name resolution.
 //
-// Architecture: two-level filtering.
+// What is protected:
 //
-//	Level 1 — Webhook rules (DeletionProtectionGVRs):
-//	  Intercepts ALL DELETE on customresourcedefinitions and Inrun deployments.
-//	  Must be broad — Kubernetes webhook rules filter by GVR, not by object name.
+//	CRDs (DeletionProtectedCRDNames): the definitions of the custom kinds this
+//	Blueprint declares. The webhook sees every CRD; the handler narrows to this
+//	Blueprint's (isProtectedCRD).
 //
-//	Level 2 — Handler (isProtectedCRD):
-//	  Narrows to only the CRDs managed by THIS Blueprint.
-//	  "websites.demo.inrun.dev" from a different operator → allowed.
-//	  "cronjobs.demo.inrun.dev" from this Blueprint → denied.
+//	Declared kinds (kindGVRs): objects of every kind in spec.kinds, built-in
+//	or custom, that carry the deletion-protection label. A built-in kind's
+//	webhook is narrowed to the kind's scope (allowed and restricted namespaces,
+//	labelSelector), like its admission webhooks.
+//
+//	Inrun itself (inrunInternalGVRs): Inrun's own control-plane objects,
+//	selected by Inrun's own labels.
 //
 // When to register the webhook:
 //
@@ -29,21 +32,9 @@ import (
 	"github.com/intentd/inrun/pkg/types"
 )
 
-// DeletionProtectionGVRs returns the list of GVRs that the deletion‑protection
-// admission webhook should intercept.
-//
-// This includes:
-//   - CRDs managed by this Blueprint (broad match; handler filters by name)
-//   - Inrun’s internal control‑plane resources (deployment, service,
-//     serviceaccount, configmap, RBAC objects, ingress, etc.)
-//
-// The internal resources are derived from the built‑ins registry via
-// inrunInternalGVRs(), ensuring the list is declarative and maintained
-// in a single place.
-//
-// For custom CRDs, the inclusion of their GVRs is controlled by
-// CRDEntry.ShouldProtectCRs() (default true). This allows per‑CRD opt‑out
-// of instance‑level protection.
+// DeletionProtectionGVRs returns the kinds the deletion-protection webhooks
+// intercept on DELETE: the declared kinds (kindGVRs) and Inrun's own
+// control-plane kinds (inrunInternalGVRs, marked Internal).
 //
 // When running outside the cluster (e.g. `inrun`), the webhook cannot be
 // reached, so no rules are returned.
@@ -55,8 +46,7 @@ func (c *Blueprint) DeletionProtectionGVRs() []GVREntry {
 		return nil
 	}
 
-	gvr := append(c.customResourceGVRs(), inrunInternalGVRs()...)
-	return gvr
+	return append(c.kindGVRs(), inrunInternalGVRs()...)
 }
 
 // inrunInternalGVRs builds the GVREntry list for Inrun's own control-plane
@@ -74,51 +64,24 @@ func inrunInternalGVRs() []GVREntry {
 			Version:    b.Version,
 			Resource:   b.Plural,
 			Operations: []string{"DELETE"},
+			Internal:   true,
 		})
 	}
 	return out
 }
 
-// customResourceGVRs returns the list of GVRs for all custom resource instances
-// managed by this Blueprint that should be protected at the instance level.
+// kindGVRs returns the kinds whose objects are protected: every enabled kind
+// in spec.kinds, built-in or custom, unless it sets protectObjects: false, and
+// the custom kinds its custom: children create.
 //
-// The returned slice is intended to be added to the second webhook in
-// registerDeletionProtectionWebhook (the "protect.resources" webhook).
-// That webhook intercepts DELETE requests on these GVRs and the handler checks
-// whether the specific instance has the label `inrun.dev/deletion-protection=true`.
+// A built-in kind carries its scope (allowed and restricted namespaces,
+// labelSelector), so its webhook sees only the objects the Blueprint declares.
+// Custom kinds carry none: all their objects are the Blueprint's. Either way,
+// only objects with the deletion-protection label are protected.
 //
-// Built-in resource types (e.g., ConfigMap, Deployment, Namespace) are excluded
-// from this list — they are handled separately via the built‑in registry
-// (InrunInternal flag) and appear in inrunInternalGVRs().
-//
-// Per‑CRD control: a custom resource is added only if
-//   - Global deletion protection is enabled
-//   - The CRD is fully specified (plural, group)
-//   - CRDEntry.ShouldProtectCRs() returns true
-//
-// This allows administrators to opt out of instance protection for specific CRDs
-// via the Blueprint's per‑CRD `deletionProtection.protectObjects: false` override.
-//
-// When running outside the cluster (e.g. `inrun`), the webhook is not reachable
-// and this function returns nil (via the caller's guard).
-//
-// Example:
-//
-//	For a Blueprint enabling "websites.demo.inrun.dev" with protectObjects=true:
-//	[
-//	  {
-//	    Key: "demo.inrun.dev/v1, Resource=websites",
-//	    Group: "demo.inrun.dev",
-//	    Version: "v1",
-//	    Resource: "websites",
-//	    Operations: ["DELETE"]
-//	  }
-//	]
-//
-// Important: This function does NOT protect the CRD definitions themselves.
-// Those are protected separately by the first webhook (CRD protection) using
-// DeletionProtectedCRDNames(), which respects ShouldProtectCRD().
-func (c *Blueprint) customResourceGVRs() []GVREntry {
+// The CRD definitions themselves are protected separately, by name
+// (DeletionProtectedCRDNames, which respects protectCRD).
+func (c *Blueprint) kindGVRs() []GVREntry {
 	seen := make(map[string]bool)
 	var gvrList []GVREntry
 
@@ -127,7 +90,8 @@ func (c *Blueprint) customResourceGVRs() []GVREntry {
 		if !crd.ShouldProtectCRs() {
 			continue
 		}
-		if crd.APITypes.Plural == "" || crd.APITypes.Group == "" {
+		// A built-in core kind (Secret, Namespace, Service) has the empty group.
+		if crd.APITypes.Plural == "" {
 			continue
 		}
 		gvr := crd.GVR()
@@ -142,6 +106,7 @@ func (c *Blueprint) customResourceGVRs() []GVREntry {
 			Version:    gvr.Version,
 			Resource:   gvr.Resource,
 			Operations: []string{"DELETE"},
+			Scope:      admissionScope(crd),
 		})
 	}
 
@@ -208,7 +173,7 @@ func customChildGVRs(crd types.CRDEntry, seen map[string]bool) []GVREntry {
 //   - CRDEntry.ShouldProtectCRD() returns true
 //
 // This allows administrators to opt out of CRD type protection for specific CRDs
-// via the Blueprint's per‑CRD `deletionProtection.protectSchema: false` override.
+// via the Blueprint's per‑CRD `deletionProtection.protectCRD: false` override.
 //
 // When running outside the cluster (e.g. `inrun`), the webhook cannot be
 // reached, so no protection is guaranteed.

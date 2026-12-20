@@ -1,8 +1,6 @@
 // pkg/types/types_emit.go
 package types
 
-import "strings"
-
 // EmitEventType mirrors corev1.EventType* for use in declarative emit declarations.
 type EmitEventType string
 
@@ -16,20 +14,6 @@ const (
 // ValidEmitEventTypes returns all known EmitEventType values.
 func ValidEmitEventTypes() []string {
 	return []string{string(EmitEventTypeNormal), string(EmitEventTypeWarning)}
-}
-
-// EmitEventTypesJoined returns a comma-separated list of valid emit event types for error messages.
-func EmitEventTypesJoined() string {
-	return strings.Join(ValidEmitEventTypes(), ", ")
-}
-
-// IsValidEmitEventType reports whether t is a known EmitEventType value.
-func IsValidEmitEventType(t EmitEventType) bool {
-	switch t {
-	case EmitEventTypeNormal, EmitEventTypeWarning:
-		return true
-	}
-	return false
 }
 
 // EmitTrigger is the reconcile outcome that gates event emission.
@@ -47,15 +31,6 @@ const (
 // ValidEmitTriggers returns all known EmitTrigger values.
 func ValidEmitTriggers() []string {
 	return []string{string(EmitTriggerAlways), string(EmitTriggerSuccess), string(EmitTriggerFailure)}
-}
-
-// IsValidEmitTrigger reports whether s is a known EmitTrigger value.
-func IsValidEmitTrigger(s string) bool {
-	switch EmitTrigger(s) {
-	case EmitTriggerAlways, EmitTriggerSuccess, EmitTriggerFailure:
-		return true
-	}
-	return false
 }
 
 // EmitEventEntry declares one named event the runtime emits on behalf of this operator.

@@ -41,6 +41,9 @@ type GatewayConfig struct {
 	// with no companion runtime operator. When true:
 	//   - gatewayEndpoint validation is skipped (the gateway is self-contained)
 	//   - spec: may be empty (no CRDs required)
+	//   - no kind is reconciled: each kind's operatorBox.reconcile.enabled is
+	//     false, and declaring it true, or anything that needs reconcile, is
+	//     refused
 	// Default: false.
 	Standalone bool `yaml:"standalone,omitempty" json:"standalone,omitempty"`
 

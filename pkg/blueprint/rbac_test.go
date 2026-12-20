@@ -7,6 +7,7 @@ import (
 	"github.com/intentd/inrun/domain"
 	"github.com/intentd/inrun/pkg/blueprint"
 	"github.com/intentd/inrun/pkg/types"
+	"github.com/intentd/tools/condition"
 	rbacv1 "k8s.io/api/rbac/v1"
 )
 
@@ -608,5 +609,90 @@ func TestGatewayRBACRules_ClusterTokenSecrets(t *testing.T) {
 	}
 	if !leases {
 		t.Error("expected the refresher's Lease rule")
+	}
+}
+
+// verbsFor returns the verbs of the rule on resource, and whether there is one.
+func verbsFor(rules []rbacv1.PolicyRule, resource string) ([]string, bool) {
+	for _, r := range rules {
+		if contains(r.Resources, resource) {
+			return r.Verbs, true
+		}
+	}
+	return nil, false
+}
+
+// A declarative kind with no cleanup is never created or deleted by the
+// runtime: it reads, updates and patches it, and writes its status.
+func TestRuntimeRBACRules_DeclarativeWithoutCleanup(t *testing.T) {
+	bp := blueprint.NewBlueprintForTest(map[string]types.CRDEntry{"widget": newWidgetCRD("")})
+	rules := bp.RuntimeRBACRules()
+
+	verbs, ok := verbsFor(rules, "widgets")
+	if !ok {
+		t.Fatal("expected a rule on widgets")
+	}
+	if want := []string{"get", "list", "watch", "update", "patch"}; !reflect.DeepEqual(verbs, want) {
+		t.Errorf("widgets verbs = %v, want %v", verbs, want)
+	}
+	if _, ok := verbsFor(rules, "widgets/status"); !ok {
+		t.Error("expected a rule on widgets/status")
+	}
+}
+
+// runtime.cleanup deletes the object, so the kind's rule allows delete.
+func TestRuntimeRBACRules_CleanupAllowsDelete(t *testing.T) {
+	crd := newWidgetCRD("")
+	crd.OperatorBox = &types.OperatorBoxConfig{Runtime: &types.RuntimeConfig{
+		Cleanup: &types.CleanupConfig{Or: types.Conditions{{Condition: condition.Condition{Field: "${ self.status.phase == 'Done' }"}}}},
+	}}
+	bp := blueprint.NewBlueprintForTest(map[string]types.CRDEntry{"widget": crd})
+
+	verbs, _ := verbsFor(bp.RuntimeRBACRules(), "widgets")
+	if !contains(verbs, "delete") || contains(verbs, "create") {
+		t.Errorf("widgets verbs = %v, want delete and no create", verbs)
+	}
+}
+
+// A remote reconciler can return cleanup, so its kind's rule allows delete.
+func TestRuntimeRBACRules_RemoteAllowsDelete(t *testing.T) {
+	crd := remoteCRD("https://svc/reconcile", "", nil)
+	off := false
+	crd.OperatorBox.Reconcile.Default = &off
+	bp := blueprint.NewBlueprintForTest(map[string]types.CRDEntry{"widget": crd})
+
+	verbs, _ := verbsFor(bp.RuntimeRBACRules(), "widgets")
+	if !contains(verbs, "delete") || contains(verbs, "create") {
+		t.Errorf("widgets verbs = %v, want delete and no create", verbs)
+	}
+}
+
+// A built-in kind's status belongs to its controller: no status rule.
+func TestRuntimeRBACRules_BuiltInHasNoStatusRule(t *testing.T) {
+	crd := types.CRDEntry{
+		APITypes:  types.APITypes{Group: "apps", Version: "v1", Kind: "Deployment", Plural: "deployments"},
+		IsBuiltIn: true,
+		Serve:     &types.ServeConfig{Enabled: true},
+	}
+	bp := blueprint.NewBlueprintForTest(map[string]types.CRDEntry{"deployment": crd})
+	rules := bp.RuntimeRBACRules()
+
+	if _, ok := verbsFor(rules, "deployments"); !ok {
+		t.Fatal("expected a rule on deployments")
+	}
+	if _, ok := verbsFor(rules, "deployments/status"); ok {
+		t.Error("did not expect a rule on deployments/status")
+	}
+}
+
+// The console shows the same rules for a kind as the runtime's role has.
+func TestRBACRulesForCRD_MatchesRuntimeRules(t *testing.T) {
+	crd := newWidgetCRD("")
+	bp := blueprint.NewBlueprintForTest(map[string]types.CRDEntry{"widget": crd})
+
+	runtime, _ := verbsFor(bp.RuntimeRBACRules(), "widgets")
+	console, _ := verbsFor(bp.RBACRulesForCRD(crd), "widgets")
+	if !reflect.DeepEqual(runtime, console) {
+		t.Errorf("console verbs %v differ from runtime verbs %v", console, runtime)
 	}
 }

@@ -38,7 +38,7 @@ func printCRDValidationLine(bp *blueprint.Blueprint, entry types.CRDEntry) {
 	printCRDHeader(entry)
 	strictModeText := getStrictModeText(entry, bp.IsStrictModeEnabled())
 	printKindInfo(entry)
-	printModeResync(entry)
+	printModeResync(bp, entry)
 	printProtectionStatus(entry, bp.IsDeletionProtectionEnabled(), strictModeText)
 	printBuiltInScope(entry)
 	printInfo(entry.Info, bp.Info)
@@ -90,8 +90,13 @@ func printKindInfo(entry types.CRDEntry) {
 	}
 }
 
-// printModeResync prints the mode, workers, and resync period.
-func printModeResync(entry types.CRDEntry) {
+// printModeResync prints the mode, workers, and resync period, or, for a
+// kind that isn't reconciled, what turns reconcile off.
+func printModeResync(bp *blueprint.Blueprint, entry types.CRDEntry) {
+	if !entry.IsReconciled() {
+		fmt.Printf("    %s\n", cmdutil.Gray("reconcile: off ("+bp.NotReconciledReason()+")"))
+		return
+	}
 	fmt.Printf("    %s\n", cmdutil.Gray(fmt.Sprintf(
 		"mode: %s / workers: %v / resync: %v",
 		entry.Mode, entry.SetWorkers(0), entry.SetResync(0).String(),

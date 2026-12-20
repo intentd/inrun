@@ -144,7 +144,7 @@ Examples:
 
 		var perCRDPerms map[string][]rbacv1.PolicyRule
 		if full {
-			perCRDPerms = bp.EnabledCRDsRBACRules()
+			perCRDPerms = bp.ReconciledKindsRBACRules()
 		}
 
 		// Sort entries by name for stable output across runs.

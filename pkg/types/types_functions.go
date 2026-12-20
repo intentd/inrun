@@ -15,9 +15,11 @@ type UserDefinedFunction struct {
 	Name string `yaml:"name"`
 	// Description — shown by inrun validate and in the function list.
 	Description string `yaml:"description,omitempty"`
-	// Expression is a Go template string evaluated by the Resolver.
-	// Built-in functions and other user-defined functions (same Blueprint or imported) are
-	// available inside the expression. The result is always a string.
+	// Expression is a Go template, or a ${ } CEL expression, evaluated by the
+	// Resolver. Built-in functions and other user-defined functions (same
+	// Blueprint or imported) are available inside it. A template's result is
+	// a bool when it renders "true" or "false", and a string otherwise, so
+	// {{ if myCheck }} tests it directly; a CEL expression's keeps its type.
 	Expression string `yaml:"expression"`
 	// Shadow: true acknowledges that this function intentionally overrides a built-in.
 	Shadow bool `yaml:"shadow,omitempty"`

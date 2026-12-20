@@ -2,7 +2,6 @@ package emit
 
 import (
 	"fmt"
-	"strings"
 	"text/template"
 
 	"github.com/intentd/inrun/pkg/types"
@@ -39,15 +38,9 @@ func validateEmitEventEntry(crdName, name string, entry *types.EmitEventEntry, f
 	if entry == nil {
 		return nil
 	}
-	if !types.IsValidEmitEventType(entry.Type) {
-		return fmt.Errorf("%s crd %q: emit.events[%q]: type %q is invalid — valid values: %s",
-			failureMark(), crdName, name, entry.Type, types.EmitEventTypesJoined())
-	}
-	for _, trigger := range entry.On {
-		if !types.IsValidEmitTrigger(string(trigger)) {
-			return fmt.Errorf("%s crd %q: emit.events[%q]: on %q is invalid — valid values: %s",
-				failureMark(), crdName, name, trigger, strings.Join(types.ValidEmitTriggers(), ", "))
-		}
+	if entry.Type == "" {
+		return fmt.Errorf("%s crd %q: emit.events[%q]: type must not be empty",
+			failureMark(), crdName, name)
 	}
 	if entry.Reason == "" {
 		return fmt.Errorf("%s crd %q: emit.events[%q]: reason must not be empty",

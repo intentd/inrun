@@ -86,6 +86,9 @@ const (
 	// GatewayMigrationLeaseName is the coordination.k8s.io/v1 Lease gateway replicas
 	// take in turn to run the startup migration one at a time.
 	GatewayMigrationLeaseName = "inrun-gateway-migration"
+	// GatewayTLSLeaseName is the Lease gateway replicas take in turn to create
+	// or read the webhook TLS Secret, so only one of them creates it.
+	GatewayTLSLeaseName = "inrun-gateway-tls"
 	// GatewayCredentialLeaseName is the Lease gateway replicas take turns
 	// under to renew the short tokens of gateway.clusters.
 	GatewayCredentialLeaseName = "inrun-gateway-credentials"

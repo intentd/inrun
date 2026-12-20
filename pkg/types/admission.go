@@ -225,9 +225,9 @@ func ValidationRulesFor(rules ValidationRules, field string) ValidationRules {
 
 // ValidationConfig holds all validation rules for a CRD.
 type ValidationConfig struct {
-	// Include is a path (relative to the blueprint file) to a YAML file whose
-	// top-level value is a list of ValidationRule entries. Expanded at load
-	// time — included rules come first, inline rules append after.
+	// Include is a path (relative to the blueprint file) to a YAML file with a
+	// "rules:" list of ValidationRule entries. Expanded at load time — included
+	// rules come first, inline rules append after.
 	Include string `yaml:"include,omitempty" json:"include,omitempty"`
 
 	// External declares HTTP calls made before validation rules are evaluated.
@@ -394,9 +394,9 @@ type MutationRules []MutationRule
 
 // MutationConfig holds all mutation rules for a CRD.
 type MutationConfig struct {
-	// Include is a path (relative to the blueprint file) to a YAML file whose
-	// top-level value is a list of MutationRule entries. Expanded at load
-	// time — included rules come first, inline rules append after.
+	// Include is a path (relative to the blueprint file) to a YAML file with a
+	// "rules:" list of MutationRule entries. Expanded at load time — included
+	// rules come first, inline rules append after.
 	Include string `yaml:"include,omitempty" json:"include,omitempty"`
 
 	// External declares HTTP calls made before mutation rules are applied.

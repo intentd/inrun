@@ -55,6 +55,20 @@ type HookTemplates struct {
 	// NetworkPolicies declared by this block, or copied into other namespaces.
 	NetworkPolicies []NetworkPolicyTemplateSource `yaml:"networkPolicies,omitempty" json:"networkPolicies,omitempty" validate:"omitempty"`
 
+	// Self sets fields on the reconciled object itself, written as a partial
+	// object and applied with server-side apply on every reconcile. Only in
+	// onReconcile. Values are templates, resolved to their native type, so
+	// "{{ ... }}" giving 0 sets the number 0. A field dropped later is
+	// released, and removed when no other manager sets it. apiVersion, kind,
+	// metadata and status are not allowed. The block's when/or gate it with
+	// the rest of the block.
+	//
+	//	onReconcile:
+	//	  self:
+	//	    spec:
+	//	      replicas: '{{ if weekend }}0{{ else }}2{{ end }}'
+	Self map[string]any `yaml:"self,omitempty" json:"self,omitempty"`
+
 	// External declares HTTP calls to make before resource creation.
 	// Results available as .external.<n>.status, .body, .error
 	External ExternalCallSpecs `yaml:"external,omitempty" json:"external,omitempty"`
